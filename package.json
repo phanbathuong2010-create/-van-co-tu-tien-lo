@@ -1,16 +1,17 @@
 {
   "name": "van-co-tu-tien-3d",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Game nhập vai tu tiên 3D (Three.js) tối ưu cho Android: PWA + Capacitor",
   "scripts": {
-    "copy:libs": "node scripts/copy-libs.js",
-    "build:css": "tailwindcss -i ./src/tailwind-input.css -o ./www/css/tailwind.css --minify",
+    "copy:libs": "node copy-libs.js",
+    "build:css": "tailwindcss -i ./tailwind-input.css -o ./tailwind.css --minify",
     "build": "npm run copy:libs && npm run build:css",
-    "serve": "npx http-server www -p 8080 -c-1",
-    "android:add": "npx cap add android",
-    "android:sync": "npm run build && npx cap sync android",
-    "android:open": "npx cap open android"
+    "serve": "npx http-server . -p 8080 -c-1",
+    "android:add": "node make-www.js && npx cap add android",
+    "android:sync": "npm run build && node make-www.js && npx cap sync android",
+    "android:open": "npx cap open android",
+    "bundle": "node bundle-single.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",

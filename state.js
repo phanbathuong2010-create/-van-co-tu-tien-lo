@@ -117,7 +117,10 @@ TuTien.State = {
       localStorage.setItem(TuTien.DATA.STORAGE_KEY, JSON.stringify(this.data));
       const el = document.getElementById('save-indicator');
       if (el) el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Đã lưu';
-    } catch (e) {}
+    } catch (e) {
+      const el = document.getElementById('save-indicator');
+      if (el) el.innerHTML = '<span class="text-rose-400">Không lưu được</span>';
+    }
   },
 
   load() {

@@ -100,7 +100,11 @@ TuTien.Scene3D = {
   init(containerEl) {
     if (!containerEl) return;
     if (typeof THREE === 'undefined') {
-      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-amber-300 pl-4 pr-14 text-center">Chưa tải được thư viện 3D (Three.js). Hãy kết nối mạng, hoặc chạy "npm run build" để đóng gói sẵn thư viện.</div>';
+      // Three.js có thể đang tải từ CDN dự phòng: thử lại tối đa ~12 giây rồi mới báo lỗi.
+      this._tries = (this._tries || 0) + 1;
+      const waiting = this._tries <= 24;
+      containerEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-amber-300 pl-4 pr-14 text-center">${waiting ? 'Đang tải thư viện 3D (Three.js)...' : 'Chưa tải được thư viện 3D (Three.js). Hãy kết nối mạng, hoặc chạy "npm run build" để đóng gói sẵn thư viện. Game vẫn chơi bình thường.'}</div>`;
+      if (waiting) setTimeout(() => this.init(containerEl), 500);
       return;
     }
     this.dispose();

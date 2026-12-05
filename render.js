@@ -827,7 +827,7 @@ TuTien.UI = {
         { label: 'Sao Chép', cls: 'bg-emerald-600 text-white', onClick: () => {
           const box = document.getElementById('exp-txt');
           box.select();
-          try { navigator.clipboard.writeText(box.value); } catch (_) { document.execCommand('copy'); }
+          try { navigator.clipboard.writeText(box.value).catch(() => document.execCommand('copy')); } catch (_) { document.execCommand('copy'); }
           this.toast('Đã sao chép!', 'emerald');
         }},
         { label: 'Đóng', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }

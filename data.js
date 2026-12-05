@@ -113,7 +113,7 @@ TuTien.DATA = {
   SKILLS: [
     { id: 'kiem_khi_tram', fx: 'slash',  cat: 'chu_dong',  name: 'Thanh Phong Kiếm Khí',  mpCost: 12, mult: 1.35, el: 'kim',  reqArt: null,            fxColor: 0xfbbf24, desc: 'Phóng ra luồng kiếm khí sắc bén chém thẳng vào địch.' },
     { id: 'hoa_lien_no', fx: 'fire',    cat: 'chu_dong',  name: 'Xích Diễm Hỏa Liên',    mpCost: 22, mult: 1.65, el: 'hoa',  reqArt: null,            fxColor: 0xf43f5e, desc: 'Ngưng tụ hỏa liên thiêu đốt mục tiêu hệ Kim/Mộc.' },
-    { id: 'ho_the_linh_quang', cat: 'bi_dong',name: 'Hộ Thể Linh Quang',     mpCost: 0,  mult: 0,    el: 'tho',  reqArt: 'bat_diet_than', fxColor: 0x34d399, desc: 'Bị động: Giảm 15% sát thương nhận vào và tăng thủ khi chiến đấu.' },
+    { id: 'ho_the_linh_quang', cat: 'bi_dong',name: 'Hộ Thể Linh Quang',     mpCost: 0,  mult: 0,    el: 'tho',  reqArt: 'bat_diet_than', fxColor: 0x34d399, desc: 'Bị động: Giảm 15% sát thương nhận vào khi chiến đấu.' },
     { id: 'van_kiem_quy', fx: 'rain',   cat: 'tuyet_ky',  name: 'Vạn Kiếm Quy Tông',     mpCost: 42, mult: 2.35, el: 'kim',  reqArt: 'ngu_hanh_luan', fxColor: 0x38bdf8, desc: 'Tuyệt kỹ triệu hồi mưa kiếm giáng xuống diện rộng.' },
     { id: 'thien_loi_giang', fx: 'lightning',cat: 'than_thong',name: 'Thiên Lôi Phá Diệt',    mpCost: 65, mult: 3.10, el: 'kim',  reqArt: 'cuu_tieu_loi',  fxColor: 0xa855f7, desc: 'Thần thông tối thượng, giáng lôi phạt kèm hiệu ứng bạo kích.' }
   ],
@@ -152,8 +152,8 @@ TuTien.DATA = {
     ngoc_tuy:      { id: 'ngoc_tuy',      name: 'Địa Tâm Ngọc Tủy',  cat: 'material', price: 85, desc: 'Kỳ vật ngàn năm luyện Trúc Cơ Đan.' },
     tinh_thiet:    { id: 'tinh_thiet',    name: 'Huyền Thiết Khoáng',cat: 'material', price: 35, desc: 'Khoáng thạch dùng luyện khí & cường hóa.' },
     linh_tinh:     { id: 'linh_tinh',     name: 'Ngũ Hành Linh Tinh',cat: 'material', price: 90, desc: 'Kết tinh linh khí dùng khắc Trận Pháp.' },
-    lenh_bai_tong: { id: 'lenh_bai_tong', name: 'Tông Môn Lệnh Bài', cat: 'quest',    price: 0,  desc: 'Vật phẩm nhiệm vụ chứng minh thân phận đệ tử.' },
-    yeu_dan_co:    { id: 'yeu_dan_co',    name: 'Yêu Đan Thượng Cổ', cat: 'quest',    price: 0,  desc: 'Vật phẩm nhiệm vụ thu thập từ Boss Bí Cảnh.' }
+    lenh_bai_tong: { id: 'lenh_bai_tong', name: 'Tông Môn Lệnh Bài', cat: 'quest',    price: 0,  desc: 'Nộp khi gia nhập tông môn để khởi đầu với 50 điểm cống hiến.' },
+    yeu_dan_co:    { id: 'yeu_dan_co',    name: 'Yêu Đan Thượng Cổ', cat: 'quest',    price: 0,  effect: 'xp', val: 900, desc: 'Rơi từ Boss Bí Cảnh. Luyện hóa: +900 Tu vi (tỉ lệ theo cảnh giới).' }
   },
 
   ALCHEMY_RECIPES: [

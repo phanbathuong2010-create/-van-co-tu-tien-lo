@@ -1,12 +1,11 @@
-const CACHE = 'vanco-tutien-3d-v3';
+const CACHE = 'vanco-tutien-3d-v4';
 const SHELL = [
-  './', './index.html', './manifest.json', './css/style.css', './css/tailwind.css', './lib/three.min.js',
-  './js/config/data.js', './js/core/mods.js', './js/core/state.js', './js/core/stats.js',
-  './js/systems/audio.js', './js/3d/scene3d.js', './js/systems/cultivation.js', './js/systems/combat.js',
-  './js/systems/crafting.js', './js/ui/render.js', './js/ui/studio.js', './js/main.js',
+  './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
+  './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js',
+  './cultivation.js', './combat.js', './crafting.js', './render.js', './studio.js', './main.js',
   './icon-192.png', './icon-512.png'
 ];
-const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com'];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))));

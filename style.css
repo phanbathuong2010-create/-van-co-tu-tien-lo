@@ -132,3 +132,8 @@ nav.fixed {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* Ẩn hộp thoại ngay cả khi Tailwind chưa tải kịp */
+.hidden {
+  display: none;
+}

@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Vạn Cổ Tu Tiên Lộ 3D</title>
+  <meta name="theme-color" content="#070c10" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+:root {
+  --bg-deep: #070c10;
+  --bg-card: rgba(14, 23, 31, 0.92);
+  --border-jade: #243b4a;
+  --gold: #eab308;
+  --jade: #10b981;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #070c10;
+  color: #e2e8f0;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-y: contain;
+}
+
+.han {
+  font-family: 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'Noto Serif', Georgia, serif;
+}
+
+.app-shell {
+  max-width: 500px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #070c10 0%, #0d161d 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.85);
+}
+
+.jade-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-jade);
+  border-radius: 14px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.gold-border {
+  border-color: rgba(234, 179, 8, 0.45);
+}
+
+.stage-3d-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 34dvh, 340px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  background: radial-gradient(circle at 50% 40%, #102730 0%, #060b0f 85%);
+  touch-action: none;
+  user-select: none;
+}
+
+body.stage-compact .stage-3d-wrap {
+  height: 140px;
+}
+
+/* Thu gọn: chỉ giữ nút phóng to lại để không bị nội dung đè lên */
+body.stage-compact #stage-controls button:not(#btn-3d-size) {
+  display: none;
+}
+
+.stage-3d-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+nav.fixed {
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+}
+
+.pulse-aura {
+  animation: auraPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes auraPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.25); }
+  50% { box-shadow: 0 0 24px rgba(16, 185, 129, 0.6); }
+}
+
+.breakthrough-glow {
+  animation: goldGlow 1.5s infinite ease-in-out;
+}
+
+@keyframes goldGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(234, 179, 8, 0.4); }
+  50% { box-shadow: 0 0 24px rgba(234, 179, 8, 0.9); }
+}
+
+.float-text {
+  position: fixed;
+  pointer-events: none;
+  z-index: 60;
+  font-weight: 700;
+  font-size: 13px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  animation: floatUp 1s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-56px) scale(1.1); }
+}
+
+.nav-scroll {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px;
+}
+
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2d4656; border-radius: 4px; }
+
+#main-content {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ẩn hộp thoại ngay cả khi Tailwind chưa tải kịp */
+.hidden {
+  display: none;
+}
+
+/* Bản một file: vừa khít màn hình điện thoại, tránh tai thỏ */
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html, body { height: 100%; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+.app-shell { height: 100%; }
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+</head>
+<body class="bg-[#070c10] text-slate-200">
+  <div class="app-shell">
+    <header class="sticky top-0 z-20 bg-[#070c10]/95 backdrop-blur border-b border-[#243b4a] px-3 py-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="hdr-name" class="han font-bold text-sm text-slate-100 truncate">Lâm Phong</span>
+            <span id="hdr-element" class="text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0">Mộc</span>
+            <span id="hdr-title" class="text-[10px] text-amber-300 truncate">Phàm Trần Tán Tu</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-amber-400 font-medium">
+            <span id="hdr-realm">Luyện Khí Tầng 1</span>
+            <span class="text-slate-600">•</span>
+            <span id="hdr-age" class="text-slate-300">18/120 Tuổi</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-mute" class="px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-[10px] text-slate-300">Âm Thanh</button>
+          <div class="text-right">
+            <div class="text-xs font-bold text-cyan-300"><span id="hdr-stones">0</span> Đá</div>
+            <div id="save-indicator" class="text-[9px] text-emerald-400">Đã lưu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 mt-2">
+        <div>
+          <div class="flex justify-between text-[9px] text-slate-400"><span>Sinh Lực</span><span id="hdr-hp-text" class="text-rose-300">140/140</span></div>
+          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="hdr-hp-bar" class="h-full bg-rose-500" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[9px] text-slate-400"><span>Linh Lực</span><span id="hdr-mp-text" class="text-sky-300">50/50</span></div>
+          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="hdr-mp-bar" class="h-full bg-sky-500" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[9px] text-slate-400"><span>Tu Vi</span><span id="hdr-xp-text" class="text-emerald-300">0%</span></div>
+          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="hdr-xp-bar" class="h-full bg-emerald-400" style="width:0%"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="stage-wrap" class="relative shrink-0 px-3 pt-2">
+      <div id="stage-3d" class="stage-3d-wrap"></div>
+      <div class="absolute top-4 left-5 pointer-events-none">
+        <div class="px-2.5 py-1 rounded-lg bg-black/55 border border-amber-500/30 backdrop-blur-sm">
+          <div id="stage-realm" class="han text-xs font-bold text-amber-300">Luyện Khí Tầng 1</div>
+          <div id="stage-sub" class="text-[10px] text-slate-300"></div>
+        </div>
+      </div>
+      <div id="stage-controls" class="absolute top-4 right-5 flex flex-col gap-1.5">
+        <button id="btn-3d-zoom-in" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">+</button>
+        <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
+        <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
+        <button id="btn-3d-auto" class="w-8 h-8 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
+        <button id="btn-3d-size" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
+      </div>
+    </section>
+
+    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-24 space-y-3"></main>
+
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070c10]/95 backdrop-blur border-t border-[#243b4a] px-1 py-1.5 grid grid-cols-7 gap-0.5">
+      <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">修</span><span class="text-[9px] mt-0.5">Tu Luyện</span>
+      </button>
+      <button data-tab="arts" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">法</span><span class="text-[9px] mt-0.5">Công Pháp</span>
+      </button>
+      <button data-tab="equip" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">器</span><span class="text-[9px] mt-0.5">Trang Bị</span>
+      </button>
+      <button data-tab="bag" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">囊</span><span class="text-[9px] mt-0.5">Túi & Đan</span>
+      </button>
+      <button data-tab="world" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">境</span><span class="text-[9px] mt-0.5">Bí Cảnh</span>
+      </button>
+      <button data-tab="extra" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">宗</span><span class="text-[9px] mt-0.5">Tông & Thú</span>
+      </button>
+      <button data-tab="custom" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
+        <span class="han text-base leading-none">道</span><span class="text-[9px] mt-0.5">Tùy Chỉnh</span>
+      </button>
+    </nav>
+
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 w-[90%] max-w-[440px] z-40 pointer-events-none flex flex-col gap-1.5"></div>
+
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="jade-card w-full max-w-[400px] p-4 shadow-2xl gold-border">
+        <div class="flex items-center justify-between mb-2">
+          <h3 id="modal-title" class="han font-bold text-base text-amber-400">Thông Báo</h3>
+          <button id="modal-close-x" class="text-slate-400 hover:text-white p-1">✕</button>
+        </div>
+        <div id="modal-body" class="text-sm text-slate-200 max-h-[65vh] overflow-y-auto"></div>
+        <div id="modal-actions" class="mt-4 flex flex-wrap justify-end gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.DATA = {
+  STORAGE_KEY: 'vanco_tutien_3d_v1',
+
+  ELEMENTS: {
+    kim:  { name: 'Kim',  hex: 0xfbbf24, css: '#fbbf24', color: 'text-amber-300',   bg: 'bg-amber-950/60 border-amber-500/50',     beats: 'moc',  weakTo: 'hoa',  gen: 'thuy' },
+    moc:  { name: 'Mộc',  hex: 0x10b981, css: '#34d399', color: 'text-emerald-300', bg: 'bg-emerald-950/60 border-emerald-500/50', beats: 'tho',  weakTo: 'kim',  gen: 'hoa'  },
+    thuy: { name: 'Thủy', hex: 0x38bdf8, css: '#38bdf8', color: 'text-sky-300',     bg: 'bg-sky-950/60 border-sky-500/50',         beats: 'hoa',  weakTo: 'tho',  gen: 'moc'  },
+    hoa:  { name: 'Hỏa',  hex: 0xf43f5e, css: '#fb7185', color: 'text-rose-300',    bg: 'bg-rose-950/60 border-rose-500/50',       beats: 'kim',  weakTo: 'thuy', gen: 'tho'  },
+    tho:  { name: 'Thổ',  hex: 0xd97706, css: '#d97706', color: 'text-yellow-400',  bg: 'bg-yellow-950/60 border-yellow-600/50',   beats: 'thuy', weakTo: 'moc',  gen: 'kim'  }
+  },
+
+  ROOT_QUALITIES: [
+    { id: 'pham',   name: 'Phàm Phẩm Linh Căn', mult: 1.0,  rateBonus: 0,  color: 'text-slate-300' },
+    { id: 'dia',    name: 'Địa Phẩm Linh Căn',  mult: 1.35, rateBonus: 6,  color: 'text-sky-300' },
+    { id: 'thien',  name: 'Thiên Phẩm Linh Căn',mult: 1.8,  rateBonus: 14, color: 'text-purple-300' },
+    { id: 'hondon', name: 'Hỗn Độn Thánh Căn',  mult: 2.4,  rateBonus: 22, color: 'text-amber-400' }
+  ],
+
+  TALENTS: [
+    { id: 'kien_tam',   name: 'Đạo Tâm Kiên Định', desc: 'Giảm 50% Tâm ma tích tụ, +8% tỷ lệ đột phá.', breakBonus: 8, karmaResist: 0.5 },
+    { id: 'kiem_cot',   name: 'Thiên Sinh Kiếm Cốt', desc: '+15% Công kích và +10% bạo kích.', atkPct: 0.15, critBonus: 0.10 },
+    { id: 'duoc_vuong', name: 'Đan Đạo Kỳ Tài', desc: '+18% tỷ lệ luyện đan & luyện khí thành công.', craftBonus: 18 },
+    { id: 'linh_the',   name: 'Tiên Thiên Linh Thể', desc: '+22% tốc độ hấp thu linh khí và +15% linh lực.', xpPct: 0.22, mpPct: 0.15 },
+    { id: 'than_toc',   name: 'Ngự Phong Chi Thể', desc: '+25% Tốc độ thân pháp và né tránh.', spdPct: 0.25 }
+  ],
+
+  TITLES: [
+    { id: 'tan_tu',     name: 'Phàm Trần Tán Tu',   minRealm: 0,  bonus: { atk: 0,   def: 0,   spd: 0,  xpPct: 0 } },
+    { id: 'nhap_mon',   name: 'Nhập Đạo Đệ Tử',     minRealm: 3,  bonus: { atk: 12,  def: 8,   spd: 4,  xpPct: 0.05 } },
+    { id: 'truc_co_tu', name: 'Trúc Cơ Chân Nhân',   minRealm: 9,  bonus: { atk: 45,  def: 30,  spd: 12, xpPct: 0.12 } },
+    { id: 'kim_dan_to', name: 'Kim Đan Lão Tổ',     minRealm: 12, bonus: { atk: 140, def: 95,  spd: 28, xpPct: 0.20 } },
+    { id: 'nguyen_anh', name: 'Nguyên Anh Chí Tôn', minRealm: 15, bonus: { atk: 360, def: 240, spd: 55, xpPct: 0.30 } },
+    { id: 'tien_ton',   name: 'Vạn Cổ Tiên Tôn',    minRealm: 17, bonus: { atk: 900, def: 600, spd: 120, xpPct: 0.50 } }
+  ],
+
+  APPEARANCES: {
+    robeColors: [
+      { id: 'thanh_van', name: 'Thanh Vân Bạch Bào', robe: 0xdbeafe, trim: 0x0ea5e9 },
+      { id: 'huyen_vu',  name: 'Huyền Vũ Mặc Bào',   robe: 0x1e293b, trim: 0xfbbf24 },
+      { id: 'xich_diem', name: 'Xích Diễm Chu Bào',  robe: 0x7f1d1d, trim: 0xf97316 },
+      { id: 'phat_ngoc', name: 'Phỉ Thúy Tiên Bào',  robe: 0x064e3b, trim: 0x34d399 },
+      { id: 'tu_kim',    name: 'Tử Kim Đế Bào',      robe: 0x4c1d95, trim: 0xfacc15 }
+    ],
+    hairStyles: [
+      { id: 'bui_cao',  name: 'Búi Tóc Đạo Quán' },
+      { id: 'toc_dai',  name: 'Tóc Dài Phiêu Dật' },
+      { id: 'vuong_mao',name: 'Kim Quan Vương Mão' }
+    ],
+    auraStyles: [
+      { id: 'tinh_hoa', name: 'Tinh Hoa Linh Khí' },
+      { id: 'kiem_tran',name: 'Vạn Kiếm Quy Tông' },
+      { id: 'lien_hoa', name: 'Thanh Liên Hộ Thể' }
+    ]
+  },
+
+  REALMS: [
+    { name: 'Luyện Khí Tầng 1',  reqXp: 100,     baseRate: 90, hp: 140,   mp: 50,   atk: 16,   def: 7,    spd: 12,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 2',  reqXp: 190,     baseRate: 86, hp: 180,   mp: 65,   atk: 21,   def: 10,   spd: 14,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 3',  reqXp: 340,     baseRate: 83, hp: 230,   mp: 80,   atk: 27,   def: 13,   spd: 16,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 4',  reqXp: 580,     baseRate: 79, hp: 290,   mp: 100,  atk: 34,   def: 17,   spd: 18,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 5',  reqXp: 950,     baseRate: 75, hp: 360,   mp: 125,  atk: 43,   def: 22,   spd: 21,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 6',  reqXp: 1500,    baseRate: 71, hp: 450,   mp: 155,  atk: 54,   def: 28,   spd: 24,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 7',  reqXp: 2400,    baseRate: 67, hp: 560,   mp: 190,  atk: 67,   def: 35,   spd: 27,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 8',  reqXp: 3800,    baseRate: 63, hp: 700,   mp: 230,  atk: 83,   def: 43,   spd: 31,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Luyện Khí Tầng 9',  reqXp: 5800,    baseRate: 59, hp: 880,   mp: 280,  atk: 102,  def: 53,   spd: 35,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Trúc Cơ Sơ Kỳ',     reqXp: 10000,   baseRate: 48, hp: 1350,  mp: 420,  atk: 155,  def: 82,   spd: 46,  lifespanAdd: 100,  major: true,  tribulation: 3 },
+    { name: 'Trúc Cơ Trung Kỳ',  reqXp: 17000,   baseRate: 53, hp: 1750,  mp: 520,  atk: 195,  def: 105,  spd: 52,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Trúc Cơ Hậu Kỳ',    reqXp: 28000,   baseRate: 49, hp: 2300,  mp: 660,  atk: 250,  def: 135,  spd: 60,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Kim Đan Sơ Kỳ',     reqXp: 48000,   baseRate: 38, hp: 3400,  mp: 980,  atk: 375,  def: 200,  spd: 78,  lifespanAdd: 250,  major: true,  tribulation: 5 },
+    { name: 'Kim Đan Trung Kỳ',  reqXp: 82000,   baseRate: 42, hp: 4400,  mp: 1220, atk: 475,  def: 255,  spd: 88,  lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Kim Đan Hậu Kỳ',    reqXp: 135000,  baseRate: 38, hp: 5700,  mp: 1550, atk: 600,  def: 325,  spd: 100, lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Nguyên Anh Sơ Kỳ',  reqXp: 230000,  baseRate: 30, hp: 8500,  mp: 2300, atk: 900,  def: 480,  spd: 130, lifespanAdd: 500,  major: true,  tribulation: 7 },
+    { name: 'Nguyên Anh Hậu Kỳ', reqXp: 400000,  baseRate: 32, hp: 11800, mp: 3100, atk: 1240, def: 660,  spd: 155, lifespanAdd: 0,    major: false, tribulation: 0 },
+    { name: 'Hóa Thần Chi Cảnh', reqXp: 720000,  baseRate: 25, hp: 19000, mp: 5000, atk: 1950, def: 1050, spd: 210, lifespanAdd: 1000, major: true,  tribulation: 9 },
+    { name: 'Luyện Hư Sơ Kỳ',    reqXp: 1300000, baseRate: 22, hp: 30000, mp: 8000, atk: 3000, def: 1600, spd: 270, lifespanAdd: 1500, major: true,  tribulation: 9 },
+    { name: 'Hợp Thể Chi Cảnh',  reqXp: 2400000, baseRate: 18, hp: 48000, mp: 13000,atk: 4800, def: 2600, spd: 340, lifespanAdd: 2500, major: true,  tribulation: 9 },
+    { name: 'Đại Thừa Chi Cảnh', reqXp: 4500000, baseRate: 15, hp: 78000, mp: 21000,atk: 7800, def: 4200, spd: 430, lifespanAdd: 4000, major: true,  tribulation: 9 },
+    { name: 'Độ Kiếp Phi Thăng', reqXp: 9000000, baseRate: 12, hp: 130000,mp: 36000,atk: 13000,def: 7200, spd: 560, lifespanAdd: 9000, major: true,  tribulation: 12 }
+  ],
+
+  PLACES: [
+    { id: 'thon',    name: 'Phàm Trần Linh Mạch', minRealm: 0,  mult: 1.0, desc: 'Linh khí mỏng manh nhưng yên bình, thích hợp nhập môn.' },
+    { id: 'tongmon', name: 'Tông Môn Động Phủ',   minRealm: 3,  mult: 1.6, desc: 'Tụ Linh Trận sơ cấp, tăng 60% tốc độ hấp thu.' },
+    { id: 'linhson', name: 'Thái Cổ Linh Sơn',    minRealm: 9,  mult: 2.5, desc: 'Linh khí nồng đậm, cần Trúc Cơ mới chịu nổi.' },
+    { id: 'tientri', name: 'Dao Trì Tiên Mạch',   minRealm: 12, mult: 3.8, desc: 'Thánh địa Kim Đan, linh khí hóa lỏng.' },
+    { id: 'hukhong', name: 'Hư Không Đạo Tràng',  minRealm: 18, mult: 6.2, desc: 'Đạo vận thiên địa hội tụ, chỉ bậc Luyện Hư mới cảm ngộ.' }
+  ],
+
+  ART_CATEGORIES: {
+    chu_tu:    'Công Pháp Chủ Tu',
+    phu_tu:    'Công Pháp Phụ Tu',
+    tam_phap:  'Tâm Pháp',
+    than_phap: 'Thân Pháp',
+    luyen_the: 'Luyện Thể',
+    bi_thuat:  'Bí Thuật',
+    than_thong:'Thần Thông'
+  },
+
+  ARTS: [
+    { id: 'dan_khi_quyet',   cat: 'chu_tu',    name: 'Thái Thanh Dẫn Khí Quyết', grade: 'Hoàng Giai Thượng Phẩm', el: 'moc',  minRealm: 0,  minComp: 10, baseCost: 25,  maxLv: 10, xpMult: 0.20, hp: 15,  mp: 10,  atk: 4,   def: 2,  spd: 1,  desc: 'Công pháp chủ tu nhập môn, điều hòa kinh mạch tăng tốc tu luyện.' },
+    { id: 'ngu_hanh_luan',   cat: 'chu_tu',    name: 'Ngũ Hành Hỗn Nguyên Kinh', grade: 'Huyền Giai Cực Phẩm',   el: 'kim',  minRealm: 5,  minComp: 18, baseCost: 110, maxLv: 10, xpMult: 0.32, hp: 40,  mp: 28,  atk: 14,  def: 8,  spd: 3,  pre: { id: 'dan_khi_quyet', lv: 3 }, desc: 'Chủ tu ngũ hành tương sinh, bứt phá tu vi mạnh mẽ.' },
+    { id: 'cuu_chuyen_tien', cat: 'chu_tu',    name: 'Cửu Chuyển Tiên Quyết',    grade: 'Thiên Giai Cực Phẩm',   el: 'thuy', minRealm: 12, minComp: 26, baseCost: 520, maxLv: 10, xpMult: 0.50, hp: 150, mp: 100, atk: 55,  def: 30, spd: 10, pre: { id: 'ngu_hanh_luan', lv: 4 }, desc: 'Công pháp tiên gia chí cao, chuyển hóa linh khí thuần khiết.' },
+    { id: 'thanh_moc_phu', regen: 0.12,   cat: 'phu_tu',    name: 'Thanh Mộc Trường Sinh Công', grade: 'Huyền Giai Trung Phẩm', el: 'moc',  minRealm: 2,  minComp: 12, baseCost: 60,  maxLv: 10, xpMult: 0.16, hp: 35,  mp: 15,  atk: 5,   def: 6,  spd: 2,  desc: 'Phụ tu dưỡng sinh, tăng tốc độ hồi phục sinh lực mỗi tầng.' },
+    { id: 'tu_linh_tam', karmaCut: 0.06,     cat: 'tam_phap',  name: 'Tĩnh Tâm Minh Đạo Quyết',    grade: 'Huyền Giai Thượng Phẩm',el: 'thuy', minRealm: 3,  minComp: 16, baseCost: 85,  maxLv: 10, xpMult: 0.14, hp: 20,  mp: 40,  atk: 6,   def: 5,  spd: 2,  desc: 'Ổn định đạo tâm, giảm mạnh Tâm ma và tăng giới hạn Linh lực.' },
+    { id: 'luyen_phong_bo',  cat: 'than_phap', name: 'Ngự Phong Cửu Bộ',           grade: 'Địa Giai Hạ Phẩm',      el: 'moc',  minRealm: 4,  minComp: 15, baseCost: 95,  maxLv: 10, xpMult: 0.08, hp: 15,  mp: 15,  atk: 8,   def: 4,  spd: 12, desc: 'Thân pháp phiêu dật, tăng tốc độ xuất chiêu và khả năng né đòn.' },
+    { id: 'bat_diet_than',   cat: 'luyen_the', name: 'Bất Diệt Kim Thân Quyết',    grade: 'Địa Giai Thượng Phẩm',  el: 'tho',  minRealm: 6,  minComp: 14, baseCost: 160, maxLv: 10, xpMult: 0.10, hp: 120, mp: 10,  atk: 12,  def: 24, spd: 2,  desc: 'Tôi luyện nhục thân kim cương bất hoại, tăng giáp và sinh lực cực lớn.' },
+    { id: 'huyen_hoa_bi',    cat: 'bi_thuat',  name: 'Phần Huyết Đốt Hồn Thuật',   grade: 'Địa Giai Cực Phẩm',     el: 'hoa',  minRealm: 8,  minComp: 20, baseCost: 220, maxLv: 8,  xpMult: 0.12, hp: 25,  mp: 30,  atk: 35,  def: 6,  spd: 8,  desc: 'Bí thuật kích phát tiềm năng bùng nổ công kích trong thời gian ngắn.' },
+    { id: 'cuu_tieu_loi',    cat: 'than_thong',name: 'Cửu Tiêu Thần Lôi Ấn',       grade: 'Thiên Giai Thượng Phẩm',el: 'kim',  minRealm: 10, minComp: 24, baseCost: 380, maxLv: 8,  xpMult: 0.18, hp: 60,  mp: 70,  atk: 65,  def: 18, spd: 12, desc: 'Thần thông dẫn thiên lôi giáng thế, uy lực chấn nhiếp quần ma.' }
+  ],
+
+  SKILLS: [
+    { id: 'kiem_khi_tram', fx: 'slash',  cat: 'chu_dong',  name: 'Thanh Phong Kiếm Khí',  mpCost: 12, mult: 1.35, el: 'kim',  reqArt: null,            fxColor: 0xfbbf24, desc: 'Phóng ra luồng kiếm khí sắc bén chém thẳng vào địch.' },
+    { id: 'hoa_lien_no', fx: 'fire',    cat: 'chu_dong',  name: 'Xích Diễm Hỏa Liên',    mpCost: 22, mult: 1.65, el: 'hoa',  reqArt: null,            fxColor: 0xf43f5e, desc: 'Ngưng tụ hỏa liên thiêu đốt mục tiêu hệ Kim/Mộc.' },
+    { id: 'ho_the_linh_quang', cat: 'bi_dong',name: 'Hộ Thể Linh Quang',     mpCost: 0,  mult: 0,    el: 'tho',  reqArt: 'bat_diet_than', fxColor: 0x34d399, desc: 'Bị động: Giảm 15% sát thương nhận vào khi chiến đấu.' },
+    { id: 'van_kiem_quy', fx: 'rain',   cat: 'tuyet_ky',  name: 'Vạn Kiếm Quy Tông',     mpCost: 42, mult: 2.35, el: 'kim',  reqArt: 'ngu_hanh_luan', fxColor: 0x38bdf8, desc: 'Tuyệt kỹ triệu hồi mưa kiếm giáng xuống diện rộng.' },
+    { id: 'thien_loi_giang', fx: 'lightning',cat: 'than_thong',name: 'Thiên Lôi Phá Diệt',    mpCost: 65, mult: 3.10, el: 'kim',  reqArt: 'cuu_tieu_loi',  fxColor: 0xa855f7, desc: 'Thần thông tối thượng, giáng lôi phạt kèm hiệu ứng bạo kích.' }
+  ],
+
+  EQUIP_SLOTS: {
+    weapon:    'Vũ Khí',
+    armor:     'Giáp Y',
+    treasure:  'Pháp Bảo',
+    accessory: 'Trang Sức'
+  },
+
+  EQUIP_TEMPLATES: [
+    { id: 'thanh_phong_kiem', slot: 'weapon',    name: 'Thanh Phong Kiếm',    el: 'moc',  style: 'sword', color: 0x34d399, price: 80,  atk: 22,  def: 4,   spd: 5,  hp: 20,  mp: 10 },
+    { id: 'xich_viem_dao',    slot: 'weapon',    name: 'Xích Viêm Trọng Đao', el: 'hoa',  style: 'blade', color: 0xf43f5e, price: 240, atk: 68,  def: 10,  spd: 4,  hp: 60,  mp: 20 },
+    { id: 'thai_hu_tien_kiem',slot: 'weapon',    name: 'Thái Hư Tiên Kiếm',   el: 'kim',  style: 'sword', color: 0xfacc15, price: 820, atk: 220, def: 30,  spd: 22, hp: 180, mp: 90 },
+    { id: 'thanh_moc_giap',   slot: 'armor',     name: 'Thanh Mộc Đạo Bào',   el: 'moc',  style: 'robe',  color: 0x065f46, price: 85,  atk: 4,   def: 20,  spd: 3,  hp: 110, mp: 20 },
+    { id: 'huyen_quy_giap',   slot: 'armor',     name: 'Huyền Quy Huyền Giáp',el: 'tho',  style: 'robe',  color: 0x78350f, price: 290, atk: 12,  def: 75,  spd: 0,  hp: 360, mp: 50 },
+    { id: 'tu_kim_tien_y',    slot: 'armor',     name: 'Tử Kim Tiên Y',       el: 'kim',  style: 'robe',  color: 0x5b21b6, price: 850, atk: 45,  def: 210, spd: 18, hp: 980, mp: 180 },
+    { id: 'bat_quai_kinh',    slot: 'treasure',  name: 'Bát Quái Hộ Tâm Kính',el: 'kim',  style: 'halo',  color: 0xfbbf24, price: 150, atk: 15,  def: 22,  spd: 6,  hp: 90,  mp: 40 },
+    { id: 'hon_nguyen_chau',  slot: 'treasure',  name: 'Hỗn Nguyên Linh Châu',el: 'thuy', style: 'orb',   color: 0x38bdf8, price: 540, atk: 75,  def: 75,  spd: 18, hp: 320, mp: 160 },
+    { id: 'tu_linh_ngoc_boi', slot: 'accessory', name: 'Tụ Linh Ngọc Bội',    el: 'thuy', style: 'jade',  color: 0x2dd4bf, price: 110, atk: 8,   def: 8,   spd: 10, hp: 60,  mp: 55 },
+    { id: 'phung_hoang_nhan', slot: 'accessory', name: 'Phượng Hoàng Linh Giới',el:'hoa',  style: 'ring',  color: 0xfb7185, price: 420, atk: 58,  def: 25,  spd: 24, hp: 180, mp: 110 }
+  ],
+
+  ITEMS: {
+    tu_khi_dan:    { id: 'tu_khi_dan',    name: 'Tụ Khí Đan',        cat: 'pill',     price: 25,  effect: 'xp',       val: 140, desc: 'Tăng +140 Tu vi (tỉ lệ theo cảnh giới).' },
+    hoi_xuan_dan:  { id: 'hoi_xuan_dan',  name: 'Hồi Xuân Đan',      cat: 'pill',     price: 30,  effect: 'heal',     val: 0.6, desc: 'Hồi 60% Sinh mệnh tối đa ngay lập tức.' },
+    ho_linh_dan:   { id: 'ho_linh_dan',   name: 'Hồi Linh Đan',      cat: 'pill',     price: 35,  effect: 'mp',       val: 0.7, desc: 'Hồi 70% Linh lực tối đa.' },
+    ho_mach_dan:   { id: 'ho_mach_dan',   name: 'Hộ Mạch Đan',       cat: 'pill',     price: 65,  effect: 'break',    val: 20,  desc: 'Tăng +20% tỷ lệ Đột Phá kế tiếp.' },
+    truc_co_dan:   { id: 'truc_co_dan',   name: 'Trúc Cơ Đan',       cat: 'pill',     price: 220, effect: 'break',    val: 35,  desc: 'Tăng +35% tỷ lệ Đột Phá bình cảnh.' },
+    thanh_tam_dan: { id: 'thanh_tam_dan', name: 'Thanh Tâm Đan',     cat: 'pill',     price: 80,  effect: 'karma',    val: 100, desc: 'Xóa sạch 100% Tâm ma.' },
+    tay_tuy_dan:   { id: 'tay_tuy_dan',   name: 'Tẩy Tủy Đan',       cat: 'pill',     price: 420, effect: 'root',     val: 1,   desc: 'Thử nâng phẩm chất Linh căn lên 1 bậc.' },
+    ngo_dao_tra:   { id: 'ngo_dao_tra',   name: 'Ngộ Đạo Cổ Trà',    cat: 'pill',     price: 160, effect: 'comp',     val: 2,   desc: 'Tăng +2 Ngộ tính vĩnh viễn.' },
+    linh_thao:     { id: 'linh_thao',     name: 'Bách Niên Linh Thảo',cat: 'material', price: 10, desc: 'Dược liệu cơ bản luyện đan.' },
+    huyet_sam:     { id: 'huyet_sam',     name: 'Xích Huyết Sâm',    cat: 'material', price: 28, desc: 'Dược liệu quý luyện đan cao cấp.' },
+    ngoc_tuy:      { id: 'ngoc_tuy',      name: 'Địa Tâm Ngọc Tủy',  cat: 'material', price: 85, desc: 'Kỳ vật ngàn năm luyện Trúc Cơ Đan.' },
+    tinh_thiet:    { id: 'tinh_thiet',    name: 'Huyền Thiết Khoáng',cat: 'material', price: 35, desc: 'Khoáng thạch dùng luyện khí & cường hóa.' },
+    linh_tinh:     { id: 'linh_tinh',     name: 'Ngũ Hành Linh Tinh',cat: 'material', price: 90, desc: 'Kết tinh linh khí dùng khắc Trận Pháp.' },
+    lenh_bai_tong: { id: 'lenh_bai_tong', name: 'Tông Môn Lệnh Bài', cat: 'quest',    price: 0,  desc: 'Nộp khi gia nhập tông môn để khởi đầu với 50 điểm cống hiến.' },
+    yeu_dan_co:    { id: 'yeu_dan_co',    name: 'Yêu Đan Thượng Cổ', cat: 'quest',    price: 0,  effect: 'xp', val: 900, desc: 'Rơi từ Boss Bí Cảnh. Luyện hóa: +900 Tu vi (tỉ lệ theo cảnh giới).' }
+  },
+
+  ALCHEMY_RECIPES: [
+    { id: 'rec_tukhi',   output: 'tu_khi_dan',   name: 'Luyện Tụ Khí Đan',   req: { linh_thao: 2 }, stoneCost: 5,  baseSuccess: 82, minRealm: 0 },
+    { id: 'rec_hoixuan', output: 'hoi_xuan_dan', name: 'Luyện Hồi Xuân Đan', req: { linh_thao: 1, huyet_sam: 1 }, stoneCost: 8, baseSuccess: 78, minRealm: 0 },
+    { id: 'rec_holinh',  output: 'ho_linh_dan',  name: 'Luyện Hồi Linh Đan', req: { linh_thao: 2, huyet_sam: 1 }, stoneCost: 12, baseSuccess: 75, minRealm: 1 },
+    { id: 'rec_homach',  output: 'ho_mach_dan',  name: 'Luyện Hộ Mạch Đan',  req: { linh_thao: 2, huyet_sam: 2 }, stoneCost: 18, baseSuccess: 68, minRealm: 3 },
+    { id: 'rec_trucco',  output: 'truc_co_dan',  name: 'Luyện Trúc Cơ Đan',  req: { huyet_sam: 2, ngoc_tuy: 1 },  stoneCost: 55, baseSuccess: 54, minRealm: 7 }
+  ],
+
+  FORMATIONS: [
+    { id: 'tu_linh_tran', name: 'Tụ Linh Trận',      el: 'moc',  cost: 80,  reqMat: { linh_tinh: 1 }, xpPct: 0.25, atkPct: 0,    defPct: 0,    color: 0x10b981, desc: 'Tăng +25% tốc độ hấp thu linh khí và hiện vòng trận pháp xanh dưới chân.' },
+    { id: 'bat_quai_tran',name: 'Bát Quái Hộ Trận',  el: 'tho',  cost: 160, reqMat: { linh_tinh: 2 }, xpPct: 0.10, atkPct: 0.05, defPct: 0.25, color: 0xfbbf24, desc: 'Tăng +25% Phòng ngự và +10% Tu vi.' },
+    { id: 'tru_tien_tran',name: 'Tru Tiên Kiếm Trận',el: 'kim',  cost: 340, reqMat: { linh_tinh: 3 }, xpPct: 0.15, atkPct: 0.30, defPct: 0.10, color: 0x38bdf8, desc: 'Tăng +30% Công kích, sát khí lăng lệ.' }
+  ],
+
+  PETS: [
+    { id: 'linh_ho',   name: 'Xích Viêm Linh Hồ',  el: 'hoa',  cost: 150, color: 0xf97316, atk: 24, def: 10, xpPct: 0.12, desc: 'Linh thú hệ Hỏa, trợ chiến và cộng +12% tốc độ tu luyện.' },
+    { id: 'thanh_long',name: 'Ấu Thanh Long',      el: 'moc',  cost: 480, color: 0x10b981, atk: 65, def: 45, xpPct: 0.25, desc: 'Thần thú thượng cổ, tăng mạnh toàn diện chỉ số.' },
+    { id: 'huyen_quy', name: 'Huyền Vũ Thần Quy',  el: 'thuy', cost: 360, color: 0x38bdf8, atk: 28, def: 85, xpPct: 0.18, desc: 'Hộ chủ kiên cố, tăng +85 Phòng ngự gốc.' }
+  ],
+
+  SECTS: [
+    { id: 'kim',  name: 'Thiên Kiếm Tông', bonusType: 'atk', desc: 'Tông môn kiếm tu, tăng Công kích theo chức vị.' },
+    { id: 'moc',  name: 'Thanh Mộc Cốc',   bonusType: 'xp',  desc: 'Thánh địa đan dược, tăng tốc độ tu luyện.' },
+    { id: 'thuy', name: 'Huyền Thủy Cung', bonusType: 'mp',  desc: 'Tinh thông thủy pháp, tăng Linh lực & Tu vi.' },
+    { id: 'hoa',  name: 'Xích Viêm Môn',   bonusType: 'atk', desc: 'Luyện khí & Hỏa công bá đạo.' },
+    { id: 'tho',  name: 'Hậu Thổ Điện',    bonusType: 'def', desc: 'Chú trọng nhục thân & trận pháp phòng ngự.' }
+  ],
+
+  DUNGEONS: [
+    {
+      id: 'rung_yeu', name: 'Rừng Yêu Thú Ngoại Vi', recRealm: 0, desc: 'Yêu thú sơ cấp, rơi Linh thảo và Huyền thiết.',
+      enemies: [
+        { name: 'Thiết Giáp Lang', element: 'kim', hp: 100, atk: 14, def: 5,  rewardStone: [14, 24], rewardXp: 45,  drop: 'linh_thao',  dropRate: 0.7 },
+        { name: 'Thanh Mộc Xà',    element: 'moc', hp: 125, atk: 17, def: 6,  rewardStone: [18, 30], rewardXp: 55,  drop: 'tinh_thiet', dropRate: 0.45 }
+      ],
+      boss: { name: 'Ngân Nguyệt Lang Vương', element: 'kim', hp: 460, atk: 28, def: 10, rewardStone: [95, 160], rewardXp: 320, drop: 'yeu_dan_co', dropRate: 1 }
+    },
+    {
+      id: 'co_mo', name: 'Cổ Mộ Tán Tu', recRealm: 4, desc: 'Khôi lỗi cổ đại canh giữ Huyết Sâm và Linh Tinh.',
+      enemies: [
+        { name: 'Huyền Thủy Khôi Lỗi', element: 'thuy', hp: 310, atk: 36, def: 15, rewardStone: [35, 60], rewardXp: 160, drop: 'huyet_sam', dropRate: 0.6 },
+        { name: 'Thạch Giáp Vệ Sĩ',    element: 'tho',  hp: 390, atk: 32, def: 22, rewardStone: [42, 70], rewardXp: 190, drop: 'linh_tinh', dropRate: 0.45 }
+      ],
+      boss: { name: 'Cổ Mộ Thi Vương', element: 'tho', hp: 1450, atk: 62, def: 32, rewardStone: [260, 420], rewardXp: 1150, drop: 'yeu_dan_co', dropRate: 1 }
+    },
+    {
+      id: 'hoa_son', name: 'Hỏa Diệm Xích Cốc', recRealm: 9, desc: 'Bí cảnh Trúc Cơ, chứa Địa Tâm Ngọc Tủy.',
+      enemies: [
+        { name: 'Xích Viêm Yêu Hổ', element: 'hoa', hp: 1250, atk: 145, def: 60, rewardStone: [105, 175], rewardXp: 700, drop: 'ngoc_tuy', dropRate: 0.5 },
+        { name: 'Dung Nham Cự Nhân',element: 'tho', hp: 1550, atk: 130, def: 90, rewardStone: [125, 200], rewardXp: 850, drop: 'ngoc_tuy', dropRate: 0.6 }
+      ],
+      boss: { name: 'Xích Viêm Hỏa Phượng', element: 'hoa', hp: 5600, atk: 235, def: 115, rewardStone: [750, 1200], rewardXp: 4400, drop: 'yeu_dan_co', dropRate: 1 }
+    }
+  ],
+
+  DEMONS: [
+    { name: 'Tâm Ma Hóa Thân', desc: 'Một bản sao của chính bạn, mang theo mọi sợ hãi và tham niệm.' },
+    { name: 'Huyết Hải Ảo Cảnh', desc: 'Biển máu cuộn trào, tiếng oan hồn gọi tên bạn.' },
+    { name: 'Vấn Tâm Thiên Lộ', desc: 'Con đường dài vô tận, mỗi bước là một lần đạo tâm bị chất vấn.' }
+  ],
+
+  QUESTS: [
+    { id: 'q_kill',      name: 'Trảm Yêu Trừ Ma',     stat: 'kills',     goal: 5,  stone: 45,  xpPct: 0.05 },
+    { id: 'q_cultivate', name: 'Chăm Chỉ Tu Luyện',   stat: 'taps',      goal: 15, stone: 30,  xpPct: 0.04 },
+    { id: 'q_craft',     name: 'Luyện Đan Sư Nhập Môn',stat: 'crafts',   goal: 2,  stone: 50,  xpPct: 0.05 },
+    { id: 'q_enlighten', name: 'Tĩnh Tâm Ngộ Đạo',    stat: 'enlightens',goal: 2,  stone: 60,  xpPct: 0.06 },
+    { id: 'q_break',     name: 'Đột Phá Bình Cảnh',   stat: 'breaks',    goal: 1,  stone: 120, xpPct: 0.08 }
+  ],
+
+  ACHIEVEMENTS: [
+    { id: 'ach_trucco',  name: 'Bước Vào Tiên Đồ',    desc: 'Đạt cảnh giới Trúc Cơ Sơ Kỳ.',   cond: { type: 'realm', value: 9 },  rewardStone: 150 },
+    { id: 'ach_kimdan',  name: 'Kim Đan Đại Đạo',     desc: 'Đạt cảnh giới Kim Đan Sơ Kỳ.',   cond: { type: 'realm', value: 12 }, rewardStone: 500 },
+    { id: 'ach_killer',  name: 'Yêu Thú Khắc Tinh',   desc: 'Tiêu diệt 20 yêu thú bí cảnh.',   cond: { type: 'stat', key: 'kills', value: 20 }, rewardStone: 200 },
+    { id: 'ach_artisan', name: 'Đan Khí Song Tuyệt',  desc: 'Luyện đan hoặc cường hóa 10 lần.',cond: { type: 'stats_sum', keys: ['crafts', 'forges'], value: 10 }, rewardStone: 220 }
+  ]
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+// Mod dữ liệu: ghi đè bất kỳ bảng nào của TuTien.DATA, lưu trong localStorage.
+TuTien.Mods = {
+  KEY: 'vanco_tutien_3d_mods_v1',
+  TABLES: ['REALMS', 'ARTS', 'SKILLS', 'ITEMS', 'EQUIP_TEMPLATES', 'ALCHEMY_RECIPES', 'FORMATIONS', 'PETS',
+    'SECTS', 'DUNGEONS', 'QUESTS', 'ACHIEVEMENTS', 'TALENTS', 'TITLES', 'PLACES', 'ROOT_QUALITIES', 'ELEMENTS', 'DEMONS'],
+  defaults: {},
+
+  read() {
+    try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; }
+  },
+  write(o) {
+    try { localStorage.setItem(this.KEY, JSON.stringify(o)); } catch (e) {}
+  },
+
+  init() {
+    const D = TuTien.DATA;
+    this.TABLES.forEach(t => { this.defaults[t] = JSON.parse(JSON.stringify(D[t])); });
+    const mods = this.read();
+    Object.keys(mods).forEach(t => { if (this.TABLES.includes(t)) D[t] = mods[t]; });
+  },
+
+  set(table, value) {
+    const D = TuTien.DATA;
+    if (!this.TABLES.includes(table)) throw new Error('Bảng không tồn tại: ' + table);
+    const wantArr = Array.isArray(this.defaults[table]);
+    const ok = wantArr ? Array.isArray(value) : (value && typeof value === 'object' && !Array.isArray(value));
+    if (!ok) throw new Error(wantArr ? 'Bảng này phải là mảng [ ]' : 'Bảng này phải là đối tượng { }');
+    if (table === 'REALMS' && value.length < 2) throw new Error('Cần ít nhất 2 cảnh giới');
+    const prev = D[table];
+    D[table] = value;
+    try {
+      TuTien.Stats.getDerived();
+      TuTien.UI.renderCurrentTab();
+    } catch (e) {
+      D[table] = prev;
+      try { TuTien.UI.renderCurrentTab(); } catch (_) {}
+      throw new Error('Dữ liệu gây lỗi: ' + e.message);
+    }
+    const mods = this.read();
+    mods[table] = value;
+    this.write(mods);
+  },
+
+  reset(table) {
+    TuTien.DATA[table] = JSON.parse(JSON.stringify(this.defaults[table]));
+    const mods = this.read();
+    delete mods[table];
+    this.write(mods);
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.State = {
+  data: null,
+  activeBattle: null,
+  currentTab: 'cultivate',
+  muted: false,
+
+  createInitial(customName = 'Lâm Phong') {
+    const D = TuTien.DATA;
+    const elKeys = Object.keys(D.ELEMENTS);
+    const randEl = elKeys[Math.floor(Math.random() * elKeys.length)];
+    const roll = Math.random();
+    let rootIdx = 0;
+    if (roll > 0.92) rootIdx = 3;
+    else if (roll > 0.75) rootIdx = 2;
+    else if (roll > 0.42) rootIdx = 1;
+
+    return {
+      name: customName,
+      element: randEl,
+      rootIdx,
+      talentId: D.TALENTS[Math.floor(Math.random() * D.TALENTS.length)].id,
+      titleId: 'tan_tu',
+      appearance: {
+        robeId: 'thanh_van',
+        hairId: 'bui_cao',
+        auraId: 'tinh_hoa',
+        customRobeHex: null,
+        customAuraHex: null,
+        scale: 1.0
+      },
+      realmIdx: 0,
+      xp: 0,
+      hp: D.REALMS[0].hp,
+      mp: D.REALMS[0].mp,
+      stones: 120,
+      age: 18,
+      maxAge: 120,
+      comprehension: 18 + Math.floor(Math.random() * 12),
+      luck: 12 + Math.floor(Math.random() * 14),
+      karma: 0,
+      breakBonus: 0,
+      placeId: 'thon',
+      isMeditating: true,
+      arts: { dan_khi_quyet: 1 },
+      equipped: { weapon: 'thanh_phong_kiem', armor: 'thanh_moc_giap', treasure: null, accessory: null },
+      ownedEquip: {
+        thanh_phong_kiem: { lv: 0 },
+        thanh_moc_giap: { lv: 0 }
+      },
+      activeFormation: null,
+      ownedFormations: {},
+      activePet: null,
+      ownedPets: {},
+      sect: null,
+      sectContribution: 0,
+      bag: {
+        tu_khi_dan: 3,
+        hoi_xuan_dan: 2,
+        ho_linh_dan: 2,
+        ho_mach_dan: 1,
+        truc_co_dan: 0,
+        thanh_tam_dan: 1,
+        tay_tuy_dan: 0,
+        ngo_dao_tra: 1,
+        linh_thao: 5,
+        huyet_sam: 2,
+        ngoc_tuy: 0,
+        tinh_thiet: 3,
+        linh_tinh: 1,
+        lenh_bai_tong: 1,
+        yeu_dan_co: 0
+      },
+      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0 },
+      questTier: {},
+      achievements: {},
+      custom: {
+        xpMult: 1.0,
+        dropMult: 1.0,
+        godMode: false,
+        autoBreakthrough: false,
+        muted: false,
+        quality: 'mid'
+      },
+      logs: [
+        { t: 'Khởi Nguyên', msg: 'Đạo hữu bước vào Vạn Cổ Tiên Đồ, chân khí sơ khai.', type: 'good' }
+      ],
+      lastTick: Date.now()
+    };
+  },
+
+  mergeWithInitial(parsed) {
+    const base = this.createInitial();
+    if (!parsed || typeof parsed !== 'object') return base;
+    return {
+      ...base,
+      ...parsed,
+      appearance: { ...base.appearance, ...(parsed.appearance || {}) },
+      arts: { ...base.arts, ...(parsed.arts || {}) },
+      equipped: { ...base.equipped, ...(parsed.equipped || {}) },
+      ownedEquip: { ...base.ownedEquip, ...(parsed.ownedEquip || {}) },
+      ownedFormations: { ...base.ownedFormations, ...(parsed.ownedFormations || {}) },
+      ownedPets: { ...base.ownedPets, ...(parsed.ownedPets || {}) },
+      bag: { ...base.bag, ...(parsed.bag || {}) },
+      stats: { ...base.stats, ...(parsed.stats || {}) },
+      questTier: { ...base.questTier, ...(parsed.questTier || {}) },
+      achievements: { ...base.achievements, ...(parsed.achievements || {}) },
+      custom: { ...base.custom, ...(parsed.custom || {}) },
+      logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.slice(0, 30) : base.logs
+    };
+  },
+
+  save() {
+    try {
+      this.data.lastTick = Date.now();
+      localStorage.setItem(TuTien.DATA.STORAGE_KEY, JSON.stringify(this.data));
+      const el = document.getElementById('save-indicator');
+      if (el) el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Đã lưu';
+    } catch (e) {
+      const el = document.getElementById('save-indicator');
+      if (el) el.innerHTML = '<span class="text-rose-400">Không lưu được</span>';
+    }
+  },
+
+  load() {
+    this.data = this.createInitial();
+    try {
+      const raw = localStorage.getItem(TuTien.DATA.STORAGE_KEY);
+      if (!raw) { this.save(); return; }
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.realmIdx === 'number') {
+        this.data = this.mergeWithInitial(parsed);
+      }
+    } catch (e) {}
+  },
+
+  addLog(msg, type = 'normal') {
+    const t = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    this.data.logs.unshift({ t, msg, type });
+    if (this.data.logs.length > 30) this.data.logs.pop();
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Stats = {
+  getDerived() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
+    const root = D.ROOT_QUALITIES[s.rootIdx] || D.ROOT_QUALITIES[0];
+    const talent = D.TALENTS.find(t => t.id === s.talentId) || D.TALENTS[0];
+    const title = D.TITLES.find(t => t.id === s.titleId) || D.TITLES[0];
+    const place = D.PLACES.find(p => p.id === s.placeId) || D.PLACES[0];
+
+    let maxHp = realm.hp;
+    let maxMp = realm.mp;
+    let atk = realm.atk + (title.bonus.atk || 0);
+    let def = realm.def + (title.bonus.def || 0);
+    let spd = realm.spd + (title.bonus.spd || 0);
+    let artXpMult = 1.0 + (title.bonus.xpPct || 0);
+    let karmaCut = 0;
+    let regen = 0;
+
+    // Công pháp
+    for (const art of D.ARTS) {
+      const lv = s.arts[art.id] || 0;
+      if (lv > 0) {
+        const elMatch = art.el === s.element ? 1.2 : 1.0;
+        artXpMult += art.xpMult * lv * elMatch;
+        maxHp += art.hp * lv;
+        maxMp += art.mp * lv;
+        atk += Math.round(art.atk * lv * elMatch);
+        def += Math.round(art.def * lv * elMatch);
+        spd += art.spd * lv;
+        karmaCut += (art.karmaCut || 0) * lv;
+        regen += (art.regen || 0) * lv;
+      }
+    }
+
+    // Trang bị
+    for (const slot of Object.keys(D.EQUIP_SLOTS)) {
+      const eqId = s.equipped[slot];
+      if (!eqId) continue;
+      const tpl = D.EQUIP_TEMPLATES.find(e => e.id === eqId);
+      const owned = s.ownedEquip[eqId];
+      if (tpl && owned) {
+        const upMult = 1 + (owned.lv || 0) * 0.15;
+        atk += Math.round(tpl.atk * upMult);
+        def += Math.round(tpl.def * upMult);
+        spd += Math.round(tpl.spd * upMult);
+        maxHp += Math.round(tpl.hp * upMult);
+        maxMp += Math.round(tpl.mp * upMult);
+      }
+    }
+
+    // Linh thú
+    if (s.activePet) {
+      const pet = D.PETS.find(p => p.id === s.activePet);
+      if (pet) {
+        atk += pet.atk;
+        def += pet.def;
+        artXpMult += pet.xpPct;
+      }
+    }
+
+    // Thiên phú
+    if (talent.atkPct) atk = Math.round(atk * (1 + talent.atkPct));
+    if (talent.spdPct) spd = Math.round(spd * (1 + talent.spdPct));
+    if (talent.mpPct) maxMp = Math.round(maxMp * (1 + talent.mpPct));
+    if (talent.xpPct) artXpMult += talent.xpPct;
+
+    // Trận pháp
+    if (s.activeFormation) {
+      const fm = D.FORMATIONS.find(f => f.id === s.activeFormation);
+      if (fm) {
+        artXpMult += fm.xpPct;
+        atk = Math.round(atk * (1 + fm.atkPct));
+        def = Math.round(def * (1 + fm.defPct));
+      }
+    }
+
+    // Tông môn
+    if (s.sect) {
+      const sectBonus = 0.08 + Math.min(0.25, (s.sectContribution || 0) * 0.0005);
+      const sectObj = D.SECTS.find(x => x.id === s.sect);
+      if (sectObj) {
+        if (sectObj.bonusType === 'atk') atk = Math.round(atk * (1 + sectBonus));
+        if (sectObj.bonusType === 'def') def = Math.round(def * (1 + sectBonus));
+        if (sectObj.bonusType === 'xp') artXpMult += sectBonus;
+        if (sectObj.bonusType === 'mp') { maxMp = Math.round(maxMp * (1 + sectBonus)); artXpMult += sectBonus * 0.5; }
+      }
+    }
+
+    const basePerSec = 2.5 * (1 + s.realmIdx * 0.5);
+    const compMult = 1 + s.comprehension * 0.015;
+    const medMult = s.isMeditating ? 1.5 : 0.7;
+    const customMult = s.custom.xpMult || 1.0;
+    const xpPerSec = basePerSec * root.mult * place.mult * artXpMult * compMult * medMult * customMult;
+
+    // Tỷ lệ đột phá tính theo độ khó của cảnh giới SẮP VÀO (khớp với Độ Kiếp của cảnh giới đó)
+    const nxt = D.REALMS[s.realmIdx + 1] || realm;
+    const rawBreakRate = nxt.baseRate + root.rateBonus + (s.comprehension * 0.25) + (talent.breakBonus || 0) + s.breakBonus - s.karma;
+    const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
+
+    return {
+      realm, root, talent, title, place, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate,
+      nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
+    };
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Audio = {
+  ctx: null,
+
+  ensure() {
+    if (TuTien.State.muted) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+
+  playTone(freq = 520, duration = 0.14, type = 'sine', gainVal = 0.08) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  },
+
+  playBreakthrough() {
+    [440, 554, 659, 880].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 0.25, 'triangle', 0.1), i * 90);
+    });
+  },
+
+  playThunder() {
+    this.playTone(95, 0.45, 'sawtooth', 0.14);
+    setTimeout(() => this.playTone(65, 0.5, 'square', 0.12), 140);
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Scene3D = {
+  scene: null,
+  camera: null,
+  renderer: null,
+  container: null,
+  animId: null,
+  charGroup: null,
+  weaponGroup: null,
+  treasureGroup: null,
+  formationGroup: null,
+  petGroup: null,
+  particles: null,
+  auraRing: null,
+  auraRing2: null,
+  burstFx: [],
+  fxList: [],
+  auraGroup: null,
+  qiCore: null,
+  qiProgress: 0,
+  _ro: null,
+
+  // Bound event listener references for clean disposal
+  _onResize: null,
+  _onPointerMove: null,
+  _onPointerUp: null,
+
+  // Camera spherical orbit state
+  theta: 0.35,
+  phi: 1.25,
+  radius: 4.8,
+  targetY: 1.15,
+  isDragging: false,
+  lastX: 0,
+  lastY: 0,
+  pinchDist: 0,
+  autoRotate: true,
+
+  disposeObject3D(obj) {
+    if (!obj) return;
+    obj.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) {
+        if (Array.isArray(child.material)) {
+          child.material.forEach(m => m && m.dispose && m.dispose());
+        } else if (child.material.dispose) {
+          child.material.dispose();
+        }
+      }
+    });
+  },
+
+  dispose() {
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = null;
+    }
+    if (this._onResize) {
+      window.removeEventListener('resize', this._onResize);
+      this._onResize = null;
+    }
+    if (this._onPointerMove) {
+      window.removeEventListener('pointermove', this._onPointerMove);
+      this._onPointerMove = null;
+    }
+    if (this._onPointerUp) {
+      window.removeEventListener('pointerup', this._onPointerUp);
+      window.removeEventListener('pointercancel', this._onPointerUp);
+      this._onPointerUp = null;
+    }
+    this.isDragging = false;
+    this.burstFx = [];
+    this.fxList = [];
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
+
+    if (this.scene) {
+      this.disposeObject3D(this.scene);
+      this.scene = null;
+    }
+    if (this.renderer) {
+      this.renderer.dispose();
+      if (typeof this.renderer.forceContextLoss === 'function') {
+        try { this.renderer.forceContextLoss(); } catch (_) {}
+      }
+      this.renderer = null;
+    }
+    this.charGroup = null;
+    this.weaponGroup = null;
+    this.treasureGroup = null;
+    this.formationGroup = null;
+    this.petGroup = null;
+    this.particles = null;
+    this.auraRing = null;
+    this.auraRing2 = null;
+    this.auraGroup = null;
+    this.qiCore = null;
+  },
+
+  init(containerEl) {
+    if (!containerEl) return;
+    if (typeof THREE === 'undefined') {
+      // Three.js có thể đang tải từ CDN dự phòng: thử lại tối đa ~12 giây rồi mới báo lỗi.
+      this._tries = (this._tries || 0) + 1;
+      const waiting = this._tries <= 24;
+      containerEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-amber-300 pl-4 pr-14 text-center">${waiting ? 'Đang tải thư viện 3D (Three.js)...' : 'Chưa tải được thư viện 3D (Three.js). Hãy kết nối mạng, hoặc chạy "npm run build" để đóng gói sẵn thư viện. Game vẫn chơi bình thường.'}</div>`;
+      if (waiting) setTimeout(() => this.init(containerEl), 500);
+      return;
+    }
+    this.dispose();
+
+    try {
+      this.container = containerEl;
+      const w = containerEl.clientWidth || 360;
+      const h = containerEl.clientHeight || 300;
+
+      this.scene = new THREE.Scene();
+      this.scene.fog = new THREE.FogExp2(0x070e14, 0.065);
+
+      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
+      this.updateCameraPos();
+
+      this.renderer = new THREE.WebGLRenderer({ antialias: this.pixelCap() > 1, alpha: true, powerPreference: 'high-performance' });
+      this.renderer.setSize(w, h);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap()));
+      containerEl.innerHTML = '';
+      containerEl.appendChild(this.renderer.domElement);
+
+      // Ánh sáng tiên hiệp
+      const ambient = new THREE.AmbientLight(0x94a3b8, 0.9);
+      this.scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.35);
+      keyLight.position.set(4, 7, 5);
+      this.scene.add(keyLight);
+
+      const rimLight = new THREE.PointLight(0x10b981, 1.6, 12);
+      rimLight.position.set(-2.5, 2.5, -2.5);
+      this.scene.add(rimLight);
+
+      const underLight = new THREE.PointLight(0x38bdf8, 1.1, 8);
+      underLight.position.set(0, 0.2, 1.5);
+      this.scene.add(underLight);
+
+      this.buildStage();
+      this.rebuildCharacter();
+      this.bindControls(containerEl);
+
+      this._onResize = () => {
+        if (!this.container || !this.renderer || !this.camera) return;
+        const nw = this.container.clientWidth || 360;
+        const nh = this.container.clientHeight || 300;
+        this.camera.aspect = nw / nh;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(nw, nh);
+      };
+      window.addEventListener('resize', this._onResize);
+      if (window.ResizeObserver) {
+        this._ro = new ResizeObserver(() => this._onResize && this._onResize());
+        this._ro.observe(containerEl);
+      }
+
+      const clock = new THREE.Clock();
+      const animate = () => {
+        if (!this.renderer || !this.scene || !this.camera) return;
+        this.animId = requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.getElapsedTime();
+
+        if (this.autoRotate && !this.isDragging) {
+          this.theta += dt * 0.28;
+          this.updateCameraPos();
+        }
+
+        if (this.charGroup) {
+          const s = TuTien.State.data;
+          const floatAmp = s && s.isMeditating ? 0.09 : 0.03;
+          this.charGroup.position.y = 0.25 + Math.sin(t * 2.2) * floatAmp;
+        }
+
+        if (this.treasureGroup) {
+          this.treasureGroup.rotation.z = t * 1.4;
+          this.treasureGroup.position.y = 1.45 + Math.sin(t * 3.0) * 0.06;
+        }
+
+        if (this.formationGroup) {
+          this.formationGroup.rotation.y = -t * 0.65;
+        }
+
+        if (this.auraRing) this.auraRing.rotation.z = t * 0.5;
+        if (this.auraRing2) this.auraRing2.rotation.z = -t * 0.8;
+
+        if (this.auraGroup) {
+          this.auraGroup.rotation.y = t * 0.6;
+          if (this.charGroup) this.auraGroup.position.y = this.charGroup.position.y;
+        }
+        if (this.qiCore) {
+          this.qiCore.scale.setScalar((0.6 + this.qiProgress * 1.4) * (1 + Math.sin(t * 3) * 0.12));
+        }
+        for (let i = this.fxList.length - 1; i >= 0; i--) {
+          const f = this.fxList[i];
+          f.age += dt;
+          f.mesh.position.y += f.vy * dt;
+          if (f.grow) f.mesh.scale.addScalar(f.grow * dt);
+          f.mesh.material.opacity = Math.max(0, 1 - f.age / f.life);
+          if (f.age >= f.life) {
+            this.scene.remove(f.mesh);
+            f.mesh.geometry.dispose();
+            f.mesh.material.dispose();
+            this.fxList.splice(i, 1);
+          }
+        }
+
+        if (this.petGroup) {
+          this.petGroup.position.y = 1.2 + Math.sin(t * 2.8) * 0.14;
+          this.petGroup.rotation.y = Math.sin(t * 1.2) * 0.25;
+        }
+
+        if (this.particles) {
+          const pos = this.particles.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            let y = pos.getY(i) + dt * 0.75;
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const ang = dt * 0.9;
+            const nx = x * Math.cos(ang) - z * Math.sin(ang);
+            const nz = x * Math.sin(ang) + z * Math.cos(ang);
+            if (y > 3.2) y = 0.15;
+            pos.setXYZ(i, nx, y, nz);
+          }
+          pos.needsUpdate = true;
+        }
+
+        // Update skill/breakthrough burst effects
+        for (let i = this.burstFx.length - 1; i >= 0; i--) {
+          const fx = this.burstFx[i];
+          fx.age += dt;
+          const p = fx.age / fx.life;
+          fx.mesh.scale.setScalar(1 + p * fx.maxScale);
+          fx.mesh.material.opacity = Math.max(0, 0.85 * (1 - p));
+          if (fx.age >= fx.life) {
+            this.scene.remove(fx.mesh);
+            fx.mesh.geometry.dispose();
+            fx.mesh.material.dispose();
+            this.burstFx.splice(i, 1);
+          }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      };
+      animate();
+    } catch (e) {
+      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-300 pl-4 pr-14 text-center">Thiết bị không hỗ trợ WebGL 3D.</div>';
+    }
+  },
+
+  updateCameraPos() {
+    if (!this.camera) return;
+    const x = this.radius * Math.sin(this.phi) * Math.sin(this.theta);
+    const y = this.targetY + this.radius * Math.cos(this.phi);
+    const z = this.radius * Math.sin(this.phi) * Math.cos(this.theta);
+    this.camera.position.set(x, Math.max(0.35, y), z);
+    this.camera.lookAt(0, this.targetY, 0);
+  },
+
+  zoom(delta) {
+    this.radius = Math.max(2.3, Math.min(8.5, this.radius + delta));
+    this.updateCameraPos();
+  },
+
+  resetCamera() {
+    this.theta = 0.35;
+    this.phi = 1.25;
+    this.radius = 4.8;
+    this.updateCameraPos();
+  },
+
+  bindControls(el) {
+    const getDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      this.isDragging = true;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+    });
+
+    this._onPointerMove = e => {
+      if (!this.isDragging) return;
+      const dx = e.clientX - this.lastX;
+      const dy = e.clientY - this.lastY;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+      this.theta -= dx * 0.012;
+      this.phi = Math.max(0.45, Math.min(1.65, this.phi - dy * 0.009));
+      this.updateCameraPos();
+    };
+    window.addEventListener('pointermove', this._onPointerMove);
+
+    this._onPointerUp = () => { this.isDragging = false; };
+    window.addEventListener('pointerup', this._onPointerUp);
+    window.addEventListener('pointercancel', this._onPointerUp);
+
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.zoom(e.deltaY * 0.003);
+    }, { passive: false });
+
+    el.addEventListener('touchstart', e => {
+      if (e.touches.length >= 2) {
+        this.isDragging = false;
+        this.pinchDist = getDist(e.touches[0], e.touches[1]);
+      }
+    }, { passive: true });
+
+    el.addEventListener('touchmove', e => {
+      if (e.touches.length >= 2) {
+        this.isDragging = false;
+        const d = getDist(e.touches[0], e.touches[1]);
+        const diff = (this.pinchDist - d) * 0.018;
+        this.pinchDist = d;
+        this.zoom(diff);
+      }
+    }, { passive: true });
+  },
+
+  buildStage() {
+    // Bệ đá ngọc bát giác
+    const baseGeo = new THREE.CylinderGeometry(1.45, 1.65, 0.22, 8);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x132632, roughness: 0.45, metalness: 0.35 });
+    const base = new THREE.Mesh(baseGeo, baseMat);
+    base.position.y = 0.05;
+    this.scene.add(base);
+
+    const rimGeo = new THREE.TorusGeometry(1.46, 0.035, 8, 32);
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
+    const rim = new THREE.Mesh(rimGeo, rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.16;
+    this.scene.add(rim);
+
+    // Hào quang xoay dưới chân
+    const auraGeo = new THREE.RingGeometry(1.55, 1.68, 36);
+    const auraMat = new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+    this.auraRing = new THREE.Mesh(auraGeo, auraMat);
+    this.auraRing.rotation.x = -Math.PI / 2;
+    this.auraRing.position.y = 0.03;
+    this.scene.add(this.auraRing);
+
+    const auraGeo2 = new THREE.RingGeometry(1.85, 1.92, 6);
+    const auraMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
+    this.auraRing2 = new THREE.Mesh(auraGeo2, auraMat2);
+    this.auraRing2.rotation.x = -Math.PI / 2;
+    this.auraRing2.position.y = 0.02;
+    this.scene.add(this.auraRing2);
+
+    // Hạt linh khí 3D
+    const count = 90;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 0.6 + Math.random() * 1.45;
+      positions[i * 3] = Math.cos(ang) * rad;
+      positions[i * 3 + 1] = 0.15 + Math.random() * 2.9;
+      positions[i * 3 + 2] = Math.sin(ang) * rad;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x34d399, size: 0.075, transparent: true, opacity: 0.85 });
+    this.particles = new THREE.Points(pGeo, pMat);
+    this.scene.add(this.particles);
+  },
+
+  parseHexSafe(hexStr, fallbackHex) {
+    if (typeof hexStr !== 'string') return fallbackHex;
+    const cleaned = hexStr.trim().replace(/^#/, '');
+    if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return fallbackHex;
+    const val = parseInt(cleaned, 16);
+    return Number.isNaN(val) ? fallbackHex : val;
+  },
+
+  rebuildCharacter() {
+    if (!this.scene) return;
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    if (!s) return;
+
+    if (this.charGroup) {
+      this.scene.remove(this.charGroup);
+      this.disposeObject3D(this.charGroup);
+      this.charGroup = null;
+    }
+    if (this.formationGroup) {
+      this.scene.remove(this.formationGroup);
+      this.disposeObject3D(this.formationGroup);
+      this.formationGroup = null;
+    }
+    if (this.petGroup) {
+      this.scene.remove(this.petGroup);
+      this.disposeObject3D(this.petGroup);
+      this.petGroup = null;
+    }
+
+    if (this.auraGroup) {
+      this.scene.remove(this.auraGroup);
+      this.disposeObject3D(this.auraGroup);
+      this.auraGroup = null;
+    }
+
+    const elColor = D.ELEMENTS[s.element] ? D.ELEMENTS[s.element].hex : 0x10b981;
+    const auraHex = s.appearance.customAuraHex
+      ? this.parseHexSafe(s.appearance.customAuraHex, elColor)
+      : elColor;
+
+    if (this.particles) this.particles.material.color.setHex(auraHex);
+    if (this.auraRing) this.auraRing.material.color.setHex(auraHex);
+
+    // Màu áo từ giáp đang mặc hoặc màu tùy chỉnh ngoại hình
+    const robeTpl = D.APPEARANCES.robeColors.find(r => r.id === s.appearance.robeId) || D.APPEARANCES.robeColors[0];
+    const eqArmor = s.equipped.armor ? D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.armor) : null;
+    let robeColor = robeTpl.robe;
+    if (s.appearance.customRobeHex) {
+      robeColor = this.parseHexSafe(s.appearance.customRobeHex, robeTpl.robe);
+    } else if (eqArmor) {
+      robeColor = eqArmor.color;
+    }
+
+    const trimColor = robeTpl.trim;
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5d0b5, roughness: 0.65 });
+    const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.55, metalness: 0.15 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.35, metalness: 0.6 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+
+    const g = new THREE.Group();
+    const scale = s.appearance.scale || 1.0;
+    g.scale.setScalar(scale);
+
+    // Chân & Tà áo dài
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 0.92, 16), robeMat);
+    skirt.position.y = 0.46;
+    g.add(skirt);
+
+    // Thân trên
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.22, 0.68, 14), robeMat);
+    torso.position.y = 1.24;
+    g.add(torso);
+
+    // Đai lưng ngọc
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.1, 14), trimMat);
+    belt.position.y = 0.96;
+    g.add(belt);
+
+    // Cổ áo chữ V
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 16), trimMat);
+    collar.rotation.x = Math.PI / 2.2;
+    collar.position.set(0, 1.56, 0.03);
+    g.add(collar);
+
+    // Đầu
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 16), skinMat);
+    head.position.y = 1.80;
+    g.add(head);
+
+    // Mắt
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
+    eyeL.position.set(-0.075, 1.82, 0.185);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.075;
+    g.add(eyeL, eyeR);
+
+    // Tóc & Mão
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hairCap.position.y = 1.82;
+    g.add(hairCap);
+
+    if (s.appearance.hairId === 'toc_dai') {
+      const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.1), hairMat);
+      backHair.position.set(0, 1.55, -0.18);
+      g.add(backHair);
+    } else if (s.appearance.hairId === 'vuong_mao') {
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.14, 6), trimMat);
+      crown.position.set(0, 2.04, 0);
+      g.add(crown);
+    } else {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), hairMat);
+      bun.position.set(0, 2.04, -0.02);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 8), trimMat);
+      pin.rotation.z = Math.PI / 2.2;
+      pin.position.set(0, 2.05, -0.02);
+      g.add(bun, pin);
+    }
+
+    // Tay trái & phải
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.56, 10), robeMat);
+    armL.position.set(-0.34, 1.24, 0.04);
+    armL.rotation.z = 0.25;
+    g.add(armL);
+
+    const handL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), skinMat);
+    handL.position.set(-0.42, 0.96, 0.06);
+    g.add(handL);
+
+    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.56, 10), robeMat);
+    armR.position.set(0.34, 1.24, 0.12);
+    armR.rotation.z = -0.28;
+    armR.rotation.x = -0.35;
+    g.add(armR);
+
+    const handR = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), skinMat);
+    handR.position.set(0.42, 1.0, 0.24);
+    g.add(handR);
+
+    // Trang sức (Ngọc bội bên hông)
+    if (s.equipped.accessory) {
+      const acc = D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.accessory);
+      const jade = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.075, 0),
+        new THREE.MeshStandardMaterial({ color: acc ? acc.color : 0x2dd4bf, emissive: acc ? acc.color : 0x2dd4bf, emissiveIntensity: 0.45 })
+      );
+      jade.position.set(-0.25, 0.88, 0.14);
+      g.add(jade);
+    }
+
+    // Vũ khí trên tay phải
+    this.weaponGroup = new THREE.Group();
+    if (s.equipped.weapon) {
+      const wp = D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.weapon);
+      const wpColor = wp ? wp.color : 0x38bdf8;
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 8), trimMat);
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.05), trimMat);
+      guard.position.y = 0.12;
+      const bladeGeo = wp && wp.style === 'blade'
+        ? new THREE.BoxGeometry(0.09, 1.05, 0.025)
+        : new THREE.BoxGeometry(0.055, 1.15, 0.018);
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: wpColor, emissiveIntensity: 0.55, metalness: 0.85, roughness: 0.2 });
+      const blade = new THREE.Mesh(bladeGeo, bladeMat);
+      blade.position.y = 0.68;
+      this.weaponGroup.add(hilt, guard, blade);
+      this.weaponGroup.position.set(0.44, 1.02, 0.28);
+      this.weaponGroup.rotation.x = Math.PI / 3;
+      this.weaponGroup.rotation.z = -0.18;
+      g.add(this.weaponGroup);
+    }
+
+    // Pháp bảo lơ lửng sau lưng
+    this.treasureGroup = new THREE.Group();
+    if (s.equipped.treasure) {
+      const tr = D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.treasure);
+      const trColor = tr ? tr.color : 0xfbbf24;
+      if (tr && tr.style === 'orb') {
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.15, 16, 16),
+          new THREE.MeshStandardMaterial({ color: trColor, emissive: trColor, emissiveIntensity: 0.8 })
+        );
+        this.treasureGroup.add(orb);
+      } else {
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.45, 0.028, 8, 8),
+          new THREE.MeshBasicMaterial({ color: trColor })
+        );
+        this.treasureGroup.add(halo);
+      }
+      this.treasureGroup.position.set(0, 1.45, -0.35);
+      g.add(this.treasureGroup);
+    }
+
+    // Đan điền phát sáng: to dần theo tiến độ tu vi
+    this.qiCore = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshBasicMaterial({ color: auraHex }));
+    this.qiCore.position.set(0, 1.2, 0.26);
+    g.add(this.qiCore);
+
+    // Đạo luân sau đầu: thêm một vòng mỗi 4 cảnh giới
+    const tier = Math.min(4, Math.floor(s.realmIdx / 4));
+    for (let i = 0; i < tier; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3 + i * 0.09, 0.012, 6, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      ring.position.set(0, 1.85, -0.3 - i * 0.02);
+      g.add(ring);
+    }
+
+    this.charGroup = g;
+    this.scene.add(this.charGroup);
+
+    this.auraGroup = this.buildAura(s.appearance.auraId, auraHex);
+    this.scene.add(this.auraGroup);
+
+    // Trận pháp 3D dưới đất
+    if (s.activeFormation) {
+      const fm = D.FORMATIONS.find(f => f.id === s.activeFormation);
+      if (fm) {
+        const fg = new THREE.Group();
+        const fRing = new THREE.Mesh(
+          new THREE.RingGeometry(1.98, 2.08, 6),
+          new THREE.MeshBasicMaterial({ color: fm.color, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        );
+        fRing.rotation.x = -Math.PI / 2;
+        fRing.position.y = 0.03;
+        fg.add(fRing);
+        this.formationGroup = fg;
+        this.scene.add(this.formationGroup);
+      }
+    }
+
+    // Linh thú 3D đồng hành
+    if (s.activePet) {
+      const pet = D.PETS.find(p => p.id === s.activePet);
+      if (pet) {
+        const pg = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.SphereGeometry(0.20, 14, 14),
+          new THREE.MeshStandardMaterial({ color: pet.color, emissive: pet.color, emissiveIntensity: 0.35 })
+        );
+        const earL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), new THREE.MeshStandardMaterial({ color: pet.color }));
+        earL.position.set(-0.1, 0.2, 0.05);
+        const earR = earL.clone();
+        earR.position.x = 0.1;
+        pg.add(body, earL, earR);
+        pg.position.set(-1.15, 1.2, 0.3);
+        this.petGroup = pg;
+        this.scene.add(this.petGroup);
+      }
+    }
+  },
+
+  pixelCap() {
+    const q = (TuTien.State.data && TuTien.State.data.custom.quality) || 'mid';
+    return q === 'low' ? 1 : q === 'high' ? 2 : 1.5;
+  },
+
+  setQuality() {
+    if (!this.renderer) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap()));
+    if (this._onResize) this._onResize();
+  },
+
+  setQi(p) {
+    this.qiProgress = Math.max(0, Math.min(1, p || 0));
+  },
+
+  toggleAuto() {
+    this.autoRotate = !this.autoRotate;
+    return this.autoRotate;
+  },
+
+  // Hào quang theo kiểu: tinh_hoa (vòng linh khí), kiem_tran (vạn kiếm), lien_hoa (thanh liên)
+  buildAura(style, color) {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 });
+    if (style === 'kiem_tran') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const sw = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.55, 4), mat);
+        sw.position.set(Math.cos(a) * 0.95, 1.3, Math.sin(a) * 0.95);
+        sw.rotation.x = Math.PI;
+        g.add(sw);
+      }
+    } else if (style === 'lien_hoa') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const petal = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.55, 4), mat);
+        petal.position.set(Math.cos(a) * 0.72, 0.4, Math.sin(a) * 0.72);
+        petal.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
+        g.add(petal);
+      }
+    } else {
+      [0.55, 1.35, 2.15].forEach((y, i) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8 - i * 0.12, 0.012, 6, 36), mat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = y;
+        g.add(ring);
+      });
+    }
+    return g;
+  },
+
+  _bolt(color) {
+    if (!this.scene) return;
+    const pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const jitter = i % 8 ? (Math.random() - 0.5) * 0.5 : 0;
+      pts.push(new THREE.Vector3(jitter, 5 - i * 0.45, i % 8 ? (Math.random() - 0.5) * 0.3 : 0));
+    }
+    const mesh = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.035, 5, false),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 })
+    );
+    this.scene.add(mesh);
+    this.fxList.push({ mesh, age: 0, life: 0.35, vy: 0, grow: 0 });
+    this.triggerBurst(color, 2.2);
+  },
+
+  lightning(count = 3, color = 0xa855f7) {
+    for (let i = 0; i < count; i++) setTimeout(() => this._bolt(color), i * 280);
+  },
+
+  // Hiệu ứng kỹ năng: burst | slash | fire | rain | lightning | pillar
+  skillFx(type, color) {
+    if (!this.scene) return;
+    const add = (geo, x, y, z, o = {}) => {
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1, side: THREE.DoubleSide }));
+      mesh.position.set(x, y, z);
+      if (o.rot) mesh.rotation.set(o.rot[0], o.rot[1], o.rot[2]);
+      this.scene.add(mesh);
+      this.fxList.push({ mesh, age: 0, life: o.life || 0.6, vy: o.vy || 0, grow: o.grow || 0 });
+    };
+    const rnd = r => (Math.random() - 0.5) * r;
+    if (type === 'lightning') return this.lightning(2, color);
+    if (type === 'rain') {
+      for (let i = 0; i < 14; i++) add(new THREE.ConeGeometry(0.035, 0.5, 4), rnd(2.4), 3.6 + Math.random() * 0.8, rnd(2.4), { vy: -5.5, rot: [Math.PI, 0, 0] });
+    } else if (type === 'slash') {
+      add(new THREE.RingGeometry(0.55, 0.7, 24, 1, 0, Math.PI * 0.8), 0.2, 1.4, 0.7, { rot: [0.3, 0, 0.9], grow: 2.2, life: 0.4 });
+    } else if (type === 'fire') {
+      for (let i = 0; i < 12; i++) add(new THREE.SphereGeometry(0.07, 6, 6), rnd(0.9), 0.5 + Math.random() * 0.6, rnd(0.9), { vy: 1.9, life: 0.7 });
+    } else if (type === 'pillar') {
+      add(new THREE.CylinderGeometry(0.5, 0.5, 6, 20, 1, true), 0, 3, 0, { life: 1.4 });
+    }
+    this.triggerBurst(color, type === 'burst' ? 2.4 : 1.8);
+  },
+
+  triggerBurst(colorHex = 0x10b981, maxScale = 2.6) {
+    if (!this.scene) return;
+    const geo = new THREE.TorusGeometry(0.55, 0.04, 10, 28);
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.y = 1.0;
+    this.scene.add(mesh);
+    this.burstFx.push({ mesh, age: 0, life: 0.75, maxScale });
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Cultivation = {
+  tapCultivate(ev) {
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    if (s.xp >= stats.realm.reqXp) {
+      TuTien.UI.toast('Tu vi đã viên mãn! Hãy Đột Phá bình cảnh.', 'amber');
+      return;
+    }
+    const gain = Math.max(4, Math.round(stats.xpPerSec * 1.6));
+    s.xp = Math.min(stats.realm.reqXp, s.xp + gain);
+    s.stats.taps = (s.stats.taps || 0) + 1;
+
+    if (Math.random() < 0.12 + s.luck * 0.002) {
+      const stGain = 2 + Math.floor(s.realmIdx * 0.5);
+      s.stones += stGain;
+      TuTien.UI.toast(`Vận công +${gain} Tu vi, cảm ứng +${stGain} Linh thạch!`, 'sky');
+    }
+
+    TuTien.Audio.playTone(580, 0.09, 'sine', 0.05);
+    TuTien.Scene3D.triggerBurst(TuTien.DATA.ELEMENTS[s.element].hex, 1.9);
+    if (ev && ev.clientX) TuTien.UI.floatText(ev.clientX, ev.clientY, `+${gain} Tu vi`, '#34d399');
+    TuTien.UI.updateHUD();
+  },
+
+  toggleMeditate() {
+    const s = TuTien.State.data;
+    s.isMeditating = !s.isMeditating;
+    TuTien.State.addLog(s.isMeditating ? 'Nhập định bế quan hấp thu linh khí.' : 'Rời trạng thái bế quan.');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  enlighten() {
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const mpCost = Math.max(20, Math.round(stats.maxMp * 0.35));
+    if (s.mp < mpCost && !s.custom.godMode) {
+      TuTien.UI.toast(`Cần ${mpCost} Linh lực để Ngộ Đạo!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) s.mp -= mpCost;
+    s.stats.enlightens = (s.stats.enlightens || 0) + 1;
+
+    const compRoll = Math.random();
+    const xpGain = Math.round(stats.realm.reqXp * 0.08);
+    s.xp = Math.min(stats.realm.reqXp, s.xp + xpGain);
+
+    if (compRoll < 0.45 + s.luck * 0.005) {
+      s.comprehension += 1;
+      TuTien.State.addLog(`Ngộ đạo thành công! Ngộ tính +1, Tu vi +${xpGain.toLocaleString('vi-VN')}.`, 'good');
+      TuTien.UI.toast(`Đốn ngộ đại đạo! +1 Ngộ tính, +${xpGain} Tu vi`, 'amber');
+    } else {
+      TuTien.State.addLog(`Tĩnh tâm ngộ đạo, thu được +${xpGain.toLocaleString('vi-VN')} Tu vi.`, 'good');
+      TuTien.UI.toast(`Ngộ đạo +${xpGain} Tu vi!`, 'emerald');
+    }
+
+    TuTien.Audio.playTone(740, 0.2, 'triangle', 0.07);
+    TuTien.Scene3D.triggerBurst(0x38bdf8, 2.5);
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  suppressDemon() {
+    const s = TuTien.State.data;
+    if (s.karma <= 0) {
+      TuTien.UI.toast('Đạo tâm thanh tịnh, không có Tâm ma!', 'sky');
+      return;
+    }
+    const cost = 20;
+    if (s.stones < cost && !s.custom.godMode) {
+      TuTien.UI.toast(`Cần ${cost} Linh thạch để tịnh hóa Tâm ma!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) s.stones -= cost;
+    s.karma = Math.max(0, s.karma - 10);
+    TuTien.State.addLog('Vận chuyển tâm pháp trấn áp Tâm ma (-10%).', 'good');
+    TuTien.UI.toast('Tâm ma giảm 10%!', 'emerald');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  needsDemonTrial(next) {
+    const s = TuTien.State.data;
+    return !s.custom.godMode && (next.major || s.karma >= 20);
+  },
+
+  // Tâm Ma Kiếp: chọn cách đối mặt, tỷ lệ phụ thuộc Linh lực, Ngộ tính, Cơ duyên và Tâm ma tích tụ.
+  demonTrial(next) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const st = TuTien.Stats.getDerived();
+    const demon = D.DEMONS[Math.floor(Math.random() * D.DEMONS.length)] || { name: 'Tâm Ma', desc: '' };
+    const pen = s.karma * 0.5;
+    const clamp = p => Math.max(15, Math.min(92, Math.round(p - pen)));
+    const ways = [
+      { n: 'Trấn Áp', p: clamp(35 + (s.mp / st.maxMp) * 45) },
+      { n: 'Ngộ Đạo', p: clamp(30 + s.comprehension * 1.4) },
+      { n: 'Buông Bỏ', p: clamp(30 + s.luck * 1.6) }
+    ];
+    const resist = (st.talent.karmaResist || 1) * st.karmaMult;
+    const actions = ways.map(w => ({
+      label: `${w.n} (${w.p}%)`,
+      cls: 'bg-amber-500 text-slate-950',
+      onClick: () => {
+        TuTien.UI.closeModal();
+        if (Math.random() * 100 <= w.p) {
+          s.breakBonus = Math.min(50, s.breakBonus + 8);
+          TuTien.State.addLog(`Vượt Tâm Ma Kiếp bằng ${w.n}, đạo tâm vững vàng (+8% đột phá).`, 'good');
+          TuTien.UI.toast('Vượt Tâm Ma Kiếp! +8% tỷ lệ đột phá', 'emerald');
+          this.breakthrough(true);
+        } else {
+          const add = Math.round(5 * resist);
+          s.karma = Math.min(50, s.karma + add);
+          s.hp = Math.max(10, s.hp - Math.floor(st.maxHp * 0.12));
+          TuTien.Audio.playThunder();
+          TuTien.State.addLog(`Thất bại trước ${demon.name}, Tâm ma +${add}%, trọng thương.`, 'bad');
+          TuTien.UI.toast('Đạo tâm dao động! Tâm ma tăng.', 'rose');
+          TuTien.State.save();
+          TuTien.UI.renderAll();
+        }
+      }
+    }));
+    TuTien.UI.openModal('Tâm Ma Kiếp', `
+      <p class="han text-amber-300 font-bold">${demon.name}</p>
+      <p class="text-xs text-slate-300 mt-1">${demon.desc}</p>
+      <p class="text-[11px] text-slate-400 mt-2">Chọn cách đối mặt trước khi đột phá ${next.name}. Tâm ma hiện tại ${Math.round(s.karma)}% làm giảm cơ hội.</p>
+    `, actions);
+  },
+
+  breakthrough(skipTrial) {
+    if (this.busy) return;
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+
+    if (s.realmIdx >= D.REALMS.length - 1) {
+      TuTien.UI.toast('Đạo hữu đã đạt đỉnh cao Độ Kiếp Phi Thăng!', 'amber');
+      return;
+    }
+    if (s.xp < stats.realm.reqXp && !s.custom.godMode) {
+      TuTien.UI.toast('Tu vi chưa viên mãn, không thể đột phá!', 'rose');
+      return;
+    }
+
+    const next = D.REALMS[s.realmIdx + 1];
+    if (!skipTrial && this.needsDemonTrial(next)) return this.demonTrial(next);
+
+    // Độ Kiếp: từng đạo Thiên Lôi giáng xuống nhân vật 3D, rồi mới tính kết quả.
+    if (next.tribulation > 0 && !s.custom.godMode) {
+      const per = Math.max(10, Math.round(next.atk * 0.48 - stats.def * 0.38));
+      this.busy = true;
+      TuTien.Audio.playThunder();
+      TuTien.Scene3D.lightning(next.tribulation, 0xa855f7);
+      setTimeout(() => {
+        this.busy = false;
+        this.resolve(next, per * next.tribulation, next.tribulation);
+      }, 350 + next.tribulation * 280);
+      return;
+    }
+    this.resolve(next, 0, 0);
+  },
+
+  resolve(next, totalDmg, bolts) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const resist = (stats.talent.karmaResist || 1) * stats.karmaMult;
+
+    if (totalDmg > 0) {
+      if (s.hp <= totalDmg) {
+        const lostXp = Math.floor(s.xp * 0.35);
+        s.xp = Math.max(0, s.xp - lostXp);
+        s.hp = Math.max(15, Math.round(stats.maxHp * 0.15));
+        s.karma = Math.min(50, s.karma + Math.round(8 * resist));
+        TuTien.State.addLog(`Độ kiếp ${bolts} đạo Thiên Lôi thất bại! Tổn hao ${lostXp.toLocaleString('vi-VN')} Tu vi.`, 'bad');
+        TuTien.UI.openModal('Độ Kiếp Thất Bại', `
+          <p class="text-rose-300 text-xs">${bolts} đạo Cửu Tiêu Thần Lôi giáng xuống gây tổng <b>${totalDmg.toLocaleString('vi-VN')}</b> sát thương, vượt quá Sinh lực hiện tại!</p>
+          <p class="text-slate-300 text-xs mt-2">Hãy cường hóa Giáp Y, luyện Bất Diệt Kim Thân và hồi đầy Sinh lực trước khi độ kiếp lại.</p>
+        `);
+        TuTien.State.save();
+        TuTien.UI.renderAll();
+        return;
+      }
+      s.hp = Math.max(10, s.hp - totalDmg);
+    }
+
+    const success = s.custom.godMode || (Math.random() * 100 <= stats.breakRate);
+    if (success) {
+      s.realmIdx += 1;
+      s.xp = 0;
+      s.breakBonus = 0;
+      s.stats.breaks = (s.stats.breaks || 0) + 1;
+      const newRealm = D.REALMS[s.realmIdx];
+      s.maxAge += newRealm.lifespanAdd;
+
+      const unlocked = D.TITLES.filter(t => t.minRealm === s.realmIdx).pop();
+      if (unlocked) s.titleId = unlocked.id;
+
+      const newStats = TuTien.Stats.getDerived();
+      s.hp = newStats.maxHp;
+      s.mp = newStats.maxMp;
+
+      TuTien.Audio.playBreakthrough();
+      TuTien.Scene3D.rebuildCharacter();
+      TuTien.Scene3D.skillFx('pillar', 0xfacc15);
+      TuTien.State.addLog(`Đột phá thành công lên ${newRealm.name}!`, 'good');
+      TuTien.UI.openModal('Đột Phá Thành Công!', `
+        <div class="text-center space-y-2">
+          <div class="han text-lg font-bold text-amber-400">${newRealm.name}</div>
+          <p class="text-xs text-slate-300">Chân khí lột xác, toàn bộ thuộc tính tăng vọt!</p>
+          ${bolts > 0 ? `<p class="text-[11px] text-purple-300">Vượt ${bolts} đạo Thiên Lôi, tổn hao ${totalDmg.toLocaleString('vi-VN')} Sinh lực.</p>` : ''}
+          <div class="grid grid-cols-2 gap-2 text-xs bg-[#070c10] p-2.5 rounded-xl border border-slate-700">
+            <div>Sinh lực: <b class="text-rose-300">${newStats.maxHp.toLocaleString('vi-VN')}</b></div>
+            <div>Linh lực: <b class="text-sky-300">${newStats.maxMp.toLocaleString('vi-VN')}</b></div>
+            <div>Công kích: <b class="text-amber-300">${newStats.atk.toLocaleString('vi-VN')}</b></div>
+            <div>Phòng ngự: <b class="text-emerald-300">${newStats.def.toLocaleString('vi-VN')}</b></div>
+          </div>
+        </div>
+      `);
+    } else {
+      const lostXp = Math.floor(s.xp * 0.28);
+      const dmg = Math.floor(stats.maxHp * 0.3);
+      s.xp = Math.max(0, s.xp - lostXp);
+      s.hp = Math.max(10, s.hp - dmg);
+      const karmaAdd = Math.round(6 * resist);
+      s.karma = Math.min(50, s.karma + karmaAdd);
+      s.breakBonus = 0;
+      TuTien.Audio.playThunder();
+      TuTien.State.addLog(`Đột phá thất bại! Mất ${lostXp.toLocaleString('vi-VN')} Tu vi, Tâm ma +${karmaAdd}%.`, 'bad');
+      TuTien.UI.toast('Đột phá thất bại! Tâm ma tăng.', 'rose');
+    }
+
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Combat = {
+  getAdvantage(atkEl, defEl) {
+    const D = TuTien.DATA;
+    if (!D.ELEMENTS[atkEl] || !D.ELEMENTS[defEl]) return { mult: 1.0, label: 'Bình hòa' };
+    if (D.ELEMENTS[atkEl].beats === defEl) return { mult: 1.35, label: 'Tương khắc (+35%)' };
+    if (D.ELEMENTS[atkEl].weakTo === defEl) return { mult: 0.8, label: 'Bị khắc (-20%)' };
+    return { mult: 1.0, label: 'Bình hòa' };
+  },
+
+  startDungeon(dungeonId, isBoss = false) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const dg = D.DUNGEONS.find(x => x.id === dungeonId);
+    if (!dg) return;
+    if (s.hp < 15 && !s.custom.godMode) {
+      TuTien.UI.toast('Sinh lực quá thấp, hãy hồi phục trước!', 'rose');
+      return;
+    }
+
+    const template = isBoss
+      ? dg.boss
+      : dg.enemies[Math.floor(Math.random() * dg.enemies.length)];
+
+    TuTien.State.activeBattle = {
+      dungeonId: dg.id,
+      dungeonName: dg.name + (isBoss ? ' (Thủ Lĩnh)' : ''),
+      isBoss,
+      enemy: { ...template, maxHp: template.hp },
+      turn: 1,
+      finished: false,
+      victory: false,
+      logs: [`Chạm trán <b>${template.name}</b> (Hệ ${D.ELEMENTS[template.element].name})!`]
+    };
+    TuTien.UI.renderCurrentTab();
+  },
+
+  useSkill(skillId) {
+    const D = TuTien.DATA;
+    const b = TuTien.State.activeBattle;
+    const s = TuTien.State.data;
+    if (!b || b.finished) return;
+
+    const stats = TuTien.Stats.getDerived();
+    const enemy = b.enemy;
+
+    let mult = 1.0;
+    let skillName = 'Công Kích Thường';
+    let skillEl = s.element;
+    let fxColor = D.ELEMENTS[s.element].hex;
+    let fx = 'burst';
+
+    if (skillId !== 'normal') {
+      const sk = D.SKILLS.find(x => x.id === skillId);
+      if (!sk || sk.cat === 'bi_dong') return;
+      if (s.mp < sk.mpCost && !s.custom.godMode) {
+        TuTien.UI.toast(`Không đủ Linh lực (cần ${sk.mpCost})!`, 'rose');
+        return;
+      }
+      if (!s.custom.godMode) s.mp -= sk.mpCost;
+      mult = sk.mult;
+      skillName = sk.name;
+      skillEl = sk.el;
+      fxColor = sk.fxColor;
+      fx = sk.fx || 'burst';
+    } else {
+      s.mp = Math.min(stats.maxMp, s.mp + Math.round(stats.maxMp * 0.08));
+    }
+
+    const adv = this.getAdvantage(skillEl, enemy.element);
+    const critChance = 0.1 + s.luck * 0.003 + (stats.talent.critBonus || 0);
+    const isCrit = Math.random() < critChance;
+    const rawDmg = Math.max(4, stats.atk * mult - enemy.def * 0.5);
+    const finalDmg = Math.round(rawDmg * adv.mult * (isCrit ? 1.55 : 1.0));
+
+    enemy.hp = Math.max(0, enemy.hp - finalDmg);
+    TuTien.Audio.playTone(skillId === 'normal' ? 320 : 620, 0.14, 'sawtooth', 0.07);
+    TuTien.Scene3D.skillFx(fx, fxColor);
+
+    b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
+    if (b.logs.length > 40) b.logs.length = 40;
+
+    if (enemy.hp <= 0) {
+      b.finished = true;
+      b.victory = true;
+      const multDrop = s.custom.dropMult || 1.0;
+      const stonesWon = Math.round((enemy.rewardStone[0] + Math.floor(Math.random() * (enemy.rewardStone[1] - enemy.rewardStone[0] + 1))) * multDrop);
+      s.stones += stonesWon;
+      s.xp = Math.min(stats.realm.reqXp, s.xp + enemy.rewardXp);
+      s.stats.kills = (s.stats.kills || 0) + 1;
+      if (s.sect) s.sectContribution += b.isBoss ? 30 : 8;
+
+      let dropMsg = '';
+      if (Math.random() <= enemy.dropRate + s.luck * 0.004) {
+        s.bag[enemy.drop] = (s.bag[enemy.drop] || 0) + 1;
+        dropMsg = ` + 1 ${(D.ITEMS[enemy.drop] || {}).name || enemy.drop}`;
+      }
+      b.logs.unshift(`<span class="text-emerald-300 font-bold">Chiến thắng! +${stonesWon} Linh thạch, +${enemy.rewardXp} Tu vi${dropMsg}.</span>`);
+      TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');
+      TuTien.State.save();
+      TuTien.UI.renderAll();
+      return;
+    }
+
+    // Quái phản công (có tính kỹ năng bị động Hộ Thể Linh Quang)
+    const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0 || s.custom.godMode;
+    const dmgReduce = passiveUnlocked ? 0.85 : 1.0;
+    const advEnemy = this.getAdvantage(enemy.element, s.element);
+    // Tốc độ quyết định khả năng né đòn (tối đa 40%)
+    const dodged = !s.custom.godMode && Math.random() < Math.min(0.4, stats.spd / (stats.spd + 250));
+    const eDmg = (s.custom.godMode || dodged) ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
+    s.hp = Math.max(0, s.hp - eDmg);
+    b.logs.unshift(dodged ? `Lượt ${b.turn}: Thân pháp phiêu dật, né được đòn của ${enemy.name}!` : `Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
+
+    if (s.hp <= 0) {
+      s.hp = Math.max(16, Math.round(stats.maxHp * 0.15));
+      b.finished = true;
+      b.victory = false;
+      b.logs.unshift('<span class="text-rose-400 font-bold">Trọng thương! Bạn rút lui khỏi bí cảnh.</span>');
+    }
+
+    if (b.logs.length > 40) b.logs.length = 40;
+    b.turn += 1;
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  exitBattle() {
+    TuTien.State.activeBattle = null;
+    TuTien.UI.renderCurrentTab();
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Systems = {
+  upgradeArt(artId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const art = D.ARTS.find(a => a.id === artId);
+    if (!art) return;
+
+    const lv = s.arts[artId] || 0;
+    if (lv >= art.maxLv) {
+      TuTien.UI.toast('Công pháp đã đạt tầng tối đa!', 'amber');
+      return;
+    }
+    if (!s.custom.godMode) {
+      if (s.realmIdx < art.minRealm) {
+        TuTien.UI.toast(`Cần cảnh giới ${D.REALMS[art.minRealm].name}!`, 'rose');
+        return;
+      }
+      if (s.comprehension < art.minComp) {
+        TuTien.UI.toast(`Cần Ngộ tính đạt ${art.minComp}!`, 'rose');
+        return;
+      }
+      if (art.pre && (s.arts[art.pre.id] || 0) < art.pre.lv) {
+        const preArt = D.ARTS.find(x => x.id === art.pre.id);
+        TuTien.UI.toast(`Cần ${preArt.name} đạt Tầng ${art.pre.lv} trước!`, 'rose');
+        return;
+      }
+    }
+
+    const cost = Math.round(art.baseCost * Math.pow(1.45, lv));
+    if (s.stones < cost && !s.custom.godMode) {
+      TuTien.UI.toast(`Không đủ Linh thạch (cần ${cost})!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) s.stones -= cost;
+    s.arts[artId] = lv + 1;
+    TuTien.State.addLog(`Lĩnh ngộ ${art.name} lên Tầng ${lv + 1}.`, 'good');
+    TuTien.UI.toast(`${art.name} lên Tầng ${lv + 1}!`, 'emerald');
+    TuTien.Scene3D.triggerBurst(D.ELEMENTS[art.el].hex, 2.5);
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  equipItem(eqId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const tpl = D.EQUIP_TEMPLATES.find(e => e.id === eqId);
+    if (!tpl || !s.ownedEquip[eqId]) return;
+    s.equipped[tpl.slot] = s.equipped[tpl.slot] === eqId ? null : eqId;
+    TuTien.Scene3D.rebuildCharacter();
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  buyEquip(eqId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const tpl = D.EQUIP_TEMPLATES.find(e => e.id === eqId);
+    if (!tpl || s.ownedEquip[eqId]) return;
+    if (s.stones < tpl.price && !s.custom.godMode) {
+      TuTien.UI.toast(`Cần ${tpl.price} Linh thạch!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) s.stones -= tpl.price;
+    s.ownedEquip[eqId] = { lv: 0 };
+    s.equipped[tpl.slot] = eqId;
+    TuTien.State.addLog(`Thu nhận & trang bị ${tpl.name}.`, 'good');
+    TuTien.UI.toast(`Đã sở hữu ${tpl.name}!`, 'amber');
+    TuTien.Scene3D.rebuildCharacter();
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  enhanceEquip(eqId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const tpl = D.EQUIP_TEMPLATES.find(e => e.id === eqId);
+    const owned = s.ownedEquip[eqId];
+    if (!tpl || !owned) return;
+    if (owned.lv >= 12) {
+      TuTien.UI.toast('Trang bị đã cường hóa tối đa (+12)!', 'amber');
+      return;
+    }
+    const stoneCost = Math.round(tpl.price * 0.45 * (owned.lv + 1));
+    const oreCost = 1 + Math.floor(owned.lv / 2);
+    if (!s.custom.godMode && (s.stones < stoneCost || (s.bag.tinh_thiet || 0) < oreCost)) {
+      TuTien.UI.toast(`Cần ${stoneCost} Linh thạch & ${oreCost} Huyền Thiết Khoáng!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) {
+      s.stones -= stoneCost;
+      s.bag.tinh_thiet = Math.max(0, (s.bag.tinh_thiet || 0) - oreCost);
+    }
+    owned.lv += 1;
+    s.stats.forges = (s.stats.forges || 0) + 1;
+    TuTien.UI.toast(`Cường hóa ${tpl.name} lên +${owned.lv}!`, 'amber');
+    TuTien.Scene3D.triggerBurst(tpl.color, 2.4);
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  useItem(itemId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const item = D.ITEMS[itemId];
+    if (!item || (s.bag[itemId] || 0) <= 0) return;
+    const stats = TuTien.Stats.getDerived();
+
+    if (item.effect === 'xp') {
+      if (s.xp >= stats.realm.reqXp) {
+        TuTien.UI.toast('Tu vi đã viên mãn, hãy Đột Phá trước khi dùng đan!', 'amber');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      const gain = Math.round(item.val * (1 + s.realmIdx * 0.35));
+      s.xp = Math.min(stats.realm.reqXp, s.xp + gain);
+      TuTien.UI.toast(`+${gain.toLocaleString('vi-VN')} Tu vi!`, 'emerald');
+    } else if (item.effect === 'heal') {
+      if (s.hp >= stats.maxHp) {
+        TuTien.UI.toast('Sinh lực đã đầy!', 'sky');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      const h = Math.round(stats.maxHp * item.val);
+      s.hp = Math.min(stats.maxHp, s.hp + h);
+      TuTien.UI.toast(`Hồi +${h.toLocaleString('vi-VN')} Sinh lực!`, 'emerald');
+    } else if (item.effect === 'mp') {
+      if (s.mp >= stats.maxMp) {
+        TuTien.UI.toast('Linh lực đã đầy!', 'sky');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      const m = Math.round(stats.maxMp * item.val);
+      s.mp = Math.min(stats.maxMp, s.mp + m);
+      TuTien.UI.toast(`Hồi +${m.toLocaleString('vi-VN')} Linh lực!`, 'sky');
+    } else if (item.effect === 'break') {
+      if (s.breakBonus >= 50) {
+        TuTien.UI.toast('Tỷ lệ cộng thêm từ đan dược đã đạt tối đa (+50%)!', 'amber');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      s.breakBonus = Math.min(50, s.breakBonus + item.val);
+      TuTien.UI.toast(`Tỷ lệ đột phá +${item.val}%!`, 'amber');
+    } else if (item.effect === 'karma') {
+      if (s.karma <= 0) {
+        TuTien.UI.toast('Đạo tâm thanh tịnh, không cần dùng Thanh Tâm Đan!', 'sky');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      s.karma = 0;
+      TuTien.UI.toast('Tâm ma đã tiêu tán hoàn toàn!', 'emerald');
+    } else if (item.effect === 'root') {
+      if (s.rootIdx >= D.ROOT_QUALITIES.length - 1) {
+        TuTien.UI.toast('Linh căn đã đạt cực phẩm Hỗn Độn!', 'amber');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      s.rootIdx += 1;
+      TuTien.UI.toast(`Linh căn thăng phẩm: ${D.ROOT_QUALITIES[s.rootIdx].name}!`, 'amber');
+    } else if (item.effect === 'comp') {
+      s.bag[itemId] -= 1;
+      s.comprehension += item.val;
+      TuTien.UI.toast(`Ngộ tính tăng +${item.val}!`, 'sky');
+    }
+
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  buyItem(itemId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const item = D.ITEMS[itemId];
+    if (!item || item.price <= 0) return;
+    if (s.stones < item.price && !s.custom.godMode) {
+      TuTien.UI.toast(`Cần ${item.price} Linh thạch!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) s.stones -= item.price;
+    s.bag[itemId] = (s.bag[itemId] || 0) + 1;
+    TuTien.UI.toast(`Đã mua 1 ${item.name}!`, 'sky');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  craftPill(recipeId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const rec = D.ALCHEMY_RECIPES.find(r => r.id === recipeId);
+    if (!rec) return;
+    const stats = TuTien.Stats.getDerived();
+
+    if (!s.custom.godMode) {
+      if (s.realmIdx < rec.minRealm) {
+        TuTien.UI.toast(`Cần đạt ${D.REALMS[rec.minRealm].name}!`, 'rose');
+        return;
+      }
+      if (s.stones < rec.stoneCost) {
+        TuTien.UI.toast(`Thiếu ${rec.stoneCost} Linh thạch!`, 'rose');
+        return;
+      }
+      for (const [mat, qty] of Object.entries(rec.req)) {
+        if ((s.bag[mat] || 0) < qty) {
+          TuTien.UI.toast(`Thiếu ${D.ITEMS[mat].name}!`, 'rose');
+          return;
+        }
+      }
+      s.stones -= rec.stoneCost;
+      for (const [mat, qty] of Object.entries(rec.req)) s.bag[mat] -= qty;
+    }
+
+    const rate = Math.min(99, rec.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0));
+    if (s.custom.godMode || Math.random() * 100 <= rate) {
+      s.bag[rec.output] = (s.bag[rec.output] || 0) + 1;
+      s.stats.crafts = (s.stats.crafts || 0) + 1;
+      TuTien.UI.toast(`Luyện thành công ${D.ITEMS[rec.output].name}!`, 'emerald');
+    } else {
+      TuTien.UI.toast('Luyện đan thất bại!', 'rose');
+    }
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  activateFormation(fmId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const fm = D.FORMATIONS.find(f => f.id === fmId);
+    if (!fm) return;
+    if (!s.ownedFormations[fmId]) {
+      if (!s.custom.godMode) {
+        if (s.stones < fm.cost || (s.bag.linh_tinh || 0) < (fm.reqMat.linh_tinh || 0)) {
+          TuTien.UI.toast(`Cần ${fm.cost} Linh thạch & ${fm.reqMat.linh_tinh} Ngũ Hành Linh Tinh!`, 'rose');
+          return;
+        }
+        s.stones -= fm.cost;
+        s.bag.linh_tinh -= fm.reqMat.linh_tinh;
+      }
+      s.ownedFormations[fmId] = true;
+    }
+    s.activeFormation = s.activeFormation === fmId ? null : fmId;
+    TuTien.Scene3D.rebuildCharacter();
+    TuTien.UI.toast(s.activeFormation ? `Đã bày ${fm.name}!` : 'Đã thu hồi trận pháp.', 'emerald');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  adoptPet(petId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const pet = D.PETS.find(p => p.id === petId);
+    if (!pet) return;
+    if (!s.ownedPets[petId]) {
+      if (s.stones < pet.cost && !s.custom.godMode) {
+        TuTien.UI.toast(`Cần ${pet.cost} Linh thạch để thu phục!`, 'rose');
+        return;
+      }
+      if (!s.custom.godMode) s.stones -= pet.cost;
+      s.ownedPets[petId] = true;
+    }
+    s.activePet = s.activePet === petId ? null : petId;
+    TuTien.Scene3D.rebuildCharacter();
+    TuTien.UI.toast(s.activePet ? `Linh thú ${pet.name} xuất chiến!` : 'Đã thu hồi linh thú.', 'amber');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  joinSect(sectId) {
+    const s = TuTien.State.data;
+    // Nộp Tông Môn Lệnh Bài (nếu có) để khởi đầu với nhiều điểm cống hiến hơn.
+    const hasToken = (s.bag.lenh_bai_tong || 0) > 0;
+    if (hasToken) s.bag.lenh_bai_tong -= 1;
+    s.sect = sectId;
+    s.sectContribution = hasToken ? 50 : 20;
+    const sect = TuTien.DATA.SECTS.find(x => x.id === sectId);
+    TuTien.State.addLog(`Gia nhập ${sect ? sect.name : sectId}!`, 'good');
+    TuTien.UI.toast(`Chào mừng gia nhập ${sect ? sect.name : sectId}!`, 'amber');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  claimQuest(questId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const q = D.QUESTS.find(x => x.id === questId);
+    if (!q) return;
+    const tier = s.questTier[questId] || 0;
+    const goal = q.goal * (tier + 1);
+    if ((s.stats[q.stat] || 0) < goal) return;
+
+    const stats = TuTien.Stats.getDerived();
+    const stoneReward = q.stone * (tier + 1);
+    const xpReward = Math.round(stats.realm.reqXp * q.xpPct);
+    s.stones += stoneReward;
+    s.xp = Math.min(stats.realm.reqXp, s.xp + xpReward);
+    s.questTier[questId] = tier + 1;
+    TuTien.UI.toast(`Hoàn thành ${q.name}: +${stoneReward} Đá, +${xpReward} Tu vi!`, 'amber');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  achDone(a) {
+    const s = TuTien.State.data;
+    const c = a.cond || {};
+    if (c.type === 'realm') return s.realmIdx >= c.value;
+    if (c.type === 'stat') return (s.stats[c.key] || 0) >= c.value;
+    if (c.type === 'stats_sum') return (c.keys || []).reduce((n, k) => n + (s.stats[k] || 0), 0) >= c.value;
+    return false;
+  },
+
+  claimAchievement(achId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const ach = D.ACHIEVEMENTS.find(x => x.id === achId);
+    if (!ach || s.achievements[achId] || !this.achDone(ach)) return;
+    s.achievements[achId] = true;
+    s.stones += ach.rewardStone;
+    TuTien.UI.toast(`Đạt thành tựu ${ach.name}: +${ach.rewardStone} Linh thạch!`, 'amber');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.UI = {
+  subFilters: {
+    arts: 'all',
+    bag: 'pill'
+  },
+
+  escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  toast(msg, color = 'emerald') {
+    const wrap = document.getElementById('toast-container');
+    if (!wrap) return;
+    const clsMap = {
+      emerald: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+      amber:   'bg-amber-950/95 border-amber-500/60 text-amber-200',
+      rose:    'bg-rose-950/95 border-rose-500/60 text-rose-200',
+      sky:     'bg-sky-950/95 border-sky-500/60 text-sky-200'
+    };
+    const div = document.createElement('div');
+    div.className = `px-3.5 py-2 rounded-xl border text-xs font-medium shadow-lg transition-all duration-300 ${clsMap[color] || clsMap.emerald}`;
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = '0';
+      setTimeout(() => div.remove(), 300);
+    }, 2400);
+  },
+
+  floatText(x, y, text, color = '#34d399') {
+    const d = document.createElement('div');
+    d.className = 'float-text';
+    d.textContent = text;
+    d.style.left = `${x - 16}px`;
+    d.style.top = `${y - 24}px`;
+    d.style.color = color;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 950);
+  },
+
+  openModal(title, bodyHtml, actions = []) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHtml;
+    const actWrap = document.getElementById('modal-actions');
+    actWrap.innerHTML = '';
+    const list = actions.length ? actions : [{ label: 'Đóng', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }];
+    list.forEach(a => {
+      const btn = document.createElement('button');
+      btn.className = `px-3.5 py-2 rounded-lg text-xs font-semibold ${a.cls}`;
+      btn.textContent = a.label;
+      btn.addEventListener('click', a.onClick);
+      actWrap.appendChild(btn);
+    });
+    const ov = document.getElementById('modal-overlay');
+    ov.classList.remove('hidden');
+    ov.classList.add('flex');
+  },
+
+  closeModal() {
+    const ov = document.getElementById('modal-overlay');
+    ov.classList.add('hidden');
+    ov.classList.remove('flex');
+  },
+
+  updateHUD() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const elInfo = D.ELEMENTS[s.element];
+
+    document.getElementById('hdr-name').textContent = s.name;
+    document.getElementById('hdr-title').textContent = stats.title.name;
+    const hdrEl = document.getElementById('hdr-element');
+    hdrEl.textContent = elInfo.name;
+    hdrEl.className = `text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${elInfo.bg} ${elInfo.color}`;
+
+    document.getElementById('hdr-realm').textContent = stats.realm.name;
+    const stageRealm = document.getElementById('stage-realm');
+    if (stageRealm) {
+      stageRealm.textContent = stats.realm.name;
+      document.getElementById('stage-sub').textContent = `${stats.root.name} · ${stats.talent.name}`;
+    }
+    TuTien.Scene3D.setQi(s.xp / stats.realm.reqXp);
+    document.getElementById('hdr-age').textContent = `${Math.floor(s.age)}/${s.maxAge} Tuổi`;
+    document.getElementById('hdr-stones').textContent = Math.floor(s.stones).toLocaleString('vi-VN');
+
+    const hpPct = Math.max(0, Math.min(100, Math.round((s.hp / stats.maxHp) * 100)));
+    document.getElementById('hdr-hp-text').textContent = `${Math.floor(s.hp).toLocaleString('vi-VN')}/${stats.maxHp.toLocaleString('vi-VN')}`;
+    document.getElementById('hdr-hp-bar').style.width = `${hpPct}%`;
+
+    const mpPct = Math.max(0, Math.min(100, Math.round((s.mp / stats.maxMp) * 100)));
+    document.getElementById('hdr-mp-text').textContent = `${Math.floor(s.mp).toLocaleString('vi-VN')}/${stats.maxMp.toLocaleString('vi-VN')}`;
+    document.getElementById('hdr-mp-bar').style.width = `${mpPct}%`;
+
+    const xpPct = Math.min(100, Math.floor((s.xp / stats.realm.reqXp) * 100));
+    document.getElementById('hdr-xp-text').textContent = `${xpPct}%`;
+    document.getElementById('hdr-xp-bar').style.width = `${xpPct}%`;
+
+    const mainXp = document.getElementById('main-xp-val');
+    if (mainXp) {
+      mainXp.textContent = `${Math.floor(s.xp).toLocaleString('vi-VN')} / ${stats.realm.reqXp.toLocaleString('vi-VN')}`;
+      document.getElementById('main-xp-bar').style.width = `${xpPct}%`;
+      const btnBrk = document.getElementById('btn-breakthrough');
+      if (btnBrk) {
+        const ready = (s.xp >= stats.realm.reqXp || s.custom.godMode) && s.realmIdx < D.REALMS.length - 1;
+        btnBrk.disabled = !ready;
+        btnBrk.className = ready
+          ? 'w-full py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 breakthrough-glow transition active:scale-95'
+          : 'w-full py-2.5 rounded-xl font-semibold text-xs bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
+        const tribTxt = (D.REALMS[s.realmIdx + 1]?.tribulation || 0) > 0 ? ` · Độ Kiếp ${D.REALMS[s.realmIdx + 1].tribulation} Lôi` : '';
+        btnBrk.textContent = s.realmIdx >= D.REALMS.length - 1
+          ? 'Đã Đạt Đỉnh Phong Phi Thăng'
+          : ready ? `Đột Phá Bình Cảnh (${stats.breakRate}%${tribTxt})` : `Tu Luyện Chưa Viên Mãn (${stats.breakRate}%)`;
+      }
+    }
+  },
+
+  renderCultivateTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const xpPct = Math.min(100, Math.floor((s.xp / stats.realm.reqXp) * 100));
+
+    return `
+      
+
+      <section class="jade-card gold-border p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-slate-400">Động phủ: <b class="text-emerald-300">${stats.place.name} (x${stats.place.mult})</b></div>
+            <div class="text-[11px] text-slate-400">Tốc độ: <b class="text-emerald-300">+${stats.xpPerSec.toFixed(1)} Tu vi/s</b> · Tâm ma: <b class="${s.karma > 0 ? 'text-rose-400' : 'text-slate-300'}">${s.karma}%</b></div>
+          </div>
+          <button id="btn-toggle-med" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ${s.isMeditating ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60' : 'bg-slate-800 text-slate-300 border-slate-600'}">
+            ${s.isMeditating ? 'Đang Bế Quan' : 'Tản Tu'}
+          </button>
+        </div>
+
+        <div class="bg-[#070c10] rounded-xl p-2.5 border border-[#1d313f]">
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-400">Tu vi hiện tại</span>
+            <span id="main-xp-val" class="text-emerald-300 font-semibold">${Math.floor(s.xp).toLocaleString('vi-VN')} / ${stats.realm.reqXp.toLocaleString('vi-VN')}</span>
+          </div>
+          <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="main-xp-bar" class="h-full bg-gradient-to-r from-emerald-600 via-teal-400 to-cyan-300" style="width:${xpPct}%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-tap-cultivate" class="py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-emerald-700 to-teal-600 text-white pulse-aura active:scale-95">Vận Công Tu Luyện</button>
+          <button id="btn-enlighten" class="py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-700 to-indigo-600 text-white active:scale-95">Ngộ Đạo (+Ngộ tính)</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <button id="btn-breakthrough" class="w-full py-2.5 rounded-xl font-semibold text-xs bg-slate-800 text-slate-400">Đột Phá</button>
+          </div>
+          <button id="btn-suppress-demon" class="py-2.5 rounded-xl font-semibold text-xs bg-rose-950/70 border border-rose-700/50 text-rose-200 active:scale-95">Trấn Tâm Ma</button>
+        </div>
+      </section>
+
+      <section class="jade-card p-3.5">
+        <h3 class="text-xs font-bold text-amber-400 uppercase mb-2">Thuộc Tính Nhân Vật</h3>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Công Kích</div><div class="text-xs font-bold text-amber-300">${stats.atk.toLocaleString('vi-VN')}</div></div>
+          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Phòng Ngự</div><div class="text-xs font-bold text-sky-300">${stats.def.toLocaleString('vi-VN')}</div></div>
+          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Tốc Độ</div><div class="text-xs font-bold text-emerald-300">${stats.spd}</div></div>
+          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Ngộ/Cơ</div><div class="text-xs font-bold text-purple-300">${s.comprehension}/${s.luck}</div></div>
+        </div>
+      </section>
+
+      <section class="jade-card p-3.5">
+        <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Động Phủ Linh Mạch</h3>
+        <div class="space-y-1.5">
+          ${D.PLACES.map(p => {
+            const active = s.placeId === p.id;
+            const unlocked = s.realmIdx >= p.minRealm || s.custom.godMode;
+            return `
+              <button data-place="${p.id}" class="place-btn w-full text-left p-2.5 rounded-xl border flex justify-between items-center ${active ? 'bg-emerald-950/50 border-emerald-500/70' : unlocked ? 'bg-[#070c10] border-slate-800' : 'bg-slate-900/40 border-slate-800 opacity-50'}">
+                <div>
+                  <div class="text-xs font-bold text-slate-100">${p.name} <span class="text-amber-400">(x${p.mult})</span></div>
+                  <div class="text-[10px] text-slate-400">${unlocked ? p.desc : `Yêu cầu: ${D.REALMS[p.minRealm].name}`}</div>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-1 rounded ${active ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">${active ? 'Đang ở' : unlocked ? 'Đến' : 'Khóa'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="jade-card p-3.5">
+        <h3 class="text-xs font-bold text-slate-400 uppercase mb-1.5">Nhật Ký Tu Hành</h3>
+        <div class="space-y-1 max-h-32 overflow-y-auto text-[11px]">
+          ${s.logs.slice(0, 8).map(l => `<div><span class="text-slate-500">[${this.escapeHtml(l.t)}]</span> <span class="${l.type === 'good' ? 'text-emerald-300' : l.type === 'bad' ? 'text-rose-400' : 'text-slate-300'}">${this.escapeHtml(l.msg)}</span></div>`).join('')}
+        </div>
+      </section>
+    `;
+  },
+
+  renderArtsTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const curCat = this.subFilters.arts;
+    const filtered = curCat === 'all' ? D.ARTS : D.ARTS.filter(a => a.cat === curCat);
+
+    return `
+      <section class="jade-card p-3.5 space-y-2.5">
+        <h2 class="han text-sm font-bold text-amber-400">Công Pháp Các (7 Hệ Phái)</h2>
+        <div class="nav-scroll pb-1">
+          <button data-art-filter="all" class="art-filter shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${curCat === 'all' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">Tất Cả</button>
+          ${Object.entries(D.ART_CATEGORIES).map(([k, lbl]) => `
+            <button data-art-filter="${k}" class="art-filter shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${curCat === k ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">${lbl}</button>
+          `).join('')}
+        </div>
+
+        <div class="space-y-2">
+          ${filtered.map(a => {
+            const lv = s.arts[a.id] || 0;
+            const cost = Math.round(a.baseCost * Math.pow(1.45, lv));
+            const el = D.ELEMENTS[a.el];
+            const isMax = lv >= a.maxLv;
+            return `
+              <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-100">${a.name} <span class="text-emerald-400">(${lv}/${a.maxLv})</span></div>
+                    <div class="text-[10px] text-amber-300">${D.ART_CATEGORIES[a.cat]} · ${a.grade} · <span class="${el.color}">Hệ ${el.name}</span></div>
+                  </div>
+                  <button data-art="${a.id}" ${isMax ? 'disabled' : ''} class="art-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${isMax ? 'bg-slate-800 text-emerald-400 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                    ${isMax ? 'Viên Mãn' : `Tu (${cost} Đá)`}
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-400">${a.desc}</p>
+                <div class="text-[10px] text-slate-300">
+                  Mỗi tầng: +${Math.round(a.xpMult * 100)}% Tu vi · +${a.hp} HP · +${a.mp} MP · +${a.atk} Công · +${a.def} Thủ · +${a.spd} Tốc
+                </div>
+                <div class="text-[10px] text-slate-500">Điều kiện: ${D.REALMS[a.minRealm].name} · Ngộ tính ${a.minComp}${a.pre ? ` · ${D.ARTS.find(x => x.id === a.pre.id).name} Tầng ${a.pre.lv}` : ''}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-sky-400">Hệ Thống Kỹ Năng</h2>
+        ${D.SKILLS.map(sk => {
+          const unlocked = !sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode;
+          const catMap = { chu_dong: 'Chủ Động', bi_dong: 'Bị Động', tuyet_ky: 'Tuyệt Kỹ', than_thong: 'Thần Thông' };
+          return `
+            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-100">${sk.name} <span class="text-[10px] text-amber-300">[${catMap[sk.cat]}]</span></div>
+                <div class="text-[11px] text-slate-400">${sk.desc}</div>
+              </div>
+              <span class="shrink-0 text-[10px] px-2 py-1 rounded ${unlocked ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/50' : 'bg-slate-800 text-slate-500'}">
+                ${unlocked ? (sk.mpCost > 0 ? `${sk.mpCost} MP` : 'Kích hoạt') : 'Chưa mở'}
+              </span>
+            </div>
+          `;
+        }).join('')}
+      </section>
+    `;
+  },
+
+  renderEquipTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+
+    return `
+      <section class="jade-card p-3.5 space-y-2.5">
+        <h2 class="han text-sm font-bold text-amber-400">Trang Bị & Luyện Khí (Hiển Thị 3D)</h2>
+        <p class="text-[11px] text-slate-400">Trang bị Vũ Khí, Giáp Y, Pháp Bảo, Trang Sức sẽ lập tức thay đổi ngoại hình nhân vật 3D.</p>
+        <div class="grid grid-cols-2 gap-2">
+          ${Object.entries(D.EQUIP_SLOTS).map(([slot, label]) => {
+            const eqId = s.equipped[slot];
+            const tpl = eqId ? D.EQUIP_TEMPLATES.find(e => e.id === eqId) : null;
+            const lv = eqId && s.ownedEquip[eqId] ? s.ownedEquip[eqId].lv : 0;
+            return `
+              <div class="bg-[#070c10] p-2.5 rounded-xl border border-amber-500/30">
+                <div class="text-[10px] text-slate-400">${label}</div>
+                <div class="text-xs font-bold text-amber-300 truncate">${tpl ? `${tpl.name} +${lv}` : 'Chưa trang bị'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      ${Object.entries(D.EQUIP_SLOTS).map(([slot, label]) => `
+        <section class="jade-card p-3.5 space-y-2">
+          <h3 class="text-xs font-bold text-emerald-300 uppercase">${label}</h3>
+          ${D.EQUIP_TEMPLATES.filter(e => e.slot === slot).map(tpl => {
+            const owned = s.ownedEquip[tpl.id];
+            const isEq = s.equipped[slot] === tpl.id;
+            const isMaxLv = owned && owned.lv >= 12;
+            const upCost = owned ? Math.round(tpl.price * 0.45 * (owned.lv + 1)) : tpl.price;
+            const oreCost = owned ? 1 + Math.floor(owned.lv / 2) : 0;
+            return `
+              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold ${isEq ? 'text-amber-300' : 'text-slate-100'}">${tpl.name} ${owned ? `+${owned.lv}` : ''}</div>
+                  <div class="text-[10px] text-slate-400">Công +${tpl.atk} · Thủ +${tpl.def} · Tốc +${tpl.spd} · HP +${tpl.hp}</div>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  ${owned ? `
+                    <button data-eq="${tpl.id}" class="eq-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${isEq ? 'bg-slate-700 text-white' : 'bg-emerald-600 text-white'}">${isEq ? 'Tháo' : 'Mặc'}</button>
+                    <button data-enhance="${tpl.id}" ${isMaxLv ? 'disabled' : ''} class="enhance-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${isMaxLv ? 'bg-slate-800 text-emerald-400 cursor-not-allowed' : 'bg-amber-500 text-slate-950'}">${isMaxLv ? 'Tối Đa (+12)' : `Cường Hóa (${upCost} Đá + ${oreCost} Khoáng)`}</button>
+                  ` : `
+                    <button data-buy-eq="${tpl.id}" class="buy-eq-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-600 text-white">Chế Tạo (${tpl.price} Đá)</button>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `).join('')}
+    `;
+  },
+
+  renderBagTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const cat = this.subFilters.bag;
+    const items = Object.values(D.ITEMS).filter(i => i.cat === cat);
+
+    return `
+      <section class="jade-card p-3.5 space-y-2.5">
+        <div class="flex justify-between items-center">
+          <h2 class="han text-sm font-bold text-emerald-400">Túi Trữ Vật</h2>
+          <div class="flex gap-1">
+            ${[['pill', 'Đan Dược'], ['material', 'Nguyên Liệu'], ['quest', 'Nhiệm Vụ']].map(([k, lbl]) => `
+              <button data-bag-filter="${k}" class="bag-filter px-2 py-1 rounded-lg text-[10px] font-semibold ${cat === k ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">${lbl}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${items.map(it => {
+            const qty = s.bag[it.id] || 0;
+            return `
+              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-100">${it.name} <span class="text-cyan-300">x${qty}</span></div>
+                  <div class="text-[10px] text-slate-400">${it.desc}</div>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  ${it.effect ? `<button data-use="${it.id}" ${qty > 0 ? '' : 'disabled'} class="use-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${qty > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">Dùng</button>` : ''}
+                  ${it.price > 0 ? `<button data-buy-item="${it.id}" class="buy-item-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-700 text-white">Mua (${it.price})</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-amber-400">Luyện Đan Sư</h2>
+        ${D.ALCHEMY_RECIPES.map(r => {
+          const reqStr = Object.entries(r.req).map(([k, v]) => `${D.ITEMS[k].name} x${v}`).join(' + ');
+          const rate = s.custom.godMode ? 100 : Math.min(99, r.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0));
+          const realmOk = s.realmIdx >= r.minRealm || s.custom.godMode;
+          return `
+            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100">${r.name} <span class="text-emerald-400 text-[10px]">(${rate}%)</span></div>
+                <div class="text-[10px] text-slate-400">${reqStr} + ${r.stoneCost} Đá</div>
+                <div class="text-[10px] ${realmOk ? 'text-slate-500' : 'text-rose-400'}">Yêu cầu: ${D.REALMS[r.minRealm].name}</div>
+              </div>
+              <button data-craft="${r.id}" class="craft-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>
+            </div>
+          `;
+        }).join('')}
+      </section>
+    `;
+  },
+
+  renderWorldTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const b = TuTien.State.activeBattle;
+
+    if (b) {
+      const stats = TuTien.Stats.getDerived();
+      const enemy = b.enemy;
+      const ePct = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100));
+      const pPct = Math.max(0, Math.round((s.hp / stats.maxHp) * 100));
+      const adv = TuTien.Combat.getAdvantage(s.element, enemy.element);
+
+      return `
+        
+        <section class="jade-card p-3.5 space-y-3 border-rose-500/40">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-amber-400">${b.dungeonName}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${adv.label}</span>
+          </div>
+          <div class="bg-[#070c10] p-2.5 rounded-xl border border-rose-900/50">
+            <div class="flex justify-between text-xs font-bold text-rose-300 mb-1">
+              <span>${enemy.name} (${D.ELEMENTS[enemy.element].name})</span>
+              <span>${enemy.hp.toLocaleString('vi-VN')}/${enemy.maxHp.toLocaleString('vi-VN')}</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-rose-500" style="width:${ePct}%"></div></div>
+          </div>
+          <div class="bg-[#070c10] p-2.5 rounded-xl border border-emerald-900/50">
+            <div class="flex justify-between text-xs font-bold text-emerald-300 mb-1">
+              <span>${this.escapeHtml(s.name)}</span>
+              <span>HP ${Math.floor(s.hp).toLocaleString('vi-VN')}/${stats.maxHp.toLocaleString('vi-VN')} · MP ${Math.floor(s.mp).toLocaleString('vi-VN')}/${stats.maxMp.toLocaleString('vi-VN')}</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pPct}%"></div></div>
+          </div>
+          ${!b.finished ? `
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-skill="normal" class="skill-atk-btn py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Đánh Thường (+MP)</button>
+              ${D.SKILLS.filter(sk => sk.cat !== 'bi_dong' && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)).map(sk => {
+                const canCast = s.mp >= sk.mpCost || s.custom.godMode;
+                return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${sk.mpCost} MP)</button>`;
+              }).join('')}
+              <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-battle-again" class="py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Đánh Tiếp</button>
+              <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold">Rời Bí Cảnh</button>
+            </div>
+          `}
+          <div class="bg-[#070c10] p-2 rounded-xl border border-slate-800 max-h-32 overflow-y-auto text-[11px] space-y-1">
+            ${b.logs.map(l => `<div>${l}</div>`).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    return `
+      <section class="jade-card p-3.5 space-y-2.5">
+        <h2 class="han text-sm font-bold text-rose-400">Bí Cảnh Thí Luyện</h2>
+        ${D.DUNGEONS.map(d => `
+          <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-100">${d.name}</div>
+              <div class="text-[10px] text-slate-400">${d.desc}</div>
+              <div class="text-[10px] text-amber-400 mt-0.5">Khuyến nghị: ${D.REALMS[d.recRealm].name}</div>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button data-dungeon="${d.id}" class="dg-btn px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white">Vào</button>
+              <button data-boss="${d.id}" class="boss-btn px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950">Boss</button>
+            </div>
+          </div>
+        `).join('')}
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-amber-400">Nhiệm Vụ & Thành Tựu</h2>
+        ${D.QUESTS.map(q => {
+          const tier = s.questTier[q.id] || 0;
+          const goal = q.goal * (tier + 1);
+          const cur = Math.min(goal, s.stats[q.stat] || 0);
+          return `
+            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-100">${q.name} (${cur}/${goal})</div>
+                <div class="text-[10px] text-slate-400">Thưởng: ${q.stone * (tier + 1)} Linh thạch + ${Math.round(q.xpPct * 100)}% Tu vi</div>
+              </div>
+              <button data-quest="${q.id}" ${cur >= goal ? '' : 'disabled'} class="quest-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold ${cur >= goal ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">Nhận</button>
+            </div>
+          `;
+        }).join('')}
+        <div class="pt-2 space-y-1.5">
+          ${D.ACHIEVEMENTS.map(a => {
+            const claimed = !!s.achievements[a.id];
+            const ok = TuTien.Systems.achDone(a);
+            return `
+              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+                <div>
+                  <div class="text-xs font-bold text-amber-300">${a.name}</div>
+                  <div class="text-[10px] text-slate-400">${a.desc} (+${a.rewardStone} Đá)</div>
+                </div>
+                <button data-ach="${a.id}" ${!claimed && ok ? '' : 'disabled'} class="ach-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold ${claimed ? 'bg-slate-800 text-emerald-400' : ok ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">${claimed ? 'Đã nhận' : ok ? 'Nhận' : 'Chưa đạt'}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `;
+  },
+
+  renderExtraTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const joinedSect = s.sect ? D.SECTS.find(x => x.id === s.sect) : null;
+    const sectBonusPct = Math.round((0.08 + Math.min(0.25, (s.sectContribution || 0) * 0.0005)) * 100);
+
+    return `
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-emerald-400">Trận Pháp 3D</h2>
+        ${D.FORMATIONS.map(f => {
+          const own = !!s.ownedFormations[f.id];
+          const act = s.activeFormation === f.id;
+          return `
+            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-100">${f.name}</div>
+                <div class="text-[10px] text-slate-400">${f.desc}</div>
+              </div>
+              <button data-fm="${f.id}" class="fm-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${act ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950'}">${act ? 'Đang Bày' : own ? 'Kích Hoạt' : `Khắc (${f.cost} Đá)`}</button>
+            </div>
+          `;
+        }).join('')}
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-sky-400">Linh Thú Đồng Hành 3D</h2>
+        ${D.PETS.map(p => {
+          const own = !!s.ownedPets[p.id];
+          const act = s.activePet === p.id;
+          return `
+            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-100">${p.name}</div>
+                <div class="text-[10px] text-slate-400">${p.desc}</div>
+              </div>
+              <button data-pet="${p.id}" class="pet-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${act ? 'bg-sky-600 text-white' : 'bg-amber-500 text-slate-950'}">${act ? 'Xuất Chiến' : own ? 'Triệu Hồi' : `Thu Phục (${p.cost})`}</button>
+            </div>
+          `;
+        }).join('')}
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-amber-400">Tông Môn Ngũ Hành</h2>
+        ${joinedSect ? `
+          <div class="bg-[#070c10] p-3 rounded-xl border border-amber-500/40 text-xs space-y-1">
+            <div>Đang là đệ tử của <b class="text-amber-300">${joinedSect.name}</b> · Cống hiến: <b class="text-emerald-300">${s.sectContribution}</b></div>
+            <div class="text-[11px] text-slate-400">${joinedSect.desc} (Hiệu lực hiện tại: <b class="text-amber-300">+${sectBonusPct}%</b>)</div>
+          </div>
+        ` : D.SECTS.map(sec => `
+          <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-100">${sec.name}</div>
+              <div class="text-[10px] text-slate-400">${sec.desc}</div>
+            </div>
+            <button data-sect="${sec.id}" class="sect-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950">Gia Nhập</button>
+          </div>
+        `).join('')}
+      </section>
+    `;
+  },
+
+  renderCustomTab() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const app = s.appearance;
+
+    return `
+      
+      <section class="jade-card gold-border p-3.5 space-y-3">
+        <h2 class="han text-sm font-bold text-amber-400">Thiên Đạo Studio — Tùy Chỉnh Tự Do</h2>
+        <p class="text-[11px] text-slate-400">Bạn có toàn quyền tùy biến ngoại hình 3D, cảnh giới, linh căn, thiên phú, tài nguyên và quy tắc game.</p>
+
+        <div class="space-y-2">
+          <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
+          <div class="flex gap-2">
+            <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <select id="cust-title" class="bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+              ${D.TITLES.map(t => `<option value="${t.id}" ${s.titleId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Kiểu Tóc 3D</label>
+            <select id="cust-hair" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              ${D.APPEARANCES.hairStyles.map(h => `<option value="${h.id}" ${app.hairId === h.id ? 'selected' : ''}>${h.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Đạo Bào 3D</label>
+            <select id="cust-robe" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              ${D.APPEARANCES.robeColors.map(r => `<option value="${r.id}" ${app.robeId === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 items-center">
+          <div>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 mb-1 cursor-pointer">
+              <input id="cust-use-robe-hex" type="checkbox" ${app.customRobeHex ? 'checked' : ''} class="w-3.5 h-3.5" />
+              Màu Áo Riêng
+            </label>
+            <input id="cust-robe-hex" type="color" value="${app.customRobeHex || '#1e293b'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+          </div>
+          <div>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 mb-1 cursor-pointer">
+              <input id="cust-use-aura-hex" type="checkbox" ${app.customAuraHex ? 'checked' : ''} class="w-3.5 h-3.5" />
+              Hào Quang Riêng
+            </label>
+            <input id="cust-aura-hex" type="color" value="${app.customAuraHex || '#10b981'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Tỉ Lệ 3D (<span id="cust-scale-val">${(app.scale || 1).toFixed(2)}</span>)</label>
+            <input id="cust-scale" type="range" min="0.75" max="1.35" step="0.05" value="${app.scale || 1.0}" class="w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Ngũ Hành</label>
+            <select id="cust-element" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              ${Object.entries(D.ELEMENTS).map(([k, v]) => `<option value="${k}" ${s.element === k ? 'selected' : ''}>${v.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Phẩm Linh Căn</label>
+            <select id="cust-root" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              ${D.ROOT_QUALITIES.map((r, i) => `<option value="${i}" ${s.rootIdx === i ? 'selected' : ''}>${r.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Thiên Phú</label>
+            <select id="cust-talent" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              ${D.TALENTS.map(t => `<option value="${t.id}" ${s.talentId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Cảnh Giới</label>
+            <select id="cust-realm" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+              ${D.REALMS.map((r, i) => `<option value="${i}" ${s.realmIdx === i ? 'selected' : ''}>${r.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div>
+            <label class="text-[11px] text-slate-300 block mb-1">Hệ số Tu vi (<span id="cust-xpmult-val">x${s.custom.xpMult}</span>)</label>
+            <input id="cust-xpmult" type="range" min="1" max="50" step="1" value="${s.custom.xpMult || 1}" class="w-full" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-amber-300 mt-4 cursor-pointer">
+            <input id="cust-god" type="checkbox" ${s.custom.godMode ? 'checked' : ''} class="w-4 h-4" />
+            Bật Đạo Tổ (God Mode)
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-cust-stones" class="py-2 rounded-xl bg-cyan-700 text-white text-xs font-semibold">+10,000 Linh Thạch</button>
+          <button id="btn-cust-items" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">+10 Đan & Nguyên Liệu</button>
+          <button id="btn-cust-save" class="col-span-2 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Áp Dụng Toàn Bộ Tùy Chỉnh</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-export-save" class="py-2 rounded-lg bg-slate-800 text-sky-300 text-[11px] font-semibold">Xuất Save</button>
+          <button id="btn-import-save" class="py-2 rounded-lg bg-slate-800 text-emerald-300 text-[11px] font-semibold">Nhập Save</button>
+          <button id="btn-reset-save" class="py-2 rounded-lg bg-rose-950 text-rose-300 text-[11px] font-semibold">Chuyển Sinh</button>
+        </div>
+      </section>
+    `;
+  },
+
+  renderCurrentTab() {
+    const main = document.getElementById('main-content');
+    const tab = TuTien.State.currentTab;
+    const top = main.scrollTop;
+    if (tab === 'cultivate') main.innerHTML = this.renderCultivateTab();
+    else if (tab === 'arts') main.innerHTML = this.renderArtsTab();
+    else if (tab === 'equip') main.innerHTML = this.renderEquipTab();
+    else if (tab === 'bag') main.innerHTML = this.renderBagTab();
+    else if (tab === 'world') main.innerHTML = this.renderWorldTab();
+    else if (tab === 'extra') main.innerHTML = this.renderExtraTab();
+    else if (tab === 'custom') main.innerHTML = this.renderCustomTab() + TuTien.Studio.render();
+
+    this.bindEvents();
+    this.updateHUD();
+    main.scrollTop = top;
+  },
+
+  renderAll() {
+    this.updateHUD();
+    this.renderCurrentTab();
+  },
+
+  bindStage() {
+    const S = TuTien.Scene3D;
+    const on = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+    on('btn-3d-zoom-in', () => S.zoom(-0.6));
+    on('btn-3d-zoom-out', () => S.zoom(0.6));
+    on('btn-3d-reset', () => S.resetCamera());
+    on('btn-3d-auto', e => {
+      const active = S.toggleAuto();
+      e.currentTarget.classList.toggle('border-emerald-500/60', active);
+      e.currentTarget.classList.toggle('text-emerald-300', active);
+    });
+    on('btn-3d-size', () => {
+      document.body.classList.toggle('stage-compact');
+      setTimeout(() => { if (S._onResize) S._onResize(); }, 30);
+    });
+  },
+
+  bindEvents() {
+    const on = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+
+    if (TuTien.State.currentTab === 'custom') TuTien.Studio.bind();
+
+    on('btn-tap-cultivate', e => TuTien.Cultivation.tapCultivate(e));
+    on('btn-toggle-med', () => TuTien.Cultivation.toggleMeditate());
+    on('btn-enlighten', () => TuTien.Cultivation.enlighten());
+    on('btn-breakthrough', () => TuTien.Cultivation.breakthrough());
+    on('btn-suppress-demon', () => TuTien.Cultivation.suppressDemon());
+
+    document.querySelectorAll('.place-btn').forEach(b => b.addEventListener('click', () => {
+      const p = TuTien.DATA.PLACES.find(x => x.id === b.dataset.place);
+      if (!p) return;
+      if (TuTien.State.data.realmIdx < p.minRealm && !TuTien.State.data.custom.godMode) {
+        return this.toast(`Cần đạt ${TuTien.DATA.REALMS[p.minRealm].name}!`, 'rose');
+      }
+      TuTien.State.data.placeId = p.id;
+      TuTien.State.save();
+      this.renderAll();
+    }));
+
+    document.querySelectorAll('.art-filter').forEach(b => b.addEventListener('click', () => {
+      this.subFilters.arts = b.dataset.artFilter;
+      this.renderCurrentTab();
+    }));
+
+    document.querySelectorAll('.art-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.upgradeArt(b.dataset.art)));
+    document.querySelectorAll('.eq-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.equipItem(b.dataset.eq)));
+    document.querySelectorAll('.buy-eq-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.buyEquip(b.dataset.buyEq)));
+    document.querySelectorAll('.enhance-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.enhanceEquip(b.dataset.enhance)));
+
+    document.querySelectorAll('.bag-filter').forEach(b => b.addEventListener('click', () => {
+      this.subFilters.bag = b.dataset.bagFilter;
+      this.renderCurrentTab();
+    }));
+    document.querySelectorAll('.use-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.useItem(b.dataset.use)));
+    document.querySelectorAll('.buy-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.buyItem(b.dataset.buyItem)));
+    document.querySelectorAll('.craft-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.craftPill(b.dataset.craft)));
+
+    document.querySelectorAll('.dg-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.dungeon, false)));
+    document.querySelectorAll('.boss-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.boss, true)));
+    document.querySelectorAll('.skill-atk-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.useSkill(b.dataset.skill)));
+    on('btn-battle-exit', () => TuTien.Combat.exitBattle());
+    on('btn-battle-again', () => {
+      const b = TuTien.State.activeBattle;
+      if (b) TuTien.Combat.startDungeon(b.dungeonId, b.isBoss);
+    });
+
+    document.querySelectorAll('.quest-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.claimQuest(b.dataset.quest)));
+    document.querySelectorAll('.ach-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.claimAchievement(b.dataset.ach)));
+    document.querySelectorAll('.fm-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.activateFormation(b.dataset.fm)));
+    document.querySelectorAll('.pet-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.adoptPet(b.dataset.pet)));
+    document.querySelectorAll('.sect-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.joinSect(b.dataset.sect)));
+
+    const scaleInput = document.getElementById('cust-scale');
+    if (scaleInput) {
+      scaleInput.addEventListener('input', () => {
+        const lbl = document.getElementById('cust-scale-val');
+        if (lbl) lbl.textContent = parseFloat(scaleInput.value).toFixed(2);
+      });
+    }
+    const xpMultInput = document.getElementById('cust-xpmult');
+    if (xpMultInput) {
+      xpMultInput.addEventListener('input', () => {
+        const lbl = document.getElementById('cust-xpmult-val');
+        if (lbl) lbl.textContent = `x${xpMultInput.value}`;
+      });
+    }
+
+    on('btn-cust-stones', () => {
+      TuTien.State.data.stones += 10000;
+      TuTien.State.save();
+      this.renderAll();
+      this.toast('+10,000 Linh thạch!', 'amber');
+    });
+
+    on('btn-cust-items', () => {
+      const bag = TuTien.State.data.bag;
+      Object.keys(TuTien.DATA.ITEMS).forEach(k => { bag[k] = (bag[k] || 0) + 10; });
+      TuTien.State.save();
+      this.renderAll();
+      this.toast('Đã thêm +10 toàn bộ vật phẩm!', 'emerald');
+    });
+
+    on('btn-cust-save', () => {
+      const s = TuTien.State.data;
+      s.name = (document.getElementById('cust-name').value || '').trim() || s.name;
+      s.titleId = document.getElementById('cust-title').value;
+      s.appearance.hairId = document.getElementById('cust-hair').value;
+      s.appearance.robeId = document.getElementById('cust-robe').value;
+      s.appearance.customRobeHex = document.getElementById('cust-use-robe-hex')?.checked
+        ? document.getElementById('cust-robe-hex').value
+        : null;
+      s.appearance.customAuraHex = document.getElementById('cust-use-aura-hex')?.checked
+        ? document.getElementById('cust-aura-hex').value
+        : null;
+      s.appearance.scale = parseFloat(document.getElementById('cust-scale').value) || 1.0;
+      s.element = document.getElementById('cust-element').value;
+      s.rootIdx = parseInt(document.getElementById('cust-root').value, 10) || 0;
+      s.talentId = document.getElementById('cust-talent').value;
+      s.realmIdx = parseInt(document.getElementById('cust-realm').value, 10) || 0;
+      s.custom.xpMult = parseFloat(document.getElementById('cust-xpmult').value) || 1;
+      s.custom.godMode = document.getElementById('cust-god').checked;
+
+      const st = TuTien.Stats.getDerived();
+      s.xp = Math.min(s.xp, st.realm.reqXp);
+      s.hp = st.maxHp;
+      s.mp = st.maxMp;
+      TuTien.Scene3D.rebuildCharacter();
+      TuTien.State.save();
+      this.renderAll();
+      this.toast('Đã áp dụng tùy chỉnh nhân vật 3D!', 'amber');
+    });
+
+    on('btn-export-save', () => {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(TuTien.State.data))));
+      this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
+        { label: 'Sao Chép', cls: 'bg-emerald-600 text-white', onClick: () => {
+          const box = document.getElementById('exp-txt');
+          box.select();
+          try { navigator.clipboard.writeText(box.value).catch(() => document.execCommand('copy')); } catch (_) { document.execCommand('copy'); }
+          this.toast('Đã sao chép!', 'emerald');
+        }},
+        { label: 'Đóng', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }
+      ]);
+    });
+
+    on('btn-import-save', () => {
+      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã vào đây..."></textarea>`, [
+        { label: 'Khôi Phục', cls: 'bg-amber-500 text-slate-950', onClick: () => {
+          try {
+            const raw = document.getElementById('imp-txt').value.trim();
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            if (parsed && typeof parsed.realmIdx === 'number') {
+              TuTien.State.data = TuTien.State.mergeWithInitial(parsed);
+              TuTien.State.save();
+              this.closeModal();
+              TuTien.Scene3D.rebuildCharacter();
+              this.renderAll();
+              this.toast('Khôi phục thành công!', 'emerald');
+            } else {
+              this.toast('Mã không hợp lệ!', 'rose');
+            }
+          } catch (e) { this.toast('Mã không hợp lệ!', 'rose'); }
+        }},
+        { label: 'Hủy', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }
+      ]);
+    });
+
+    on('btn-reset-save', () => {
+      this.openModal('Xác Nhận Chuyển Sinh', '<p class="text-xs text-rose-300">Reset toàn bộ tiến trình để bắt đầu kiếp mới?</p>', [
+        { label: 'Chuyển Sinh', cls: 'bg-rose-600 text-white', onClick: () => {
+          const old = TuTien.State.data;
+          TuTien.State.data = TuTien.State.createInitial(old.name);
+          TuTien.State.data.custom = old.custom;
+          TuTien.State.data.appearance = old.appearance;
+          TuTien.Scene3D.rebuildCharacter();
+          TuTien.State.activeBattle = null;
+          TuTien.State.save();
+          this.closeModal();
+          TuTien.State.currentTab = 'cultivate';
+          this.updateNav();
+          this.renderAll();
+        }},
+        { label: 'Hủy', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }
+      ]);
+    });
+  },
+
+  updateNav() {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const act = btn.dataset.tab === TuTien.State.currentTab;
+      btn.className = act
+        ? 'nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-amber-400 bg-amber-950/35 border border-amber-500/30'
+        : 'nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-slate-400 hover:text-slate-200';
+    });
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+// Thiên Đạo Xưởng: chỉnh mọi thông số, sửa JSON nhân vật và JSON dữ liệu game.
+TuTien.Studio = {
+  quick: [
+    ['stones', 'Linh thạch'], ['xp', 'Tu vi'], ['comprehension', 'Ngộ tính'], ['luck', 'Cơ duyên'],
+    ['karma', 'Tâm ma (%)'], ['age', 'Tuổi'], ['maxAge', 'Thọ nguyên']
+  ],
+
+  render() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const c = s.custom;
+    const esc = v => TuTien.UI.escapeHtml(v);
+    const box = 'w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white mt-1';
+    const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+    return `
+      <section class="jade-card gold-border p-3.5 space-y-3">
+        <h2 class="han text-sm font-bold text-amber-400">Chỉnh Tay Mọi Thông Số</h2>
+        <div class="grid grid-cols-2 gap-2">
+          ${this.quick.map(([k, l]) => `<label class="text-[11px] text-slate-300">${l}<input data-qf="${k}" type="number" step="any" value="${Math.round((s[k] || 0) * 100) / 100}" class="${box}" /></label>`).join('')}
+          <label class="text-[11px] text-slate-300">Hệ số Tu vi<input id="st-xpmult" type="number" min="0" step="any" value="${c.xpMult}" class="${box}" /></label>
+          <label class="text-[11px] text-slate-300">Hệ số Rơi đồ<input id="st-dropmult" type="number" min="0" step="any" value="${c.dropMult}" class="${box}" /></label>
+          <label class="text-[11px] text-slate-300">Hào Quang
+            <select id="st-aura" class="${box}">${D.APPEARANCES.auraStyles.map(a => opt(a.id, a.name, s.appearance.auraId)).join('')}</select>
+          </label>
+          <label class="text-[11px] text-slate-300">Đồ Họa 3D
+            <select id="st-quality" class="${box}">${opt('low', 'Thấp (mượt nhất)', c.quality)}${opt('mid', 'Vừa', c.quality)}${opt('high', 'Cao', c.quality)}</select>
+          </label>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300">
+          <input id="st-auto" type="checkbox" ${c.autoBreakthrough ? 'checked' : ''} class="w-4 h-4" /> Tự động đột phá (cảnh giới nhỏ, Tâm ma dưới 20%)
+        </label>
+        <button id="st-apply" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Áp Dụng</button>
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-sky-400">Sửa Dữ Liệu Nhân Vật (JSON)</h2>
+        <p class="text-[11px] text-slate-400">Sửa trực tiếp mọi trường: túi đồ, công pháp, trang bị, thống kê...</p>
+        <textarea id="st-save-json" spellcheck="false" class="${box} h-40 font-mono text-[10px]">${esc(JSON.stringify(s, null, 1))}</textarea>
+        <button id="st-save-apply" class="w-full py-2 rounded-xl bg-sky-700 text-white text-xs font-semibold">Ghi Đè Nhân Vật</button>
+      </section>
+
+      <section class="jade-card p-3.5 space-y-2">
+        <h2 class="han text-sm font-bold text-emerald-400">Sửa Dữ Liệu Game (Mod)</h2>
+        <p class="text-[11px] text-slate-400">Thêm hoặc sửa công pháp, vật phẩm, trang bị, quái, cảnh giới... Lưu xong game áp dụng ngay và nhớ cả sau khi tắt máy.</p>
+        <select id="st-table" class="${box}">${TuTien.Mods.TABLES.map(t => opt(t, t, 'ARTS')).join('')}</select>
+        <textarea id="st-table-json" spellcheck="false" class="${box} h-48 font-mono text-[10px]">${esc(JSON.stringify(D.ARTS, null, 1))}</textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="st-table-save" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Lưu Bảng</button>
+          <button id="st-table-reset" class="py-2 rounded-xl bg-slate-800 text-rose-300 text-xs font-semibold">Khôi Phục Gốc</button>
+        </div>
+      </section>
+    `;
+  },
+
+  bind() {
+    const $ = id => document.getElementById(id);
+    const done = msg => {
+      TuTien.State.save();
+      TuTien.Scene3D.setQuality();
+      TuTien.Scene3D.rebuildCharacter();
+      TuTien.UI.renderAll();
+      TuTien.UI.toast(msg, 'amber');
+    };
+    const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) && v >= 0 ? v : d; };
+    const table = () => $('st-table').value;
+
+    $('st-apply').addEventListener('click', () => {
+      const s = TuTien.State.data;
+      document.querySelectorAll('[data-qf]').forEach(el => {
+        const v = parseFloat(el.value);
+        if (Number.isFinite(v)) s[el.dataset.qf] = v;
+      });
+      s.custom.xpMult = num('st-xpmult', 1);
+      s.custom.dropMult = num('st-dropmult', 1);
+      s.custom.quality = $('st-quality').value;
+      s.custom.autoBreakthrough = $('st-auto').checked;
+      s.appearance.auraId = $('st-aura').value;
+      const st = TuTien.Stats.getDerived();
+      s.xp = Math.min(s.xp, st.realm.reqXp);
+      s.hp = Math.min(Math.max(s.hp, 1), st.maxHp);
+      s.mp = Math.min(Math.max(s.mp, 0), st.maxMp);
+      done('Đã áp dụng!');
+    });
+
+    $('st-save-apply').addEventListener('click', () => {
+      try {
+        const p = JSON.parse($('st-save-json').value);
+        if (!p || typeof p.realmIdx !== 'number') throw new Error('Thiếu trường realmIdx');
+        TuTien.State.data = TuTien.State.mergeWithInitial(p);
+        done('Đã ghi đè nhân vật!');
+      } catch (e) {
+        TuTien.UI.toast('JSON không hợp lệ: ' + e.message, 'rose');
+      }
+    });
+
+    $('st-table').addEventListener('change', () => {
+      $('st-table-json').value = JSON.stringify(TuTien.DATA[table()], null, 1);
+    });
+    $('st-table-save').addEventListener('click', () => {
+      try {
+        TuTien.Mods.set(table(), JSON.parse($('st-table-json').value));
+        done(`Đã lưu bảng ${table()}!`);
+      } catch (e) {
+        TuTien.UI.toast(e.message, 'rose');
+      }
+    });
+    $('st-table-reset').addEventListener('click', () => {
+      TuTien.Mods.reset(table());
+      done(`Đã khôi phục bảng ${table()}!`);
+    });
+  }
+};
+
+</script>
+  <script>
+window.TuTien = window.TuTien || {};
+
+TuTien.Main = {
+  loopTimer: null,
+  tickCount: 0,
+  started: false,
+
+  init() {
+    if (this.started) return;
+    this.started = true;
+    try {
+      TuTien.Mods.init();
+      TuTien.State.load();
+      TuTien.State.muted = !!TuTien.State.data.custom.muted;
+
+      const closeBtn = document.getElementById('modal-close-x');
+      if (closeBtn) closeBtn.addEventListener('click', () => TuTien.UI.closeModal());
+
+      const muteBtn = document.getElementById('btn-mute');
+      if (muteBtn) {
+        const paint = () => { muteBtn.textContent = TuTien.State.muted ? 'Tắt Âm' : 'Âm Thanh'; };
+        paint();
+        muteBtn.addEventListener('click', () => {
+          TuTien.State.muted = !TuTien.State.muted;
+          TuTien.State.data.custom.muted = TuTien.State.muted;
+          TuTien.State.save();
+          paint();
+        });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          TuTien.State.currentTab = btn.dataset.tab;
+          TuTien.UI.updateNav();
+          TuTien.UI.renderCurrentTab();
+          document.getElementById('main-content').scrollTop = 0;
+        });
+      });
+
+      // Sân khấu 3D được dựng một lần duy nhất, không bị dựng lại khi đổi tab.
+      TuTien.UI.bindStage();
+      TuTien.Scene3D.init(document.getElementById('stage-3d'));
+      TuTien.UI.updateNav();
+      TuTien.UI.renderAll();
+      this.applyOffline();
+      this.startLoop();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applyOffline(); });
+    } catch (err) {
+      console.error(err);
+      const main = document.getElementById('main-content');
+      if (main) {
+        main.innerHTML = `<div class="jade-card p-4 text-xs text-rose-300 space-y-2"><div>Lỗi khởi tạo: ${err && err.message ? err.message : err}</div><button class="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold" onclick="localStorage.removeItem(TuTien.Mods.KEY);location.reload()">Khôi phục dữ liệu game gốc</button></div>`;
+      }
+    }
+  },
+
+  // Bế quan ngoại tuyến: tối đa 8 giờ, hiệu suất 50%, không tính tuổi.
+  applyOffline() {
+    const s = TuTien.State.data;
+    const sec = Math.min(8 * 3600, (Date.now() - (s.lastTick || Date.now())) / 1000);
+    if (sec < 120) return;
+    const st = TuTien.Stats.getDerived();
+    const gain = Math.floor(Math.min(st.realm.reqXp - s.xp, sec * st.xpPerSec * 0.5));
+    if (gain <= 0) return;
+    s.xp += gain;
+    const mins = Math.round(sec / 60);
+    TuTien.State.addLog(`Bế quan ngoại tuyến ${mins} phút, +${gain.toLocaleString('vi-VN')} Tu vi.`, 'good');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+    TuTien.UI.openModal('Xuất Quan', `<p class="text-xs">Trong ${mins} phút vắng mặt, đạo hữu hấp thu thêm <b class="text-emerald-300">${gain.toLocaleString('vi-VN')}</b> Tu vi (hiệu suất 50%).</p>`);
+  },
+
+  startLoop() {
+    if (this.loopTimer) clearInterval(this.loopTimer);
+    this.loopTimer = setInterval(() => {
+      try {
+        const D = TuTien.DATA;
+        const s = TuTien.State.data;
+        const stats = TuTien.Stats.getDerived();
+
+        if (s.xp < stats.realm.reqXp) {
+          s.xp = Math.min(stats.realm.reqXp, s.xp + stats.xpPerSec);
+        }
+
+        if (!TuTien.State.activeBattle) {
+          if (s.hp < stats.maxHp) s.hp = Math.min(stats.maxHp, s.hp + stats.maxHp * 0.02 * stats.regenMult);
+          if (s.mp < stats.maxMp) s.mp = Math.min(stats.maxMp, s.mp + stats.maxMp * 0.03);
+        }
+
+        s.age += 1 / 60;
+        if (s.age >= s.maxAge && !s.custom.godMode) {
+          s.age = 18;
+          s.maxAge = 120;
+          s.realmIdx = 0;
+          s.xp = 0;
+          s.titleId = 'tan_tu';
+          s.karma = 0;
+          s.breakBonus = 0;
+          TuTien.State.activeBattle = null;
+          s.hp = D.REALMS[0].hp;
+          s.mp = D.REALMS[0].mp;
+          TuTien.State.addLog('Thọ nguyên cạn kiệt, tự động chuyển sinh!', 'bad');
+          TuTien.State.save();
+          TuTien.Scene3D.rebuildCharacter();
+          TuTien.UI.toast('Thọ nguyên cạn! Đã chuyển sinh.', 'rose');
+          TuTien.UI.renderAll();
+        } else {
+          TuTien.UI.updateHUD();
+        }
+
+        const next = D.REALMS[s.realmIdx + 1];
+        if (s.custom.autoBreakthrough && next && !next.major && s.karma < 20 && s.xp >= stats.realm.reqXp) {
+          TuTien.Cultivation.breakthrough();
+        }
+
+        this.tickCount += 1;
+        if (this.tickCount % 4 === 0) TuTien.State.save();
+      } catch (e) {
+        console.error(e);
+      }
+    }, 1000);
+  }
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => TuTien.Main.init());
+} else {
+  TuTien.Main.init();
+}
+
+</script>
+</body>
+</html>

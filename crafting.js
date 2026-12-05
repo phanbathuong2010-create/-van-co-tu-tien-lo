@@ -267,8 +267,11 @@ TuTien.Systems = {
 
   joinSect(sectId) {
     const s = TuTien.State.data;
+    // Nộp Tông Môn Lệnh Bài (nếu có) để khởi đầu với nhiều điểm cống hiến hơn.
+    const hasToken = (s.bag.lenh_bai_tong || 0) > 0;
+    if (hasToken) s.bag.lenh_bai_tong -= 1;
     s.sect = sectId;
-    s.sectContribution = 20;
+    s.sectContribution = hasToken ? 50 : 20;
     const sect = TuTien.DATA.SECTS.find(x => x.id === sectId);
     TuTien.State.addLog(`Gia nhập ${sect ? sect.name : sectId}!`, 'good');
     TuTien.UI.toast(`Chào mừng gia nhập ${sect ? sect.name : sectId}!`, 'amber');

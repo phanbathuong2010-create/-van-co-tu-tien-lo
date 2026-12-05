@@ -94,7 +94,7 @@ TuTien.Combat = {
       let dropMsg = '';
       if (Math.random() <= enemy.dropRate + s.luck * 0.004) {
         s.bag[enemy.drop] = (s.bag[enemy.drop] || 0) + 1;
-        dropMsg = ` + 1 ${D.ITEMS[enemy.drop].name}`;
+        dropMsg = ` + 1 ${(D.ITEMS[enemy.drop] || {}).name || enemy.drop}`;
       }
       b.logs.unshift(`<span class="text-emerald-300 font-bold">Chiến thắng! +${stonesWon} Linh thạch, +${enemy.rewardXp} Tu vi${dropMsg}.</span>`);
       TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');

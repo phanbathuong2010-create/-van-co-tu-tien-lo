@@ -94,6 +94,9 @@ TuTien.Main = {
           s.realmIdx = 0;
           s.xp = 0;
           s.titleId = 'tan_tu';
+          s.karma = 0;
+          s.breakBonus = 0;
+          TuTien.State.activeBattle = null;
           s.hp = D.REALMS[0].hp;
           s.mp = D.REALMS[0].mp;
           TuTien.State.addLog('Thọ nguyên cạn kiệt, tự động chuyển sinh!', 'bad');

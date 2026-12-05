@@ -1,39 +1,45 @@
 # Vạn Cổ Tu Tiên Lộ 3D
 
-Game nhập vai tu tiên 3D (Three.js), chạy trên trình duyệt, cài như PWA hoặc đóng gói thành APK bằng Capacitor.
+Game nhập vai tu tiên 3D (Three.js), chạy trên trình duyệt, cài như PWA hoặc đóng gói APK bằng Capacitor.
 
-## Cấu trúc
-- `www/index.html`, `www/css/style.css`: khung giao diện. Sân khấu 3D nằm cố định dưới thanh trạng thái, các tab cuộn bên dưới.
-- `www/js/config/data.js`: toàn bộ dữ liệu game (cảnh giới, công pháp, kỹ năng, trang bị, vật phẩm, bí cảnh, trận pháp, linh thú, tông môn, nhiệm vụ, thành tựu, Tâm ma).
-- `www/js/core/`: `state.js` (lưu/tải), `stats.js` (tính chỉ số), `mods.js` (ghi đè dữ liệu game).
-- `www/js/3d/scene3d.js`: nhân vật 3D, xoay 360°, phóng to/thu nhỏ, hào quang, đan điền, đạo luân, hiệu ứng kỹ năng và Thiên Lôi.
-- `www/js/systems/`: `cultivation.js` (tu luyện, ngộ đạo, Tâm Ma Kiếp, Độ Kiếp, đột phá), `combat.js`, `crafting.js`, `audio.js`.
-- `www/js/ui/`: `render.js` (các tab), `studio.js` (Thiên Đạo Xưởng).
-- `www/sw.js`, `www/manifest.json`: PWA, chạy offline.
+## Cấu trúc phẳng (không có thư mục con)
+Tất cả file nằm chung một cấp, `index.html` mở thẳng được từ thư mục đã giải nén:
+- `index.html`, `style.css`: khung giao diện. `manifest.json`, `sw.js`, `icon-*.png`: PWA chạy offline.
+- `data.js`: toàn bộ dữ liệu game (cảnh giới, công pháp, kỹ năng, trang bị, vật phẩm, bí cảnh, tông môn, nhiệm vụ...).
+- `state.js` (lưu/tải), `stats.js` (tính chỉ số), `mods.js` (ghi đè dữ liệu game).
+- `scene3d.js`: nhân vật 3D, xoay 360°, phóng to/thu nhỏ, hào quang, hiệu ứng kỹ năng và Thiên Lôi.
+- `cultivation.js` (tu luyện, Tâm Ma Kiếp, Độ Kiếp), `combat.js`, `crafting.js`, `audio.js`.
+- `render.js` (các tab), `studio.js` (Thiên Đạo Xưởng), `main.js` (khởi động, vòng lặp).
+- `tu-tien-3d.html`: bản MỘT FILE (đã nhúng sẵn CSS và JS), mở ở đâu cũng chạy được.
+- `package.json`, `tailwind.config.js`, `tailwind-input.css`, `capacitor.config.json`, `bundle-single.js`, `copy-libs.js`, `make-www.js`: công cụ build.
 
 ## Chạy thử
+Cách nhanh nhất: giải nén zip rồi mở `index.html` (hoặc `tu-tien-3d.html`). Cần mạng ở lần đầu để tải Three.js và Tailwind từ CDN.
+
+Chạy offline hoàn toàn:
 ```bash
 npm install
-npm run build     # chép three.min.js và biên dịch Tailwind vào www/ (để chạy offline)
+npm run build     # chép three.min.js và biên dịch tailwind.css ngay cạnh index.html
 npm run serve     # mở http://localhost:8080
+npm run bundle    # tạo lại tu-tien-3d.html sau khi sửa code
 ```
-Chưa chạy `npm run build` vẫn chơi được nếu có mạng (game tự tải Three.js và Tailwind từ CDN).
+Nếu file bị tách lẻ khi tải lên (GitHub, Netlify...), cứ tải lên TẤT CẢ file cùng một cấp là game chạy được.
 
 ## Đóng gói APK
 ```bash
-npm run android:add     # chỉ làm một lần
-npm run android:sync    # build + đồng bộ vào dự án Android
-npm run android:open    # mở Android Studio
+npm run android:add     # chỉ làm một lần (tự tạo thư mục www/ tạm từ các file phẳng)
+npm run android:sync    # build + tạo www/ + đồng bộ vào dự án Android
+npm run android:open    # mở Android Studio, rồi Build > Build APK(s)
 ```
-Trong Android Studio: **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 
 ## Tùy chỉnh
-Tab **Tùy Chỉnh** (chữ 道) có:
-- Ngoại hình 3D: tóc, đạo bào, màu áo, hào quang, tỉ lệ.
-- Chỉnh tay mọi số: linh thạch, tu vi, ngộ tính, cơ duyên, Tâm ma, tuổi, hệ số tu vi, hệ số rơi đồ, đồ họa, tự động đột phá, God Mode.
-- **Sửa JSON nhân vật**: đổi bất kỳ trường nào của dữ liệu lưu.
-- **Sửa dữ liệu game (Mod)**: chọn bảng như `ARTS`, `ITEMS`, `EQUIP_TEMPLATES`, `DUNGEONS`, `REALMS`, sửa hoặc thêm phần tử rồi bấm Lưu Bảng. Game áp dụng ngay và nhớ sau khi tắt máy. Dữ liệu sai sẽ bị từ chối và hoàn tác.
+Tab **Tùy Chỉnh** (chữ 道): ngoại hình 3D, chỉnh tay mọi số, God Mode, sửa JSON nhân vật và sửa dữ liệu game (Mod) cho các bảng `ARTS`, `ITEMS`, `EQUIP_TEMPLATES`, `DUNGEONS`, `REALMS`... Dữ liệu sai sẽ bị từ chối và hoàn tác. Muốn sửa lâu dài, chỉnh trực tiếp `data.js`. Nếu mod làm game không khởi động được, màn hình lỗi có nút **Khôi phục dữ liệu game gốc**.
 
-Muốn sửa lâu dài, chỉnh trực tiếp `www/js/config/data.js`. Nếu mod làm game không khởi động được, màn hình lỗi có nút **Khôi phục dữ liệu game gốc**.
+Dữ liệu người chơi lưu trong `localStorage` khóa `vanco_tutien_3d_v1`; mod lưu ở `vanco_tutien_3d_mods_v1`.
 
-Dữ liệu người chơi lưu trong `localStorage` với khóa `vanco_tutien_3d_v1`; mod lưu ở `vanco_tutien_3d_mods_v1`.
+## Bản 1.2.0
+- Cấu trúc phẳng, không còn thư mục trong thư mục; `sw.js`, bản một file và script build đã chỉnh theo.
+- Three.js có CDN dự phòng thứ hai (jsDelivr) và tự chờ tải tối đa ~12 giây thay vì báo lỗi ngay.
+- Yêu Đan Thượng Cổ (rơi từ Boss) nay dùng được: +900 Tu vi. Tông Môn Lệnh Bài được nộp khi gia nhập để khởi đầu 50 cống hiến.
+- Chuyển sinh do hết thọ nguyên nay xóa Tâm ma, đan hỗ trợ đột phá và trận đấu đang dở.
+- Nút Sao Chép mã save không còn báo thành công giả khi trình duyệt chặn clipboard; sửa mô tả Hộ Thể Linh Quang cho đúng hiệu ứng; chống lỗi khi vật phẩm rơi bị xóa khỏi bảng mod.
