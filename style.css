@@ -21,15 +21,15 @@ body {
 }
 
 .han {
-  font-family: 'Noto Serif', Georgia, serif;
+  font-family: 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'Noto Serif', Georgia, serif;
 }
 
 .app-shell {
   max-width: 500px;
   margin: 0 auto;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow-x: hidden;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: linear-gradient(180deg, #070c10 0%, #0d161d 100%);
   display: flex;
   flex-direction: column;
@@ -52,7 +52,7 @@ body {
 .stage-3d-wrap {
   position: relative;
   width: 100%;
-  height: 290px;
+  height: clamp(220px, 34dvh, 340px);
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(234, 179, 8, 0.35);
@@ -61,10 +61,13 @@ body {
   user-select: none;
 }
 
-@media (min-height: 760px) {
-  .stage-3d-wrap {
-    height: 325px;
-  }
+body.stage-compact .stage-3d-wrap {
+  height: 140px;
+}
+
+/* Thu gọn: chỉ giữ nút phóng to lại để không bị nội dung đè lên */
+body.stage-compact #stage-controls button:not(#btn-3d-size) {
+  display: none;
 }
 
 .stage-3d-wrap canvas {
@@ -124,3 +127,8 @@ nav.fixed {
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2d4656; border-radius: 4px; }
+
+#main-content {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}

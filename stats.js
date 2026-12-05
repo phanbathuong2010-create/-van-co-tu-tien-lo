@@ -16,6 +16,8 @@ TuTien.Stats = {
     let def = realm.def + (title.bonus.def || 0);
     let spd = realm.spd + (title.bonus.spd || 0);
     let artXpMult = 1.0 + (title.bonus.xpPct || 0);
+    let karmaCut = 0;
+    let regen = 0;
 
     // Công pháp
     for (const art of D.ARTS) {
@@ -28,6 +30,8 @@ TuTien.Stats = {
         atk += Math.round(art.atk * lv * elMatch);
         def += Math.round(art.def * lv * elMatch);
         spd += art.spd * lv;
+        karmaCut += (art.karmaCut || 0) * lv;
+        regen += (art.regen || 0) * lv;
       }
     }
 
@@ -91,9 +95,14 @@ TuTien.Stats = {
     const customMult = s.custom.xpMult || 1.0;
     const xpPerSec = basePerSec * root.mult * place.mult * artXpMult * compMult * medMult * customMult;
 
-    const rawBreakRate = realm.baseRate + root.rateBonus + (s.comprehension * 0.25) + (talent.breakBonus || 0) + s.breakBonus - s.karma;
+    // Tỷ lệ đột phá tính theo độ khó của cảnh giới SẮP VÀO (khớp với Độ Kiếp của cảnh giới đó)
+    const nxt = D.REALMS[s.realmIdx + 1] || realm;
+    const rawBreakRate = nxt.baseRate + root.rateBonus + (s.comprehension * 0.25) + (talent.breakBonus || 0) + s.breakBonus - s.karma;
     const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
 
-    return { realm, root, talent, title, place, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate };
+    return {
+      realm, root, talent, title, place, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate,
+      nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
+    };
   }
 };

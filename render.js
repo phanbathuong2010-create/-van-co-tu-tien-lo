@@ -82,6 +82,12 @@ TuTien.UI = {
     hdrEl.className = `text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${elInfo.bg} ${elInfo.color}`;
 
     document.getElementById('hdr-realm').textContent = stats.realm.name;
+    const stageRealm = document.getElementById('stage-realm');
+    if (stageRealm) {
+      stageRealm.textContent = stats.realm.name;
+      document.getElementById('stage-sub').textContent = `${stats.root.name} · ${stats.talent.name}`;
+    }
+    TuTien.Scene3D.setQi(s.xp / stats.realm.reqXp);
     document.getElementById('hdr-age').textContent = `${Math.floor(s.age)}/${s.maxAge} Tuổi`;
     document.getElementById('hdr-stones').textContent = Math.floor(s.stones).toLocaleString('vi-VN');
 
@@ -116,29 +122,6 @@ TuTien.UI = {
     }
   },
 
-  renderStageCard() {
-    const stats = TuTien.Stats.getDerived();
-    return `
-      <section class="relative">
-        <div id="stage-3d" class="stage-3d-wrap"></div>
-        <div class="absolute top-2.5 left-2.5 pointer-events-none">
-          <div class="px-2.5 py-1 rounded-lg bg-black/55 border border-amber-500/30 backdrop-blur-sm">
-            <div class="han text-xs font-bold text-amber-300">${stats.realm.name}</div>
-            <div class="text-[10px] text-slate-300">${stats.root.name} · ${stats.talent.name}</div>
-          </div>
-        </div>
-        <div class="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
-          <button id="btn-3d-zoom-in" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">+</button>
-          <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
-          <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
-        </div>
-        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none text-[10px] text-slate-300/80 bg-black/45 px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          Vuốt để xoay 360° · Chụm để phóng to/thu nhỏ
-        </div>
-      </section>
-    `;
-  },
-
   renderCultivateTab() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
@@ -146,7 +129,7 @@ TuTien.UI = {
     const xpPct = Math.min(100, Math.floor((s.xp / stats.realm.reqXp) * 100));
 
     return `
-      ${this.renderStageCard()}
+      
 
       <section class="jade-card gold-border p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
@@ -409,7 +392,7 @@ TuTien.UI = {
       const adv = TuTien.Combat.getAdvantage(s.element, enemy.element);
 
       return `
-        ${this.renderStageCard()}
+        
         <section class="jade-card p-3.5 space-y-3 border-rose-500/40">
           <div class="flex justify-between items-center">
             <span class="text-xs font-bold text-amber-400">${b.dungeonName}</span>
@@ -488,7 +471,7 @@ TuTien.UI = {
         <div class="pt-2 space-y-1.5">
           ${D.ACHIEVEMENTS.map(a => {
             const claimed = !!s.achievements[a.id];
-            const ok = a.check(s);
+            const ok = TuTien.Systems.achDone(a);
             return `
               <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div>
@@ -571,7 +554,7 @@ TuTien.UI = {
     const app = s.appearance;
 
     return `
-      ${this.renderStageCard()}
+      
       <section class="jade-card gold-border p-3.5 space-y-3">
         <h2 class="han text-sm font-bold text-amber-400">Thiên Đạo Studio — Tùy Chỉnh Tự Do</h2>
         <p class="text-[11px] text-slate-400">Bạn có toàn quyền tùy biến ngoại hình 3D, cảnh giới, linh căn, thiên phú, tài nguyên và quy tắc game.</p>
@@ -681,28 +664,43 @@ TuTien.UI = {
   renderCurrentTab() {
     const main = document.getElementById('main-content');
     const tab = TuTien.State.currentTab;
+    const top = main.scrollTop;
     if (tab === 'cultivate') main.innerHTML = this.renderCultivateTab();
     else if (tab === 'arts') main.innerHTML = this.renderArtsTab();
     else if (tab === 'equip') main.innerHTML = this.renderEquipTab();
     else if (tab === 'bag') main.innerHTML = this.renderBagTab();
     else if (tab === 'world') main.innerHTML = this.renderWorldTab();
     else if (tab === 'extra') main.innerHTML = this.renderExtraTab();
-    else if (tab === 'custom') main.innerHTML = this.renderCustomTab();
+    else if (tab === 'custom') main.innerHTML = this.renderCustomTab() + TuTien.Studio.render();
 
     this.bindEvents();
     this.updateHUD();
-    const stageEl = document.getElementById('stage-3d');
-    if (stageEl) {
-      TuTien.Scene3D.init(stageEl);
-    } else {
-      TuTien.Scene3D.dispose();
-    }
-    if (typeof lucide !== 'undefined') lucide.createIcons();
+    main.scrollTop = top;
   },
 
   renderAll() {
     this.updateHUD();
     this.renderCurrentTab();
+  },
+
+  bindStage() {
+    const S = TuTien.Scene3D;
+    const on = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+    on('btn-3d-zoom-in', () => S.zoom(-0.6));
+    on('btn-3d-zoom-out', () => S.zoom(0.6));
+    on('btn-3d-reset', () => S.resetCamera());
+    on('btn-3d-auto', e => {
+      const active = S.toggleAuto();
+      e.currentTarget.classList.toggle('border-emerald-500/60', active);
+      e.currentTarget.classList.toggle('text-emerald-300', active);
+    });
+    on('btn-3d-size', () => {
+      document.body.classList.toggle('stage-compact');
+      setTimeout(() => { if (S._onResize) S._onResize(); }, 30);
+    });
   },
 
   bindEvents() {
@@ -711,9 +709,7 @@ TuTien.UI = {
       if (el) el.addEventListener('click', fn);
     };
 
-    on('btn-3d-zoom-in', () => TuTien.Scene3D.zoom(-0.6));
-    on('btn-3d-zoom-out', () => TuTien.Scene3D.zoom(0.6));
-    on('btn-3d-reset', () => TuTien.Scene3D.resetCamera());
+    if (TuTien.State.currentTab === 'custom') TuTien.Studio.bind();
 
     on('btn-tap-cultivate', e => TuTien.Cultivation.tapCultivate(e));
     on('btn-toggle-med', () => TuTien.Cultivation.toggleMeditate());
@@ -863,7 +859,11 @@ TuTien.UI = {
     on('btn-reset-save', () => {
       this.openModal('Xác Nhận Chuyển Sinh', '<p class="text-xs text-rose-300">Reset toàn bộ tiến trình để bắt đầu kiếp mới?</p>', [
         { label: 'Chuyển Sinh', cls: 'bg-rose-600 text-white', onClick: () => {
-          TuTien.State.data = TuTien.State.createInitial(TuTien.State.data.name);
+          const old = TuTien.State.data;
+          TuTien.State.data = TuTien.State.createInitial(old.name);
+          TuTien.State.data.custom = old.custom;
+          TuTien.State.data.appearance = old.appearance;
+          TuTien.Scene3D.rebuildCharacter();
           TuTien.State.activeBattle = null;
           TuTien.State.save();
           this.closeModal();

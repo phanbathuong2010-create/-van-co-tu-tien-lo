@@ -57,7 +57,7 @@ TuTien.Systems = {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const tpl = D.EQUIP_TEMPLATES.find(e => e.id === eqId);
-    if (!tpl) return;
+    if (!tpl || s.ownedEquip[eqId]) return;
     if (s.stones < tpl.price && !s.custom.godMode) {
       TuTien.UI.toast(`Cần ${tpl.price} Linh thạch!`, 'rose');
       return;
@@ -296,11 +296,20 @@ TuTien.Systems = {
     TuTien.UI.renderAll();
   },
 
+  achDone(a) {
+    const s = TuTien.State.data;
+    const c = a.cond || {};
+    if (c.type === 'realm') return s.realmIdx >= c.value;
+    if (c.type === 'stat') return (s.stats[c.key] || 0) >= c.value;
+    if (c.type === 'stats_sum') return (c.keys || []).reduce((n, k) => n + (s.stats[k] || 0), 0) >= c.value;
+    return false;
+  },
+
   claimAchievement(achId) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const ach = D.ACHIEVEMENTS.find(x => x.id === achId);
-    if (!ach || s.achievements[achId] || !ach.check(s)) return;
+    if (!ach || s.achievements[achId] || !this.achDone(ach)) return;
     s.achievements[achId] = true;
     s.stones += ach.rewardStone;
     TuTien.UI.toast(`Đạt thành tựu ${ach.name}: +${ach.rewardStone} Linh thạch!`, 'amber');

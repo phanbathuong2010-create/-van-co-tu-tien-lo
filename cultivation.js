@@ -81,7 +81,56 @@ TuTien.Cultivation = {
     TuTien.UI.renderAll();
   },
 
-  breakthrough() {
+  needsDemonTrial(next) {
+    const s = TuTien.State.data;
+    return !s.custom.godMode && (next.major || s.karma >= 20);
+  },
+
+  // Tâm Ma Kiếp: chọn cách đối mặt, tỷ lệ phụ thuộc Linh lực, Ngộ tính, Cơ duyên và Tâm ma tích tụ.
+  demonTrial(next) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const st = TuTien.Stats.getDerived();
+    const demon = D.DEMONS[Math.floor(Math.random() * D.DEMONS.length)] || { name: 'Tâm Ma', desc: '' };
+    const pen = s.karma * 0.5;
+    const clamp = p => Math.max(15, Math.min(92, Math.round(p - pen)));
+    const ways = [
+      { n: 'Trấn Áp', p: clamp(35 + (s.mp / st.maxMp) * 45) },
+      { n: 'Ngộ Đạo', p: clamp(30 + s.comprehension * 1.4) },
+      { n: 'Buông Bỏ', p: clamp(30 + s.luck * 1.6) }
+    ];
+    const resist = (st.talent.karmaResist || 1) * st.karmaMult;
+    const actions = ways.map(w => ({
+      label: `${w.n} (${w.p}%)`,
+      cls: 'bg-amber-500 text-slate-950',
+      onClick: () => {
+        TuTien.UI.closeModal();
+        if (Math.random() * 100 <= w.p) {
+          s.breakBonus = Math.min(50, s.breakBonus + 8);
+          TuTien.State.addLog(`Vượt Tâm Ma Kiếp bằng ${w.n}, đạo tâm vững vàng (+8% đột phá).`, 'good');
+          TuTien.UI.toast('Vượt Tâm Ma Kiếp! +8% tỷ lệ đột phá', 'emerald');
+          this.breakthrough(true);
+        } else {
+          const add = Math.round(5 * resist);
+          s.karma = Math.min(50, s.karma + add);
+          s.hp = Math.max(10, s.hp - Math.floor(st.maxHp * 0.12));
+          TuTien.Audio.playThunder();
+          TuTien.State.addLog(`Thất bại trước ${demon.name}, Tâm ma +${add}%, trọng thương.`, 'bad');
+          TuTien.UI.toast('Đạo tâm dao động! Tâm ma tăng.', 'rose');
+          TuTien.State.save();
+          TuTien.UI.renderAll();
+        }
+      }
+    }));
+    TuTien.UI.openModal('Tâm Ma Kiếp', `
+      <p class="han text-amber-300 font-bold">${demon.name}</p>
+      <p class="text-xs text-slate-300 mt-1">${demon.desc}</p>
+      <p class="text-[11px] text-slate-400 mt-2">Chọn cách đối mặt trước khi đột phá ${next.name}. Tâm ma hiện tại ${Math.round(s.karma)}% làm giảm cơ hội.</p>
+    `, actions);
+  },
+
+  breakthrough(skipTrial) {
+    if (this.busy) return;
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const stats = TuTien.Stats.getDerived();
@@ -95,21 +144,36 @@ TuTien.Cultivation = {
       return;
     }
 
-    const nextRealm = D.REALMS[s.realmIdx + 1];
-    // Kiểm tra Độ Kiếp khi lên Đại Cảnh Giới
-    if (nextRealm.tribulation > 0 && !s.custom.godMode) {
-      const bolts = nextRealm.tribulation;
-      const dmgPerBolt = Math.max(10, Math.round(nextRealm.atk * 0.48 - stats.def * 0.38));
-      const totalDmg = bolts * dmgPerBolt;
-      TuTien.Audio.playThunder();
-      TuTien.Scene3D.triggerBurst(0xa855f7, 3.6);
+    const next = D.REALMS[s.realmIdx + 1];
+    if (!skipTrial && this.needsDemonTrial(next)) return this.demonTrial(next);
 
+    // Độ Kiếp: từng đạo Thiên Lôi giáng xuống nhân vật 3D, rồi mới tính kết quả.
+    if (next.tribulation > 0 && !s.custom.godMode) {
+      const per = Math.max(10, Math.round(next.atk * 0.48 - stats.def * 0.38));
+      this.busy = true;
+      TuTien.Audio.playThunder();
+      TuTien.Scene3D.lightning(next.tribulation, 0xa855f7);
+      setTimeout(() => {
+        this.busy = false;
+        this.resolve(next, per * next.tribulation, next.tribulation);
+      }, 350 + next.tribulation * 280);
+      return;
+    }
+    this.resolve(next, 0, 0);
+  },
+
+  resolve(next, totalDmg, bolts) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const resist = (stats.talent.karmaResist || 1) * stats.karmaMult;
+
+    if (totalDmg > 0) {
       if (s.hp <= totalDmg) {
         const lostXp = Math.floor(s.xp * 0.35);
         s.xp = Math.max(0, s.xp - lostXp);
         s.hp = Math.max(15, Math.round(stats.maxHp * 0.15));
-        const karmaAdd = Math.round(8 * (stats.talent.karmaResist || 1));
-        s.karma = Math.min(50, s.karma + karmaAdd);
+        s.karma = Math.min(50, s.karma + Math.round(8 * resist));
         TuTien.State.addLog(`Độ kiếp ${bolts} đạo Thiên Lôi thất bại! Tổn hao ${lostXp.toLocaleString('vi-VN')} Tu vi.`, 'bad');
         TuTien.UI.openModal('Độ Kiếp Thất Bại', `
           <p class="text-rose-300 text-xs">${bolts} đạo Cửu Tiêu Thần Lôi giáng xuống gây tổng <b>${totalDmg.toLocaleString('vi-VN')}</b> sát thương, vượt quá Sinh lực hiện tại!</p>
@@ -131,23 +195,22 @@ TuTien.Cultivation = {
       const newRealm = D.REALMS[s.realmIdx];
       s.maxAge += newRealm.lifespanAdd;
 
-      // Tự động mở khóa danh hiệu mới nhất
-      const eligibleTitles = D.TITLES.filter(t => s.realmIdx >= t.minRealm);
-      if (eligibleTitles.length) {
-        s.titleId = eligibleTitles[eligibleTitles.length - 1].id;
-      }
+      const unlocked = D.TITLES.filter(t => t.minRealm === s.realmIdx).pop();
+      if (unlocked) s.titleId = unlocked.id;
 
       const newStats = TuTien.Stats.getDerived();
       s.hp = newStats.maxHp;
       s.mp = newStats.maxMp;
 
       TuTien.Audio.playBreakthrough();
-      TuTien.Scene3D.triggerBurst(0xfacc15, 3.8);
+      TuTien.Scene3D.rebuildCharacter();
+      TuTien.Scene3D.skillFx('pillar', 0xfacc15);
       TuTien.State.addLog(`Đột phá thành công lên ${newRealm.name}!`, 'good');
       TuTien.UI.openModal('Đột Phá Thành Công!', `
         <div class="text-center space-y-2">
           <div class="han text-lg font-bold text-amber-400">${newRealm.name}</div>
           <p class="text-xs text-slate-300">Chân khí lột xác, toàn bộ thuộc tính tăng vọt!</p>
+          ${bolts > 0 ? `<p class="text-[11px] text-purple-300">Vượt ${bolts} đạo Thiên Lôi, tổn hao ${totalDmg.toLocaleString('vi-VN')} Sinh lực.</p>` : ''}
           <div class="grid grid-cols-2 gap-2 text-xs bg-[#070c10] p-2.5 rounded-xl border border-slate-700">
             <div>Sinh lực: <b class="text-rose-300">${newStats.maxHp.toLocaleString('vi-VN')}</b></div>
             <div>Linh lực: <b class="text-sky-300">${newStats.maxMp.toLocaleString('vi-VN')}</b></div>
@@ -161,7 +224,7 @@ TuTien.Cultivation = {
       const dmg = Math.floor(stats.maxHp * 0.3);
       s.xp = Math.max(0, s.xp - lostXp);
       s.hp = Math.max(10, s.hp - dmg);
-      const karmaAdd = Math.round(6 * (stats.talent.karmaResist || 1));
+      const karmaAdd = Math.round(6 * resist);
       s.karma = Math.min(50, s.karma + karmaAdd);
       s.breakBonus = 0;
       TuTien.Audio.playThunder();

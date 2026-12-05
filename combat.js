@@ -49,6 +49,7 @@ TuTien.Combat = {
     let skillName = 'Công Kích Thường';
     let skillEl = s.element;
     let fxColor = D.ELEMENTS[s.element].hex;
+    let fx = 'burst';
 
     if (skillId !== 'normal') {
       const sk = D.SKILLS.find(x => x.id === skillId);
@@ -62,6 +63,7 @@ TuTien.Combat = {
       skillName = sk.name;
       skillEl = sk.el;
       fxColor = sk.fxColor;
+      fx = sk.fx || 'burst';
     } else {
       s.mp = Math.min(stats.maxMp, s.mp + Math.round(stats.maxMp * 0.08));
     }
@@ -74,7 +76,7 @@ TuTien.Combat = {
 
     enemy.hp = Math.max(0, enemy.hp - finalDmg);
     TuTien.Audio.playTone(skillId === 'normal' ? 320 : 620, 0.14, 'sawtooth', 0.07);
-    TuTien.Scene3D.triggerBurst(fxColor, skillId === 'normal' ? 2.0 : 3.2);
+    TuTien.Scene3D.skillFx(fx, fxColor);
 
     b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
     if (b.logs.length > 40) b.logs.length = 40;
@@ -105,9 +107,11 @@ TuTien.Combat = {
     const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0 || s.custom.godMode;
     const dmgReduce = passiveUnlocked ? 0.85 : 1.0;
     const advEnemy = this.getAdvantage(enemy.element, s.element);
-    const eDmg = s.custom.godMode ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
+    // Tốc độ quyết định khả năng né đòn (tối đa 40%)
+    const dodged = !s.custom.godMode && Math.random() < Math.min(0.4, stats.spd / (stats.spd + 250));
+    const eDmg = (s.custom.godMode || dodged) ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
     s.hp = Math.max(0, s.hp - eDmg);
-    b.logs.unshift(`Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
+    b.logs.unshift(dodged ? `Lượt ${b.turn}: Thân pháp phiêu dật, né được đòn của ${enemy.name}!` : `Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
 
     if (s.hp <= 0) {
       s.hp = Math.max(16, Math.round(stats.maxHp * 0.15));

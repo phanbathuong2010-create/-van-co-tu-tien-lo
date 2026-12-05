@@ -15,6 +15,11 @@ TuTien.Scene3D = {
   auraRing: null,
   auraRing2: null,
   burstFx: [],
+  fxList: [],
+  auraGroup: null,
+  qiCore: null,
+  qiProgress: 0,
+  _ro: null,
 
   // Bound event listener references for clean disposal
   _onResize: null,
@@ -66,6 +71,8 @@ TuTien.Scene3D = {
     }
     this.isDragging = false;
     this.burstFx = [];
+    this.fxList = [];
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
 
     if (this.scene) {
       this.disposeObject3D(this.scene);
@@ -86,12 +93,14 @@ TuTien.Scene3D = {
     this.particles = null;
     this.auraRing = null;
     this.auraRing2 = null;
+    this.auraGroup = null;
+    this.qiCore = null;
   },
 
   init(containerEl) {
     if (!containerEl) return;
     if (typeof THREE === 'undefined') {
-      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-amber-300 px-4 text-center">Đang tải mô hình 3D... (Cần kết nối mạng lần đầu cho Three.js)</div>';
+      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-amber-300 pl-4 pr-14 text-center">Chưa tải được thư viện 3D (Three.js). Hãy kết nối mạng, hoặc chạy "npm run build" để đóng gói sẵn thư viện.</div>';
       return;
     }
     this.dispose();
@@ -107,9 +116,9 @@ TuTien.Scene3D = {
       this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
       this.updateCameraPos();
 
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({ antialias: this.pixelCap() > 1, alpha: true, powerPreference: 'high-performance' });
       this.renderer.setSize(w, h);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap()));
       containerEl.innerHTML = '';
       containerEl.appendChild(this.renderer.domElement);
 
@@ -142,6 +151,10 @@ TuTien.Scene3D = {
         this.renderer.setSize(nw, nh);
       };
       window.addEventListener('resize', this._onResize);
+      if (window.ResizeObserver) {
+        this._ro = new ResizeObserver(() => this._onResize && this._onResize());
+        this._ro.observe(containerEl);
+      }
 
       const clock = new THREE.Clock();
       const animate = () => {
@@ -172,6 +185,27 @@ TuTien.Scene3D = {
 
         if (this.auraRing) this.auraRing.rotation.z = t * 0.5;
         if (this.auraRing2) this.auraRing2.rotation.z = -t * 0.8;
+
+        if (this.auraGroup) {
+          this.auraGroup.rotation.y = t * 0.6;
+          if (this.charGroup) this.auraGroup.position.y = this.charGroup.position.y;
+        }
+        if (this.qiCore) {
+          this.qiCore.scale.setScalar((0.6 + this.qiProgress * 1.4) * (1 + Math.sin(t * 3) * 0.12));
+        }
+        for (let i = this.fxList.length - 1; i >= 0; i--) {
+          const f = this.fxList[i];
+          f.age += dt;
+          f.mesh.position.y += f.vy * dt;
+          if (f.grow) f.mesh.scale.addScalar(f.grow * dt);
+          f.mesh.material.opacity = Math.max(0, 1 - f.age / f.life);
+          if (f.age >= f.life) {
+            this.scene.remove(f.mesh);
+            f.mesh.geometry.dispose();
+            f.mesh.material.dispose();
+            this.fxList.splice(i, 1);
+          }
+        }
 
         if (this.petGroup) {
           this.petGroup.position.y = 1.2 + Math.sin(t * 2.8) * 0.14;
@@ -212,7 +246,7 @@ TuTien.Scene3D = {
       };
       animate();
     } catch (e) {
-      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-300 px-4 text-center">Thiết bị không hỗ trợ WebGL 3D.</div>';
+      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-300 pl-4 pr-14 text-center">Thiết bị không hỗ trợ WebGL 3D.</div>';
     }
   },
 
@@ -361,6 +395,12 @@ TuTien.Scene3D = {
       this.scene.remove(this.petGroup);
       this.disposeObject3D(this.petGroup);
       this.petGroup = null;
+    }
+
+    if (this.auraGroup) {
+      this.scene.remove(this.auraGroup);
+      this.disposeObject3D(this.auraGroup);
+      this.auraGroup = null;
     }
 
     const elColor = D.ELEMENTS[s.element] ? D.ELEMENTS[s.element].hex : 0x10b981;
@@ -521,8 +561,24 @@ TuTien.Scene3D = {
       g.add(this.treasureGroup);
     }
 
+    // Đan điền phát sáng: to dần theo tiến độ tu vi
+    this.qiCore = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshBasicMaterial({ color: auraHex }));
+    this.qiCore.position.set(0, 1.2, 0.26);
+    g.add(this.qiCore);
+
+    // Đạo luân sau đầu: thêm một vòng mỗi 4 cảnh giới
+    const tier = Math.min(4, Math.floor(s.realmIdx / 4));
+    for (let i = 0; i < tier; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3 + i * 0.09, 0.012, 6, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      ring.position.set(0, 1.85, -0.3 - i * 0.02);
+      g.add(ring);
+    }
+
     this.charGroup = g;
     this.scene.add(this.charGroup);
+
+    this.auraGroup = this.buildAura(s.appearance.auraId, auraHex);
+    this.scene.add(this.auraGroup);
 
     // Trận pháp 3D dưới đất
     if (s.activeFormation) {
@@ -560,6 +616,101 @@ TuTien.Scene3D = {
         this.scene.add(this.petGroup);
       }
     }
+  },
+
+  pixelCap() {
+    const q = (TuTien.State.data && TuTien.State.data.custom.quality) || 'mid';
+    return q === 'low' ? 1 : q === 'high' ? 2 : 1.5;
+  },
+
+  setQuality() {
+    if (!this.renderer) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap()));
+    if (this._onResize) this._onResize();
+  },
+
+  setQi(p) {
+    this.qiProgress = Math.max(0, Math.min(1, p || 0));
+  },
+
+  toggleAuto() {
+    this.autoRotate = !this.autoRotate;
+    return this.autoRotate;
+  },
+
+  // Hào quang theo kiểu: tinh_hoa (vòng linh khí), kiem_tran (vạn kiếm), lien_hoa (thanh liên)
+  buildAura(style, color) {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 });
+    if (style === 'kiem_tran') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const sw = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.55, 4), mat);
+        sw.position.set(Math.cos(a) * 0.95, 1.3, Math.sin(a) * 0.95);
+        sw.rotation.x = Math.PI;
+        g.add(sw);
+      }
+    } else if (style === 'lien_hoa') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const petal = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.55, 4), mat);
+        petal.position.set(Math.cos(a) * 0.72, 0.4, Math.sin(a) * 0.72);
+        petal.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
+        g.add(petal);
+      }
+    } else {
+      [0.55, 1.35, 2.15].forEach((y, i) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8 - i * 0.12, 0.012, 6, 36), mat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = y;
+        g.add(ring);
+      });
+    }
+    return g;
+  },
+
+  _bolt(color) {
+    if (!this.scene) return;
+    const pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const jitter = i % 8 ? (Math.random() - 0.5) * 0.5 : 0;
+      pts.push(new THREE.Vector3(jitter, 5 - i * 0.45, i % 8 ? (Math.random() - 0.5) * 0.3 : 0));
+    }
+    const mesh = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.035, 5, false),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 })
+    );
+    this.scene.add(mesh);
+    this.fxList.push({ mesh, age: 0, life: 0.35, vy: 0, grow: 0 });
+    this.triggerBurst(color, 2.2);
+  },
+
+  lightning(count = 3, color = 0xa855f7) {
+    for (let i = 0; i < count; i++) setTimeout(() => this._bolt(color), i * 280);
+  },
+
+  // Hiệu ứng kỹ năng: burst | slash | fire | rain | lightning | pillar
+  skillFx(type, color) {
+    if (!this.scene) return;
+    const add = (geo, x, y, z, o = {}) => {
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1, side: THREE.DoubleSide }));
+      mesh.position.set(x, y, z);
+      if (o.rot) mesh.rotation.set(o.rot[0], o.rot[1], o.rot[2]);
+      this.scene.add(mesh);
+      this.fxList.push({ mesh, age: 0, life: o.life || 0.6, vy: o.vy || 0, grow: o.grow || 0 });
+    };
+    const rnd = r => (Math.random() - 0.5) * r;
+    if (type === 'lightning') return this.lightning(2, color);
+    if (type === 'rain') {
+      for (let i = 0; i < 14; i++) add(new THREE.ConeGeometry(0.035, 0.5, 4), rnd(2.4), 3.6 + Math.random() * 0.8, rnd(2.4), { vy: -5.5, rot: [Math.PI, 0, 0] });
+    } else if (type === 'slash') {
+      add(new THREE.RingGeometry(0.55, 0.7, 24, 1, 0, Math.PI * 0.8), 0.2, 1.4, 0.7, { rot: [0.3, 0, 0.9], grow: 2.2, life: 0.4 });
+    } else if (type === 'fire') {
+      for (let i = 0; i < 12; i++) add(new THREE.SphereGeometry(0.07, 6, 6), rnd(0.9), 0.5 + Math.random() * 0.6, rnd(0.9), { vy: 1.9, life: 0.7 });
+    } else if (type === 'pillar') {
+      add(new THREE.CylinderGeometry(0.5, 0.5, 6, 20, 1, true), 0, 3, 0, { life: 1.4 });
+    }
+    this.triggerBurst(color, type === 'burst' ? 2.4 : 1.8);
   },
 
   triggerBurst(colorHex = 0x10b981, maxScale = 2.6) {

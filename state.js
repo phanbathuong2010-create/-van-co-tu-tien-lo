@@ -79,7 +79,9 @@ TuTien.State = {
         xpMult: 1.0,
         dropMult: 1.0,
         godMode: false,
-        autoBreakthrough: false
+        autoBreakthrough: false,
+        muted: false,
+        quality: 'mid'
       },
       logs: [
         { t: 'Khởi Nguyên', msg: 'Đạo hữu bước vào Vạn Cổ Tiên Đồ, chân khí sơ khai.', type: 'good' }
@@ -122,7 +124,7 @@ TuTien.State = {
     this.data = this.createInitial();
     try {
       const raw = localStorage.getItem(TuTien.DATA.STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) { this.save(); return; }
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.realmIdx === 'number') {
         this.data = this.mergeWithInitial(parsed);

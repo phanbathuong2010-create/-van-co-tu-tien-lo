@@ -1,26 +1,39 @@
-# Vạn Cổ Tu Tiên Lộ 3D — Mã Nguồn Phân Module
+# Vạn Cổ Tu Tiên Lộ 3D
 
-## Cấu trúc thư mục
-- `index.html`: Khung giao diện chính & HUD.
-- `css/style.css`: Giao diện tiên hiệp tối ưu màn hình điện thoại & sân khấu 3D.
-- `js/config/data.js`: Dữ liệu cảnh giới, công pháp (7 loại), kỹ năng, trang bị, vật phẩm, bí cảnh, trận pháp, linh thú, tông môn, nhiệm vụ, thành tựu.
-- `js/core/state.js`: Lưu/tải dữ liệu người chơi vào `localStorage`.
-- `js/core/stats.js`: Tính toán chỉ số tổng hợp.
-- `js/3d/scene3d.js`: Engine Three.js dựng nhân vật 3D thực sự, xoay 360°, phóng to/thu nhỏ, hào quang, linh khí, trang bị 3D, trận pháp 3D, linh thú 3D.
-- `js/systems/cultivation.js`: Tu luyện, Ngộ đạo, Tâm ma, Độ kiếp, Đột phá.
-- `js/systems/combat.js`: Chiến đấu Bí cảnh, Boss, Ngũ hành tương khắc.
-- `js/systems/crafting.js`: Luyện đan, Luyện khí/Cường hóa, Trận pháp, Linh thú, Tông môn, Nhiệm vụ, Thành tựu.
-- `js/ui/render.js`: Render 7 tab & **Thiên Đạo Studio** (tùy chỉnh tự do mọi thông số & ngoại hình 3D).
-- `js/main.js`: Khởi tạo và vòng lặp thời gian thực.
+Game nhập vai tu tiên 3D (Three.js), chạy trên trình duyệt, cài như PWA hoặc đóng gói thành APK bằng Capacitor.
 
-## Cách đóng gói thành ứng dụng Android (APK)
-1. Cài Node.js và Android Studio.
-2. Trong thư mục này chạy:
-   ```bash
-   npm install
-   npx cap add android
-   npx cap sync android
-   npx cap open android
-   ```
-3. Trong Android Studio chọn **Build > Build Bundle(s) / APK(s) > Build APK(s)** để xuất file `.apk` cài trực tiếp lên điện thoại Android.
-4. Hoặc đưa lên GitHub Pages / Netlify (HTTPS) và mở bằng Chrome trên Android → **Cài đặt ứng dụng** (PWA).
+## Cấu trúc
+- `www/index.html`, `www/css/style.css`: khung giao diện. Sân khấu 3D nằm cố định dưới thanh trạng thái, các tab cuộn bên dưới.
+- `www/js/config/data.js`: toàn bộ dữ liệu game (cảnh giới, công pháp, kỹ năng, trang bị, vật phẩm, bí cảnh, trận pháp, linh thú, tông môn, nhiệm vụ, thành tựu, Tâm ma).
+- `www/js/core/`: `state.js` (lưu/tải), `stats.js` (tính chỉ số), `mods.js` (ghi đè dữ liệu game).
+- `www/js/3d/scene3d.js`: nhân vật 3D, xoay 360°, phóng to/thu nhỏ, hào quang, đan điền, đạo luân, hiệu ứng kỹ năng và Thiên Lôi.
+- `www/js/systems/`: `cultivation.js` (tu luyện, ngộ đạo, Tâm Ma Kiếp, Độ Kiếp, đột phá), `combat.js`, `crafting.js`, `audio.js`.
+- `www/js/ui/`: `render.js` (các tab), `studio.js` (Thiên Đạo Xưởng).
+- `www/sw.js`, `www/manifest.json`: PWA, chạy offline.
+
+## Chạy thử
+```bash
+npm install
+npm run build     # chép three.min.js và biên dịch Tailwind vào www/ (để chạy offline)
+npm run serve     # mở http://localhost:8080
+```
+Chưa chạy `npm run build` vẫn chơi được nếu có mạng (game tự tải Three.js và Tailwind từ CDN).
+
+## Đóng gói APK
+```bash
+npm run android:add     # chỉ làm một lần
+npm run android:sync    # build + đồng bộ vào dự án Android
+npm run android:open    # mở Android Studio
+```
+Trong Android Studio: **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+
+## Tùy chỉnh
+Tab **Tùy Chỉnh** (chữ 道) có:
+- Ngoại hình 3D: tóc, đạo bào, màu áo, hào quang, tỉ lệ.
+- Chỉnh tay mọi số: linh thạch, tu vi, ngộ tính, cơ duyên, Tâm ma, tuổi, hệ số tu vi, hệ số rơi đồ, đồ họa, tự động đột phá, God Mode.
+- **Sửa JSON nhân vật**: đổi bất kỳ trường nào của dữ liệu lưu.
+- **Sửa dữ liệu game (Mod)**: chọn bảng như `ARTS`, `ITEMS`, `EQUIP_TEMPLATES`, `DUNGEONS`, `REALMS`, sửa hoặc thêm phần tử rồi bấm Lưu Bảng. Game áp dụng ngay và nhớ sau khi tắt máy. Dữ liệu sai sẽ bị từ chối và hoàn tác.
+
+Muốn sửa lâu dài, chỉnh trực tiếp `www/js/config/data.js`. Nếu mod làm game không khởi động được, màn hình lỗi có nút **Khôi phục dữ liệu game gốc**.
+
+Dữ liệu người chơi lưu trong `localStorage` với khóa `vanco_tutien_3d_v1`; mod lưu ở `vanco_tutien_3d_mods_v1`.

@@ -102,8 +102,8 @@ TuTien.DATA = {
     { id: 'dan_khi_quyet',   cat: 'chu_tu',    name: 'Thái Thanh Dẫn Khí Quyết', grade: 'Hoàng Giai Thượng Phẩm', el: 'moc',  minRealm: 0,  minComp: 10, baseCost: 25,  maxLv: 10, xpMult: 0.20, hp: 15,  mp: 10,  atk: 4,   def: 2,  spd: 1,  desc: 'Công pháp chủ tu nhập môn, điều hòa kinh mạch tăng tốc tu luyện.' },
     { id: 'ngu_hanh_luan',   cat: 'chu_tu',    name: 'Ngũ Hành Hỗn Nguyên Kinh', grade: 'Huyền Giai Cực Phẩm',   el: 'kim',  minRealm: 5,  minComp: 18, baseCost: 110, maxLv: 10, xpMult: 0.32, hp: 40,  mp: 28,  atk: 14,  def: 8,  spd: 3,  pre: { id: 'dan_khi_quyet', lv: 3 }, desc: 'Chủ tu ngũ hành tương sinh, bứt phá tu vi mạnh mẽ.' },
     { id: 'cuu_chuyen_tien', cat: 'chu_tu',    name: 'Cửu Chuyển Tiên Quyết',    grade: 'Thiên Giai Cực Phẩm',   el: 'thuy', minRealm: 12, minComp: 26, baseCost: 520, maxLv: 10, xpMult: 0.50, hp: 150, mp: 100, atk: 55,  def: 30, spd: 10, pre: { id: 'ngu_hanh_luan', lv: 4 }, desc: 'Công pháp tiên gia chí cao, chuyển hóa linh khí thuần khiết.' },
-    { id: 'thanh_moc_phu',   cat: 'phu_tu',    name: 'Thanh Mộc Trường Sinh Công', grade: 'Huyền Giai Trung Phẩm', el: 'moc',  minRealm: 2,  minComp: 12, baseCost: 60,  maxLv: 10, xpMult: 0.16, hp: 35,  mp: 15,  atk: 5,   def: 6,  spd: 2,  desc: 'Phụ tu dưỡng sinh, hồi phục sinh lực và kéo dài thọ nguyên.' },
-    { id: 'tu_linh_tam',     cat: 'tam_phap',  name: 'Tĩnh Tâm Minh Đạo Quyết',    grade: 'Huyền Giai Thượng Phẩm',el: 'thuy', minRealm: 3,  minComp: 16, baseCost: 85,  maxLv: 10, xpMult: 0.14, hp: 20,  mp: 40,  atk: 6,   def: 5,  spd: 2,  desc: 'Ổn định đạo tâm, giảm mạnh Tâm ma và tăng giới hạn Linh lực.' },
+    { id: 'thanh_moc_phu', regen: 0.12,   cat: 'phu_tu',    name: 'Thanh Mộc Trường Sinh Công', grade: 'Huyền Giai Trung Phẩm', el: 'moc',  minRealm: 2,  minComp: 12, baseCost: 60,  maxLv: 10, xpMult: 0.16, hp: 35,  mp: 15,  atk: 5,   def: 6,  spd: 2,  desc: 'Phụ tu dưỡng sinh, tăng tốc độ hồi phục sinh lực mỗi tầng.' },
+    { id: 'tu_linh_tam', karmaCut: 0.06,     cat: 'tam_phap',  name: 'Tĩnh Tâm Minh Đạo Quyết',    grade: 'Huyền Giai Thượng Phẩm',el: 'thuy', minRealm: 3,  minComp: 16, baseCost: 85,  maxLv: 10, xpMult: 0.14, hp: 20,  mp: 40,  atk: 6,   def: 5,  spd: 2,  desc: 'Ổn định đạo tâm, giảm mạnh Tâm ma và tăng giới hạn Linh lực.' },
     { id: 'luyen_phong_bo',  cat: 'than_phap', name: 'Ngự Phong Cửu Bộ',           grade: 'Địa Giai Hạ Phẩm',      el: 'moc',  minRealm: 4,  minComp: 15, baseCost: 95,  maxLv: 10, xpMult: 0.08, hp: 15,  mp: 15,  atk: 8,   def: 4,  spd: 12, desc: 'Thân pháp phiêu dật, tăng tốc độ xuất chiêu và khả năng né đòn.' },
     { id: 'bat_diet_than',   cat: 'luyen_the', name: 'Bất Diệt Kim Thân Quyết',    grade: 'Địa Giai Thượng Phẩm',  el: 'tho',  minRealm: 6,  minComp: 14, baseCost: 160, maxLv: 10, xpMult: 0.10, hp: 120, mp: 10,  atk: 12,  def: 24, spd: 2,  desc: 'Tôi luyện nhục thân kim cương bất hoại, tăng giáp và sinh lực cực lớn.' },
     { id: 'huyen_hoa_bi',    cat: 'bi_thuat',  name: 'Phần Huyết Đốt Hồn Thuật',   grade: 'Địa Giai Cực Phẩm',     el: 'hoa',  minRealm: 8,  minComp: 20, baseCost: 220, maxLv: 8,  xpMult: 0.12, hp: 25,  mp: 30,  atk: 35,  def: 6,  spd: 8,  desc: 'Bí thuật kích phát tiềm năng bùng nổ công kích trong thời gian ngắn.' },
@@ -111,11 +111,11 @@ TuTien.DATA = {
   ],
 
   SKILLS: [
-    { id: 'kiem_khi_tram',  cat: 'chu_dong',  name: 'Thanh Phong Kiếm Khí',  mpCost: 12, mult: 1.35, el: 'kim',  reqArt: null,            fxColor: 0xfbbf24, desc: 'Phóng ra luồng kiếm khí sắc bén chém thẳng vào địch.' },
-    { id: 'hoa_lien_no',    cat: 'chu_dong',  name: 'Xích Diễm Hỏa Liên',    mpCost: 22, mult: 1.65, el: 'hoa',  reqArt: null,            fxColor: 0xf43f5e, desc: 'Ngưng tụ hỏa liên thiêu đốt mục tiêu hệ Kim/Mộc.' },
+    { id: 'kiem_khi_tram', fx: 'slash',  cat: 'chu_dong',  name: 'Thanh Phong Kiếm Khí',  mpCost: 12, mult: 1.35, el: 'kim',  reqArt: null,            fxColor: 0xfbbf24, desc: 'Phóng ra luồng kiếm khí sắc bén chém thẳng vào địch.' },
+    { id: 'hoa_lien_no', fx: 'fire',    cat: 'chu_dong',  name: 'Xích Diễm Hỏa Liên',    mpCost: 22, mult: 1.65, el: 'hoa',  reqArt: null,            fxColor: 0xf43f5e, desc: 'Ngưng tụ hỏa liên thiêu đốt mục tiêu hệ Kim/Mộc.' },
     { id: 'ho_the_linh_quang', cat: 'bi_dong',name: 'Hộ Thể Linh Quang',     mpCost: 0,  mult: 0,    el: 'tho',  reqArt: 'bat_diet_than', fxColor: 0x34d399, desc: 'Bị động: Giảm 15% sát thương nhận vào và tăng thủ khi chiến đấu.' },
-    { id: 'van_kiem_quy',   cat: 'tuyet_ky',  name: 'Vạn Kiếm Quy Tông',     mpCost: 42, mult: 2.35, el: 'kim',  reqArt: 'ngu_hanh_luan', fxColor: 0x38bdf8, desc: 'Tuyệt kỹ triệu hồi mưa kiếm giáng xuống diện rộng.' },
-    { id: 'thien_loi_giang',cat: 'than_thong',name: 'Thiên Lôi Phá Diệt',    mpCost: 65, mult: 3.10, el: 'kim',  reqArt: 'cuu_tieu_loi',  fxColor: 0xa855f7, desc: 'Thần thông tối thượng, giáng lôi phạt kèm hiệu ứng bạo kích.' }
+    { id: 'van_kiem_quy', fx: 'rain',   cat: 'tuyet_ky',  name: 'Vạn Kiếm Quy Tông',     mpCost: 42, mult: 2.35, el: 'kim',  reqArt: 'ngu_hanh_luan', fxColor: 0x38bdf8, desc: 'Tuyệt kỹ triệu hồi mưa kiếm giáng xuống diện rộng.' },
+    { id: 'thien_loi_giang', fx: 'lightning',cat: 'than_thong',name: 'Thiên Lôi Phá Diệt',    mpCost: 65, mult: 3.10, el: 'kim',  reqArt: 'cuu_tieu_loi',  fxColor: 0xa855f7, desc: 'Thần thông tối thượng, giáng lôi phạt kèm hiệu ứng bạo kích.' }
   ],
 
   EQUIP_SLOTS: {
@@ -211,6 +211,12 @@ TuTien.DATA = {
     }
   ],
 
+  DEMONS: [
+    { name: 'Tâm Ma Hóa Thân', desc: 'Một bản sao của chính bạn, mang theo mọi sợ hãi và tham niệm.' },
+    { name: 'Huyết Hải Ảo Cảnh', desc: 'Biển máu cuộn trào, tiếng oan hồn gọi tên bạn.' },
+    { name: 'Vấn Tâm Thiên Lộ', desc: 'Con đường dài vô tận, mỗi bước là một lần đạo tâm bị chất vấn.' }
+  ],
+
   QUESTS: [
     { id: 'q_kill',      name: 'Trảm Yêu Trừ Ma',     stat: 'kills',     goal: 5,  stone: 45,  xpPct: 0.05 },
     { id: 'q_cultivate', name: 'Chăm Chỉ Tu Luyện',   stat: 'taps',      goal: 15, stone: 30,  xpPct: 0.04 },
@@ -220,9 +226,9 @@ TuTien.DATA = {
   ],
 
   ACHIEVEMENTS: [
-    { id: 'ach_trucco',  name: 'Bước Vào Tiên Đồ',    desc: 'Đạt cảnh giới Trúc Cơ Sơ Kỳ.',   check: s => s.realmIdx >= 9,  rewardStone: 150 },
-    { id: 'ach_kimdan',  name: 'Kim Đan Đại Đạo',     desc: 'Đạt cảnh giới Kim Đan Sơ Kỳ.',   check: s => s.realmIdx >= 12, rewardStone: 500 },
-    { id: 'ach_killer',  name: 'Yêu Thú Khắc Tinh',   desc: 'Tiêu diệt 20 yêu thú bí cảnh.',   check: s => (s.stats.kills || 0) >= 20, rewardStone: 200 },
-    { id: 'ach_artisan', name: 'Đan Khí Song Tuyệt',  desc: 'Luyện đan hoặc cường hóa 10 lần.',check: s => ((s.stats.crafts || 0) + (s.stats.forges || 0)) >= 10, rewardStone: 220 }
+    { id: 'ach_trucco',  name: 'Bước Vào Tiên Đồ',    desc: 'Đạt cảnh giới Trúc Cơ Sơ Kỳ.',   cond: { type: 'realm', value: 9 },  rewardStone: 150 },
+    { id: 'ach_kimdan',  name: 'Kim Đan Đại Đạo',     desc: 'Đạt cảnh giới Kim Đan Sơ Kỳ.',   cond: { type: 'realm', value: 12 }, rewardStone: 500 },
+    { id: 'ach_killer',  name: 'Yêu Thú Khắc Tinh',   desc: 'Tiêu diệt 20 yêu thú bí cảnh.',   cond: { type: 'stat', key: 'kills', value: 20 }, rewardStone: 200 },
+    { id: 'ach_artisan', name: 'Đan Khí Song Tuyệt',  desc: 'Luyện đan hoặc cường hóa 10 lần.',cond: { type: 'stats_sum', keys: ['crafts', 'forges'], value: 10 }, rewardStone: 220 }
   ]
 };

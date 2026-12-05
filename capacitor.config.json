@@ -1,10 +1,8 @@
 {
   "appId": "com.vanco.tutien3d",
   "appName": "Vạn Cổ Tu Tiên 3D",
-  "webDir": ".",
-  "bundledWebRuntime": false,
+  "webDir": "www",
   "android": {
-    "allowMixedContent": true,
     "backgroundColor": "#070c10"
   }
 }
