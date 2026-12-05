@@ -1,0 +1,127 @@
+window.TuTien = window.TuTien || {};
+
+TuTien.Combat = {
+  getAdvantage(atkEl, defEl) {
+    const D = TuTien.DATA;
+    if (!D.ELEMENTS[atkEl] || !D.ELEMENTS[defEl]) return { mult: 1.0, label: 'Bình hòa' };
+    if (D.ELEMENTS[atkEl].beats === defEl) return { mult: 1.35, label: 'Tương khắc (+35%)' };
+    if (D.ELEMENTS[atkEl].weakTo === defEl) return { mult: 0.8, label: 'Bị khắc (-20%)' };
+    return { mult: 1.0, label: 'Bình hòa' };
+  },
+
+  startDungeon(dungeonId, isBoss = false) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const dg = D.DUNGEONS.find(x => x.id === dungeonId);
+    if (!dg) return;
+    if (s.hp <= 15) {
+      TuTien.UI.toast('Sinh lực quá thấp, hãy hồi phục trước!', 'rose');
+      return;
+    }
+
+    const template = isBoss
+      ? dg.boss
+      : dg.enemies[Math.floor(Math.random() * dg.enemies.length)];
+
+    TuTien.State.activeBattle = {
+      dungeonId: dg.id,
+      dungeonName: dg.name + (isBoss ? ' (Thủ Lĩnh)' : ''),
+      isBoss,
+      enemy: { ...template, maxHp: template.hp },
+      turn: 1,
+      finished: false,
+      victory: false,
+      logs: [`Chạm trán <b>${template.name}</b> (Hệ ${D.ELEMENTS[template.element].name})!`]
+    };
+    TuTien.UI.renderCurrentTab();
+  },
+
+  useSkill(skillId) {
+    const D = TuTien.DATA;
+    const b = TuTien.State.activeBattle;
+    const s = TuTien.State.data;
+    if (!b || b.finished) return;
+
+    const stats = TuTien.Stats.getDerived();
+    const enemy = b.enemy;
+
+    let mult = 1.0;
+    let skillName = 'Công Kích Thường';
+    let skillEl = s.element;
+    let fxColor = D.ELEMENTS[s.element].hex;
+
+    if (skillId !== 'normal') {
+      const sk = D.SKILLS.find(x => x.id === skillId);
+      if (!sk || sk.cat === 'bi_dong') return;
+      if (s.mp < sk.mpCost && !s.custom.godMode) {
+        TuTien.UI.toast(`Không đủ Linh lực (cần ${sk.mpCost})!`, 'rose');
+        return;
+      }
+      if (!s.custom.godMode) s.mp -= sk.mpCost;
+      mult = sk.mult;
+      skillName = sk.name;
+      skillEl = sk.el;
+      fxColor = sk.fxColor;
+    } else {
+      s.mp = Math.min(stats.maxMp, s.mp + Math.round(stats.maxMp * 0.08));
+    }
+
+    const adv = this.getAdvantage(skillEl, enemy.element);
+    const critChance = 0.1 + s.luck * 0.003 + (stats.talent.critBonus || 0);
+    const isCrit = Math.random() < critChance;
+    const rawDmg = Math.max(4, stats.atk * mult - enemy.def * 0.5);
+    const finalDmg = Math.round(rawDmg * adv.mult * (isCrit ? 1.55 : 1.0));
+
+    enemy.hp = Math.max(0, enemy.hp - finalDmg);
+    TuTien.Audio.playTone(skillId === 'normal' ? 320 : 620, 0.14, 'sawtooth', 0.07);
+    TuTien.Scene3D.triggerBurst(fxColor, skillId === 'normal' ? 2.0 : 3.2);
+
+    b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
+
+    if (enemy.hp <= 0) {
+      b.finished = true;
+      b.victory = true;
+      const multDrop = s.custom.dropMult || 1.0;
+      const stonesWon = Math.round((enemy.rewardStone[0] + Math.floor(Math.random() * (enemy.rewardStone[1] - enemy.rewardStone[0] + 1))) * multDrop);
+      s.stones += stonesWon;
+      s.xp = Math.min(stats.realm.reqXp, s.xp + enemy.rewardXp);
+      s.stats.kills = (s.stats.kills || 0) + 1;
+      if (s.sect) s.sectContribution += b.isBoss ? 30 : 8;
+
+      let dropMsg = '';
+      if (Math.random() <= enemy.dropRate + s.luck * 0.004) {
+        s.bag[enemy.drop] = (s.bag[enemy.drop] || 0) + 1;
+        dropMsg = ` + 1 ${D.ITEMS[enemy.drop].name}`;
+      }
+      b.logs.unshift(`<span class="text-emerald-300 font-bold">Chiến thắng! +${stonesWon} Linh thạch, +${enemy.rewardXp} Tu vi${dropMsg}.</span>`);
+      TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');
+      TuTien.State.save();
+      TuTien.UI.renderAll();
+      return;
+    }
+
+    // Quái phản công (có tính kỹ năng bị động Hộ Thể Linh Quang)
+    const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0;
+    const dmgReduce = passiveUnlocked ? 0.85 : 1.0;
+    const advEnemy = this.getAdvantage(enemy.element, s.element);
+    const eDmg = s.custom.godMode ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
+    s.hp = Math.max(0, s.hp - eDmg);
+    b.logs.unshift(`Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
+
+    if (s.hp <= 0) {
+      s.hp = Math.max(10, Math.round(stats.maxHp * 0.1));
+      b.finished = true;
+      b.victory = false;
+      b.logs.unshift('<span class="text-rose-400 font-bold">Trọng thương! Bạn rút lui khỏi bí cảnh.</span>');
+    }
+
+    b.turn += 1;
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  exitBattle() {
+    TuTien.State.activeBattle = null;
+    TuTien.UI.renderCurrentTab();
+  }
+};

@@ -1,0 +1,127 @@
+window.TuTien = window.TuTien || {};
+
+TuTien.State = {
+  data: null,
+  activeBattle: null,
+  currentTab: 'cultivate',
+  muted: false,
+
+  createInitial(customName = 'Lâm Phong') {
+    const D = TuTien.DATA;
+    const elKeys = Object.keys(D.ELEMENTS);
+    const randEl = elKeys[Math.floor(Math.random() * elKeys.length)];
+    const roll = Math.random();
+    let rootIdx = 0;
+    if (roll > 0.92) rootIdx = 3;
+    else if (roll > 0.75) rootIdx = 2;
+    else if (roll > 0.42) rootIdx = 1;
+
+    return {
+      name: customName,
+      element: randEl,
+      rootIdx,
+      talentId: D.TALENTS[Math.floor(Math.random() * D.TALENTS.length)].id,
+      titleId: 'tan_tu',
+      appearance: {
+        robeId: 'thanh_van',
+        hairId: 'bui_cao',
+        auraId: 'tinh_hoa',
+        customRobeHex: null,
+        customAuraHex: null,
+        scale: 1.0
+      },
+      realmIdx: 0,
+      xp: 0,
+      hp: D.REALMS[0].hp,
+      mp: D.REALMS[0].mp,
+      stones: 120,
+      age: 18,
+      maxAge: 120,
+      comprehension: 18 + Math.floor(Math.random() * 12),
+      luck: 12 + Math.floor(Math.random() * 14),
+      karma: 0,
+      breakBonus: 0,
+      placeId: 'thon',
+      isMeditating: true,
+      arts: { dan_khi_quyet: 1 },
+      equipped: { weapon: 'thanh_phong_kiem', armor: 'thanh_moc_giap', treasure: null, accessory: null },
+      ownedEquip: {
+        thanh_phong_kiem: { lv: 0 },
+        thanh_moc_giap: { lv: 0 }
+      },
+      activeFormation: null,
+      ownedFormations: {},
+      activePet: null,
+      ownedPets: {},
+      sect: null,
+      sectContribution: 0,
+      bag: {
+        tu_khi_dan: 3,
+        hoi_xuan_dan: 2,
+        ho_linh_dan: 2,
+        ho_mach_dan: 1,
+        truc_co_dan: 0,
+        thanh_tam_dan: 1,
+        tay_tuy_dan: 0,
+        ngo_dao_tra: 1,
+        linh_thao: 5,
+        huyet_sam: 2,
+        ngoc_tuy: 0,
+        tinh_thiet: 3,
+        linh_tinh: 1,
+        lenh_bai_tong: 1,
+        yeu_dan_co: 0
+      },
+      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0 },
+      questTier: {},
+      achievements: {},
+      custom: {
+        xpMult: 1.0,
+        dropMult: 1.0,
+        godMode: false,
+        autoBreakthrough: false
+      },
+      logs: [
+        { t: 'Khởi Nguyên', msg: 'Đạo hữu bước vào Vạn Cổ Tiên Đồ, chân khí sơ khai.', type: 'good' }
+      ],
+      lastTick: Date.now()
+    };
+  },
+
+  save() {
+    try {
+      this.data.lastTick = Date.now();
+      localStorage.setItem(TuTien.DATA.STORAGE_KEY, JSON.stringify(this.data));
+      const el = document.getElementById('save-indicator');
+      if (el) el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Đã lưu';
+    } catch (e) {}
+  },
+
+  load() {
+    this.data = this.createInitial();
+    try {
+      const raw = localStorage.getItem(TuTien.DATA.STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.realmIdx === 'number') {
+        const base = this.createInitial();
+        this.data = {
+          ...base,
+          ...parsed,
+          appearance: { ...base.appearance, ...(parsed.appearance || {}) },
+          equipped: { ...base.equipped, ...(parsed.equipped || {}) },
+          ownedEquip: { ...base.ownedEquip, ...(parsed.ownedEquip || {}) },
+          bag: { ...base.bag, ...(parsed.bag || {}) },
+          stats: { ...base.stats, ...(parsed.stats || {}) },
+          custom: { ...base.custom, ...(parsed.custom || {}) }
+        };
+      }
+    } catch (e) {}
+  },
+
+  addLog(msg, type = 'normal') {
+    const t = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    this.data.logs.unshift({ t, msg, type });
+    if (this.data.logs.length > 30) this.data.logs.pop();
+  }
+};
