@@ -1,55 +1,50 @@
-const CACHE_NAME = 'vanco-tutien-v3';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'vanco-tutien-3d-v1';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './css/style.css',
+  './js/config/data.js',
+  './js/core/state.js',
+  './js/core/stats.js',
+  './js/systems/audio.js',
+  './js/3d/scene3d.js',
+  './js/systems/cultivation.js',
+  './js/systems/combat.js',
+  './js/systems/crafting.js',
+  './js/ui/render.js',
+  './js/main.js',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch((error) => console.warn('Không thể lưu toàn bộ app shell:', error))
-  );
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(APP_SHELL)).catch(() => {}));
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('vanco-tutien-') && key !== CACHE_NAME)
-      .map((key) => caches.delete(key)));
+    await Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put('./index.html', response.clone());
-        return response;
-      } catch {
-        return (await caches.match('./index.html')) || Response.error();
-      }
-    })());
-    return;
-  }
-
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
   event.respondWith((async () => {
-    const cached = await caches.match(request);
+    const cached = await caches.match(event.request);
     if (cached) return cached;
     try {
-      const response = await fetch(request);
-      if (response.ok) {
+      const res = await fetch(event.request);
+      if (res.ok && new URL(event.request.url).origin === location.origin) {
         const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
+        cache.put(event.request, res.clone());
       }
-      return response;
+      return res;
     } catch {
-      return Response.error();
+      return (await caches.match('./index.html')) || Response.error();
     }
   })());
 });

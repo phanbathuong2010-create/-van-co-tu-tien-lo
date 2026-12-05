@@ -1,31 +1,15 @@
 {
-  "name": "Vạn Cổ Tu Tiên Lộ",
-  "short_name": "Tu Tiên Lộ",
-  "description": "Ứng dụng tu tiên có tính logic ngũ hành, đột phá bình cảnh, luyện đan và bí cảnh.",
+  "name": "Vạn Cổ Tu Tiên Lộ 3D",
+  "short_name": "Tu Tiên 3D",
+  "description": "Game nhập vai tu tiên 3D với mô hình nhân vật Three.js, công pháp, luyện đan, bí cảnh và tùy biến tự do.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1116",
-  "theme_color": "#0b1116",
+  "background_color": "#070c10",
+  "theme_color": "#070c10",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

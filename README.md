@@ -1,35 +1,26 @@
-# Vạn Cổ Tu Tiên Lộ — bản PWA có thể chỉnh sửa
+# Vạn Cổ Tu Tiên Lộ 3D — Mã Nguồn Phân Module
 
-## Nội dung
-- `index.html`: toàn bộ giao diện, dữ liệu và logic trò chơi.
-- `manifest.json`: tên ứng dụng, biểu tượng và chế độ hiển thị.
-- `sw.js`: bộ nhớ đệm để hỗ trợ mở lại khi mất mạng.
-- `icon-192.png`, `icon-512.png`: biểu tượng ứng dụng.
+## Cấu trúc thư mục
+- `index.html`: Khung giao diện chính & HUD.
+- `css/style.css`: Giao diện tiên hiệp tối ưu màn hình điện thoại & sân khấu 3D.
+- `js/config/data.js`: Dữ liệu cảnh giới, công pháp (7 loại), kỹ năng, trang bị, vật phẩm, bí cảnh, trận pháp, linh thú, tông môn, nhiệm vụ, thành tựu.
+- `js/core/state.js`: Lưu/tải dữ liệu người chơi vào `localStorage`.
+- `js/core/stats.js`: Tính toán chỉ số tổng hợp.
+- `js/3d/scene3d.js`: Engine Three.js dựng nhân vật 3D thực sự, xoay 360°, phóng to/thu nhỏ, hào quang, linh khí, trang bị 3D, trận pháp 3D, linh thú 3D.
+- `js/systems/cultivation.js`: Tu luyện, Ngộ đạo, Tâm ma, Độ kiếp, Đột phá.
+- `js/systems/combat.js`: Chiến đấu Bí cảnh, Boss, Ngũ hành tương khắc.
+- `js/systems/crafting.js`: Luyện đan, Luyện khí/Cường hóa, Trận pháp, Linh thú, Tông môn, Nhiệm vụ, Thành tựu.
+- `js/ui/render.js`: Render 7 tab & **Thiên Đạo Studio** (tùy chỉnh tự do mọi thông số & ngoại hình 3D).
+- `js/main.js`: Khởi tạo và vòng lặp thời gian thực.
 
-## Cài lên Android
-PWA cần được đưa lên một địa chỉ HTTPS trước khi Chrome cho phép cài như ứng dụng:
-1. Giải nén thư mục này.
-2. Đưa toàn bộ 5 tệp trong thư mục lên một dịch vụ hosting tĩnh có HTTPS (ví dụ GitHub Pages hoặc Netlify).
-3. Mở địa chỉ trang web bằng Chrome trên Android.
-4. Chọn menu `⋮` → `Cài đặt ứng dụng` hoặc `Thêm vào màn hình chính`.
-
-Lưu ý: ZIP không tự cài được như APK. Đây là ứng dụng web cài lên màn hình chính (PWA), không phải file APK.
-
-## Cách chỉnh sửa để cải thiện
-- Dùng Acode, QuickEdit hoặc VS Code để mở `index.html`.
-- Tìm phần `DỮ LIỆU & LOGIC CỐT LÕI TU TIÊN` để chỉnh cảnh giới, ngũ hành, công pháp, vật phẩm, bí cảnh.
-- Tìm các hàm `action...` để chỉnh quy tắc hành động.
-- Tìm các hàm `render...Tab` để chỉnh giao diện từng mục.
-- Khi thay đổi nội dung đã triển khai, tăng `CACHE_NAME` trong `sw.js` (ví dụ v3, v4...) để trình duyệt tải bản mới.
-- Dữ liệu nhân vật được lưu trên thiết bị bằng localStorage. Xóa dữ liệu trình duyệt có thể làm mất lượt chơi; hãy dùng chức năng sao lưu trong ứng dụng nếu có.
-
-## Lưu ý ngoại tuyến
-Bản hiện tại sử dụng Tailwind, Lucide và phông chữ từ CDN trong `index.html`; vì vậy cần Internet ở lần tải đầu và một số kiểu chữ/biểu tượng có thể không đầy đủ khi ngoại tuyến. Logic và giao diện chính được lưu đệm sau khi tải.
-
-## Bản mở rộng v3
-- Cảnh giới tới Độ Kiếp Phi Thăng; từ Kim Đan trở lên mỗi lần vào đại cảnh giới phải vượt Thiên Kiếp (sinh mệnh phải lớn hơn tổng sát thương lôi, phù Kháng Lôi giảm sát thương).
-- Công pháp có hệ ngũ hành: cùng hệ linh căn +25%, tương sinh +10%, xung khắc −25%; có điều kiện tiên quyết và thần thông tốn linh lực trong chiến đấu.
-- Pháp bảo 3 ô (binh khí, hộ giáp, phù bội), tế luyện tối đa +9. Tẩy Tủy Đan nâng phẩm linh căn.
-- Tông môn (5 hệ, 5 cấp bậc, Tàng Bảo Các) và đệ tử tu luyện hộ; bái sư tại Sơn Môn Các Tông.
-- Bản đồ thế giới, du ngoạn có cơ duyên, boss bí cảnh (cuồng nộ, tuyệt chiêu), nhiệm vụ lặp bậc.
-- Mã mở rộng nằm ở khối `<script>` cuối `index.html` (mục `MỞ RỘNG v3`); dữ liệu mới nằm trong `TRE`, `BOSS`, `N`, `SC`, `QS`.
+## Cách đóng gói thành ứng dụng Android (APK)
+1. Cài Node.js và Android Studio.
+2. Trong thư mục này chạy:
+   ```bash
+   npm install
+   npx cap add android
+   npx cap sync android
+   npx cap open android
+   ```
+3. Trong Android Studio chọn **Build > Build Bundle(s) / APK(s) > Build APK(s)** để xuất file `.apk` cài trực tiếp lên điện thoại Android.
+4. Hoặc đưa lên GitHub Pages / Netlify (HTTPS) và mở bằng Chrome trên Android → **Cài đặt ứng dụng** (PWA).
