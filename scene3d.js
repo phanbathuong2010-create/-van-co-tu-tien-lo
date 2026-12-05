@@ -28,7 +28,12 @@ TuTien.Scene3D = {
   autoRotate: true,
 
   init(containerEl) {
-    if (!containerEl || typeof THREE === 'undefined') return;
+    if (!containerEl) return;
+    if (typeof THREE === 'undefined') {
+      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-amber-300 px-4 text-center">Đang tải mô hình 3D... (Cần kết nối mạng lần đầu cho Three.js)</div>';
+      return;
+    }
+    try {
     this.container = containerEl;
     if (this.animId) cancelAnimationFrame(this.animId);
 
@@ -144,6 +149,9 @@ TuTien.Scene3D = {
       this.renderer.render(this.scene, this.camera);
     };
     animate();
+    } catch (e) {
+      containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-300 px-4 text-center">Thiết bị không hỗ trợ WebGL 3D.</div>';
+    }
   },
 
   updateCameraPos() {
