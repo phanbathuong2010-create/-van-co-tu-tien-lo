@@ -25,3 +25,11 @@ Lưu ý: ZIP không tự cài được như APK. Đây là ứng dụng web cài
 
 ## Lưu ý ngoại tuyến
 Bản hiện tại sử dụng Tailwind, Lucide và phông chữ từ CDN trong `index.html`; vì vậy cần Internet ở lần tải đầu và một số kiểu chữ/biểu tượng có thể không đầy đủ khi ngoại tuyến. Logic và giao diện chính được lưu đệm sau khi tải.
+
+## Bản mở rộng v3
+- Cảnh giới tới Độ Kiếp Phi Thăng; từ Kim Đan trở lên mỗi lần vào đại cảnh giới phải vượt Thiên Kiếp (sinh mệnh phải lớn hơn tổng sát thương lôi, phù Kháng Lôi giảm sát thương).
+- Công pháp có hệ ngũ hành: cùng hệ linh căn +25%, tương sinh +10%, xung khắc −25%; có điều kiện tiên quyết và thần thông tốn linh lực trong chiến đấu.
+- Pháp bảo 3 ô (binh khí, hộ giáp, phù bội), tế luyện tối đa +9. Tẩy Tủy Đan nâng phẩm linh căn.
+- Tông môn (5 hệ, 5 cấp bậc, Tàng Bảo Các) và đệ tử tu luyện hộ; bái sư tại Sơn Môn Các Tông.
+- Bản đồ thế giới, du ngoạn có cơ duyên, boss bí cảnh (cuồng nộ, tuyệt chiêu), nhiệm vụ lặp bậc.
+- Mã mở rộng nằm ở khối `<script>` cuối `index.html` (mục `MỞ RỘNG v3`); dữ liệu mới nằm trong `TRE`, `BOSS`, `N`, `SC`, `QS`.
