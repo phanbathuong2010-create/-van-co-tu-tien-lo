@@ -63,7 +63,11 @@ TuTien.Main = {
           s.maxAge = 120;
           s.realmIdx = 0;
           s.xp = 0;
+          s.hp = TuTien.DATA.REALMS[0].hp;
+          s.mp = TuTien.DATA.REALMS[0].mp;
           TuTien.State.addLog('Thọ nguyên cạn kiệt, tự động chuyển sinh!', 'bad');
+          TuTien.State.save();
+          TuTien.Scene3D.rebuildCharacter();
           TuTien.UI.toast('Thọ nguyên cạn! Đã chuyển sinh.', 'rose');
           TuTien.UI.renderAll();
         } else {

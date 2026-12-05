@@ -41,6 +41,7 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-jade);
   border-radius: 14px;
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -70,6 +71,10 @@ body {
   width: 100% !important;
   height: 100% !important;
   display: block;
+}
+
+nav.fixed {
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
 }
 
 .pulse-aura {

@@ -88,6 +88,27 @@ TuTien.State = {
     };
   },
 
+  mergeWithInitial(parsed) {
+    const base = this.createInitial();
+    if (!parsed || typeof parsed !== 'object') return base;
+    return {
+      ...base,
+      ...parsed,
+      appearance: { ...base.appearance, ...(parsed.appearance || {}) },
+      arts: { ...base.arts, ...(parsed.arts || {}) },
+      equipped: { ...base.equipped, ...(parsed.equipped || {}) },
+      ownedEquip: { ...base.ownedEquip, ...(parsed.ownedEquip || {}) },
+      ownedFormations: { ...base.ownedFormations, ...(parsed.ownedFormations || {}) },
+      ownedPets: { ...base.ownedPets, ...(parsed.ownedPets || {}) },
+      bag: { ...base.bag, ...(parsed.bag || {}) },
+      stats: { ...base.stats, ...(parsed.stats || {}) },
+      questTier: { ...base.questTier, ...(parsed.questTier || {}) },
+      achievements: { ...base.achievements, ...(parsed.achievements || {}) },
+      custom: { ...base.custom, ...(parsed.custom || {}) },
+      logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.slice(0, 30) : base.logs
+    };
+  },
+
   save() {
     try {
       this.data.lastTick = Date.now();
@@ -104,17 +125,7 @@ TuTien.State = {
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.realmIdx === 'number') {
-        const base = this.createInitial();
-        this.data = {
-          ...base,
-          ...parsed,
-          appearance: { ...base.appearance, ...(parsed.appearance || {}) },
-          equipped: { ...base.equipped, ...(parsed.equipped || {}) },
-          ownedEquip: { ...base.ownedEquip, ...(parsed.ownedEquip || {}) },
-          bag: { ...base.bag, ...(parsed.bag || {}) },
-          stats: { ...base.stats, ...(parsed.stats || {}) },
-          custom: { ...base.custom, ...(parsed.custom || {}) }
-        };
+        this.data = this.mergeWithInitial(parsed);
       }
     } catch (e) {}
   },

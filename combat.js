@@ -14,7 +14,7 @@ TuTien.Combat = {
     const s = TuTien.State.data;
     const dg = D.DUNGEONS.find(x => x.id === dungeonId);
     if (!dg) return;
-    if (s.hp <= 15) {
+    if (s.hp < 15 && !s.custom.godMode) {
       TuTien.UI.toast('Sinh lực quá thấp, hãy hồi phục trước!', 'rose');
       return;
     }
@@ -77,6 +77,7 @@ TuTien.Combat = {
     TuTien.Scene3D.triggerBurst(fxColor, skillId === 'normal' ? 2.0 : 3.2);
 
     b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
+    if (b.logs.length > 40) b.logs.length = 40;
 
     if (enemy.hp <= 0) {
       b.finished = true;
@@ -101,7 +102,7 @@ TuTien.Combat = {
     }
 
     // Quái phản công (có tính kỹ năng bị động Hộ Thể Linh Quang)
-    const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0;
+    const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0 || s.custom.godMode;
     const dmgReduce = passiveUnlocked ? 0.85 : 1.0;
     const advEnemy = this.getAdvantage(enemy.element, s.element);
     const eDmg = s.custom.godMode ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
@@ -109,12 +110,13 @@ TuTien.Combat = {
     b.logs.unshift(`Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
 
     if (s.hp <= 0) {
-      s.hp = Math.max(10, Math.round(stats.maxHp * 0.1));
+      s.hp = Math.max(16, Math.round(stats.maxHp * 0.15));
       b.finished = true;
       b.victory = false;
       b.logs.unshift('<span class="text-rose-400 font-bold">Trọng thương! Bạn rút lui khỏi bí cảnh.</span>');
     }
 
+    if (b.logs.length > 40) b.logs.length = 40;
     b.turn += 1;
     TuTien.State.save();
     TuTien.UI.renderAll();

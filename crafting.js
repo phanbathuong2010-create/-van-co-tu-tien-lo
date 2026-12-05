@@ -90,7 +90,7 @@ TuTien.Systems = {
     }
     if (!s.custom.godMode) {
       s.stones -= stoneCost;
-      s.bag.tinh_thiet -= oreCost;
+      s.bag.tinh_thiet = Math.max(0, (s.bag.tinh_thiet || 0) - oreCost);
     }
     owned.lv += 1;
     s.stats.forges = (s.stats.forges || 0) + 1;
@@ -108,25 +108,45 @@ TuTien.Systems = {
     const stats = TuTien.Stats.getDerived();
 
     if (item.effect === 'xp') {
+      if (s.xp >= stats.realm.reqXp) {
+        TuTien.UI.toast('Tu vi đã viên mãn, hãy Đột Phá trước khi dùng đan!', 'amber');
+        return;
+      }
       s.bag[itemId] -= 1;
       const gain = Math.round(item.val * (1 + s.realmIdx * 0.35));
       s.xp = Math.min(stats.realm.reqXp, s.xp + gain);
       TuTien.UI.toast(`+${gain.toLocaleString('vi-VN')} Tu vi!`, 'emerald');
     } else if (item.effect === 'heal') {
+      if (s.hp >= stats.maxHp) {
+        TuTien.UI.toast('Sinh lực đã đầy!', 'sky');
+        return;
+      }
       s.bag[itemId] -= 1;
       const h = Math.round(stats.maxHp * item.val);
       s.hp = Math.min(stats.maxHp, s.hp + h);
       TuTien.UI.toast(`Hồi +${h.toLocaleString('vi-VN')} Sinh lực!`, 'emerald');
     } else if (item.effect === 'mp') {
+      if (s.mp >= stats.maxMp) {
+        TuTien.UI.toast('Linh lực đã đầy!', 'sky');
+        return;
+      }
       s.bag[itemId] -= 1;
       const m = Math.round(stats.maxMp * item.val);
       s.mp = Math.min(stats.maxMp, s.mp + m);
       TuTien.UI.toast(`Hồi +${m.toLocaleString('vi-VN')} Linh lực!`, 'sky');
     } else if (item.effect === 'break') {
+      if (s.breakBonus >= 50) {
+        TuTien.UI.toast('Tỷ lệ cộng thêm từ đan dược đã đạt tối đa (+50%)!', 'amber');
+        return;
+      }
       s.bag[itemId] -= 1;
       s.breakBonus = Math.min(50, s.breakBonus + item.val);
       TuTien.UI.toast(`Tỷ lệ đột phá +${item.val}%!`, 'amber');
     } else if (item.effect === 'karma') {
+      if (s.karma <= 0) {
+        TuTien.UI.toast('Đạo tâm thanh tịnh, không cần dùng Thanh Tâm Đan!', 'sky');
+        return;
+      }
       s.bag[itemId] -= 1;
       s.karma = 0;
       TuTien.UI.toast('Tâm ma đã tiêu tán hoàn toàn!', 'emerald');
@@ -250,8 +270,8 @@ TuTien.Systems = {
     s.sect = sectId;
     s.sectContribution = 20;
     const sect = TuTien.DATA.SECTS.find(x => x.id === sectId);
-    TuTien.State.addLog(`Gia nhập ${sect.name}!`, 'good');
-    TuTien.UI.toast(`Chào mừng gia nhập ${sect.name}!`, 'amber');
+    TuTien.State.addLog(`Gia nhập ${sect ? sect.name : sectId}!`, 'good');
+    TuTien.UI.toast(`Chào mừng gia nhập ${sect ? sect.name : sectId}!`, 'amber');
     TuTien.State.save();
     TuTien.UI.renderAll();
   },

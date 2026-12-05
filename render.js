@@ -6,6 +6,15 @@ TuTien.UI = {
     bag: 'pill'
   },
 
+  escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
   toast(msg, color = 'emerald') {
     const wrap = document.getElementById('toast-container');
     if (!wrap) return;
@@ -108,7 +117,6 @@ TuTien.UI = {
   },
 
   renderStageCard() {
-    const s = TuTien.State.data;
     const stats = TuTien.Stats.getDerived();
     return `
       <section class="relative">
@@ -124,7 +132,7 @@ TuTien.UI = {
           <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
           <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
         </div>
-        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none text-[10px] text-slate-300/80 bg-black/45 px-2.5 py-0.5 rounded-full">
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none text-[10px] text-slate-300/80 bg-black/45 px-2.5 py-0.5 rounded-full whitespace-nowrap">
           Vuốt để xoay 360° · Chụm để phóng to/thu nhỏ
         </div>
       </section>
@@ -206,7 +214,7 @@ TuTien.UI = {
       <section class="jade-card p-3.5">
         <h3 class="text-xs font-bold text-slate-400 uppercase mb-1.5">Nhật Ký Tu Hành</h3>
         <div class="space-y-1 max-h-32 overflow-y-auto text-[11px]">
-          ${s.logs.slice(0, 8).map(l => `<div><span class="text-slate-500">[${l.t}]</span> <span class="${l.type === 'good' ? 'text-emerald-300' : l.type === 'bad' ? 'text-rose-400' : 'text-slate-300'}">${l.msg}</span></div>`).join('')}
+          ${s.logs.slice(0, 8).map(l => `<div><span class="text-slate-500">[${this.escapeHtml(l.t)}]</span> <span class="${l.type === 'good' ? 'text-emerald-300' : l.type === 'bad' ? 'text-rose-400' : 'text-slate-300'}">${this.escapeHtml(l.msg)}</span></div>`).join('')}
         </div>
       </section>
     `;
@@ -233,6 +241,7 @@ TuTien.UI = {
             const lv = s.arts[a.id] || 0;
             const cost = Math.round(a.baseCost * Math.pow(1.45, lv));
             const el = D.ELEMENTS[a.el];
+            const isMax = lv >= a.maxLv;
             return `
               <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 space-y-1.5">
                 <div class="flex justify-between items-start gap-2">
@@ -240,8 +249,8 @@ TuTien.UI = {
                     <div class="text-xs font-bold text-slate-100">${a.name} <span class="text-emerald-400">(${lv}/${a.maxLv})</span></div>
                     <div class="text-[10px] text-amber-300">${D.ART_CATEGORIES[a.cat]} · ${a.grade} · <span class="${el.color}">Hệ ${el.name}</span></div>
                   </div>
-                  <button data-art="${a.id}" class="art-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">
-                    ${lv >= a.maxLv ? 'Viên Mãn' : `Tu (${cost} Đá)`}
+                  <button data-art="${a.id}" ${isMax ? 'disabled' : ''} class="art-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${isMax ? 'bg-slate-800 text-emerald-400 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                    ${isMax ? 'Viên Mãn' : `Tu (${cost} Đá)`}
                   </button>
                 </div>
                 <p class="text-[11px] text-slate-400">${a.desc}</p>
@@ -305,7 +314,9 @@ TuTien.UI = {
           ${D.EQUIP_TEMPLATES.filter(e => e.slot === slot).map(tpl => {
             const owned = s.ownedEquip[tpl.id];
             const isEq = s.equipped[slot] === tpl.id;
+            const isMaxLv = owned && owned.lv >= 12;
             const upCost = owned ? Math.round(tpl.price * 0.45 * (owned.lv + 1)) : tpl.price;
+            const oreCost = owned ? 1 + Math.floor(owned.lv / 2) : 0;
             return `
               <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
@@ -315,7 +326,7 @@ TuTien.UI = {
                 <div class="flex gap-1.5 shrink-0">
                   ${owned ? `
                     <button data-eq="${tpl.id}" class="eq-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${isEq ? 'bg-slate-700 text-white' : 'bg-emerald-600 text-white'}">${isEq ? 'Tháo' : 'Mặc'}</button>
-                    <button data-enhance="${tpl.id}" class="enhance-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950">Cường Hóa (${upCost})</button>
+                    <button data-enhance="${tpl.id}" ${isMaxLv ? 'disabled' : ''} class="enhance-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${isMaxLv ? 'bg-slate-800 text-emerald-400 cursor-not-allowed' : 'bg-amber-500 text-slate-950'}">${isMaxLv ? 'Tối Đa (+12)' : `Cường Hóa (${upCost} Đá + ${oreCost} Khoáng)`}</button>
                   ` : `
                     <button data-buy-eq="${tpl.id}" class="buy-eq-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-600 text-white">Chế Tạo (${tpl.price} Đá)</button>
                   `}
@@ -331,6 +342,7 @@ TuTien.UI = {
   renderBagTab() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
     const cat = this.subFilters.bag;
     const items = Object.values(D.ITEMS).filter(i => i.cat === cat);
 
@@ -367,13 +379,16 @@ TuTien.UI = {
         <h2 class="han text-sm font-bold text-amber-400">Luyện Đan Sư</h2>
         ${D.ALCHEMY_RECIPES.map(r => {
           const reqStr = Object.entries(r.req).map(([k, v]) => `${D.ITEMS[k].name} x${v}`).join(' + ');
+          const rate = s.custom.godMode ? 100 : Math.min(99, r.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0));
+          const realmOk = s.realmIdx >= r.minRealm || s.custom.godMode;
           return `
             <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
-              <div>
-                <div class="text-xs font-bold text-slate-100">${r.name}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100">${r.name} <span class="text-emerald-400 text-[10px]">(${rate}%)</span></div>
                 <div class="text-[10px] text-slate-400">${reqStr} + ${r.stoneCost} Đá</div>
+                <div class="text-[10px] ${realmOk ? 'text-slate-500' : 'text-rose-400'}">Yêu cầu: ${D.REALMS[r.minRealm].name}</div>
               </div>
-              <button data-craft="${r.id}" class="craft-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950">Luyện</button>
+              <button data-craft="${r.id}" class="craft-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>
             </div>
           `;
         }).join('')}
@@ -409,17 +424,18 @@ TuTien.UI = {
           </div>
           <div class="bg-[#070c10] p-2.5 rounded-xl border border-emerald-900/50">
             <div class="flex justify-between text-xs font-bold text-emerald-300 mb-1">
-              <span>${s.name}</span>
-              <span>HP ${Math.floor(s.hp)}/${stats.maxHp} · MP ${Math.floor(s.mp)}/${stats.maxMp}</span>
+              <span>${this.escapeHtml(s.name)}</span>
+              <span>HP ${Math.floor(s.hp).toLocaleString('vi-VN')}/${stats.maxHp.toLocaleString('vi-VN')} · MP ${Math.floor(s.mp).toLocaleString('vi-VN')}/${stats.maxMp.toLocaleString('vi-VN')}</span>
             </div>
             <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pPct}%"></div></div>
           </div>
           ${!b.finished ? `
             <div class="grid grid-cols-2 gap-1.5">
               <button data-skill="normal" class="skill-atk-btn py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Đánh Thường (+MP)</button>
-              ${D.SKILLS.filter(sk => sk.cat !== 'bi_dong' && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)).map(sk => `
-                <button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">${sk.name} (${sk.mpCost} MP)</button>
-              `).join('')}
+              ${D.SKILLS.filter(sk => sk.cat !== 'bi_dong' && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)).map(sk => {
+                const canCast = s.mp >= sk.mpCost || s.custom.godMode;
+                return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${sk.mpCost} MP)</button>`;
+              }).join('')}
               <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
             </div>
           ` : `
@@ -491,6 +507,8 @@ TuTien.UI = {
   renderExtraTab() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
+    const joinedSect = s.sect ? D.SECTS.find(x => x.id === s.sect) : null;
+    const sectBonusPct = Math.round((0.08 + Math.min(0.25, (s.sectContribution || 0) * 0.0005)) * 100);
 
     return `
       <section class="jade-card p-3.5 space-y-2">
@@ -529,9 +547,10 @@ TuTien.UI = {
 
       <section class="jade-card p-3.5 space-y-2">
         <h2 class="han text-sm font-bold text-amber-400">Tông Môn Ngũ Hành</h2>
-        ${s.sect ? `
-          <div class="bg-[#070c10] p-3 rounded-xl border border-amber-500/40 text-xs">
-            Đang là đệ tử của <b class="text-amber-300">${D.SECTS.find(x => x.id === s.sect).name}</b> · Cống hiến: <b class="text-emerald-300">${s.sectContribution}</b>
+        ${joinedSect ? `
+          <div class="bg-[#070c10] p-3 rounded-xl border border-amber-500/40 text-xs space-y-1">
+            <div>Đang là đệ tử của <b class="text-amber-300">${joinedSect.name}</b> · Cống hiến: <b class="text-emerald-300">${s.sectContribution}</b></div>
+            <div class="text-[11px] text-slate-400">${joinedSect.desc} (Hiệu lực hiện tại: <b class="text-amber-300">+${sectBonusPct}%</b>)</div>
           </div>
         ` : D.SECTS.map(sec => `
           <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
@@ -560,7 +579,7 @@ TuTien.UI = {
         <div class="space-y-2">
           <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
           <div class="flex gap-2">
-            <input id="cust-name" type="text" value="${s.name}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             <select id="cust-title" class="bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.TITLES.map(t => `<option value="${t.id}" ${s.titleId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
@@ -584,15 +603,21 @@ TuTien.UI = {
 
         <div class="grid grid-cols-3 gap-2 items-center">
           <div>
-            <label class="text-[11px] text-slate-300 block mb-1">Màu Áo Tự Chọn</label>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 mb-1 cursor-pointer">
+              <input id="cust-use-robe-hex" type="checkbox" ${app.customRobeHex ? 'checked' : ''} class="w-3.5 h-3.5" />
+              Màu Áo Riêng
+            </label>
             <input id="cust-robe-hex" type="color" value="${app.customRobeHex || '#1e293b'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-300 block mb-1">Màu Hào Quang</label>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 mb-1 cursor-pointer">
+              <input id="cust-use-aura-hex" type="checkbox" ${app.customAuraHex ? 'checked' : ''} class="w-3.5 h-3.5" />
+              Hào Quang Riêng
+            </label>
             <input id="cust-aura-hex" type="color" value="${app.customAuraHex || '#10b981'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-300 block mb-1">Tỉ Lệ 3D (${(app.scale || 1).toFixed(2)})</label>
+            <label class="text-[11px] text-slate-300 block mb-1">Tỉ Lệ 3D (<span id="cust-scale-val">${(app.scale || 1).toFixed(2)}</span>)</label>
             <input id="cust-scale" type="range" min="0.75" max="1.35" step="0.05" value="${app.scale || 1.0}" class="w-full" />
           </div>
         </div>
@@ -629,7 +654,7 @@ TuTien.UI = {
 
         <div class="grid grid-cols-2 gap-2 pt-1">
           <div>
-            <label class="text-[11px] text-slate-300 block mb-1">Hệ số Tu vi (x${s.custom.xpMult})</label>
+            <label class="text-[11px] text-slate-300 block mb-1">Hệ số Tu vi (<span id="cust-xpmult-val">x${s.custom.xpMult}</span>)</label>
             <input id="cust-xpmult" type="range" min="1" max="50" step="1" value="${s.custom.xpMult || 1}" class="w-full" />
           </div>
           <label class="flex items-center gap-2 text-xs text-amber-300 mt-4 cursor-pointer">
@@ -665,8 +690,13 @@ TuTien.UI = {
     else if (tab === 'custom') main.innerHTML = this.renderCustomTab();
 
     this.bindEvents();
+    this.updateHUD();
     const stageEl = document.getElementById('stage-3d');
-    if (stageEl) TuTien.Scene3D.init(stageEl);
+    if (stageEl) {
+      TuTien.Scene3D.init(stageEl);
+    } else {
+      TuTien.Scene3D.dispose();
+    }
     if (typeof lucide !== 'undefined') lucide.createIcons();
   },
 
@@ -735,6 +765,21 @@ TuTien.UI = {
     document.querySelectorAll('.pet-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.adoptPet(b.dataset.pet)));
     document.querySelectorAll('.sect-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.joinSect(b.dataset.sect)));
 
+    const scaleInput = document.getElementById('cust-scale');
+    if (scaleInput) {
+      scaleInput.addEventListener('input', () => {
+        const lbl = document.getElementById('cust-scale-val');
+        if (lbl) lbl.textContent = parseFloat(scaleInput.value).toFixed(2);
+      });
+    }
+    const xpMultInput = document.getElementById('cust-xpmult');
+    if (xpMultInput) {
+      xpMultInput.addEventListener('input', () => {
+        const lbl = document.getElementById('cust-xpmult-val');
+        if (lbl) lbl.textContent = `x${xpMultInput.value}`;
+      });
+    }
+
     on('btn-cust-stones', () => {
       TuTien.State.data.stones += 10000;
       TuTien.State.save();
@@ -756,8 +801,12 @@ TuTien.UI = {
       s.titleId = document.getElementById('cust-title').value;
       s.appearance.hairId = document.getElementById('cust-hair').value;
       s.appearance.robeId = document.getElementById('cust-robe').value;
-      s.appearance.customRobeHex = document.getElementById('cust-robe-hex').value;
-      s.appearance.customAuraHex = document.getElementById('cust-aura-hex').value;
+      s.appearance.customRobeHex = document.getElementById('cust-use-robe-hex')?.checked
+        ? document.getElementById('cust-robe-hex').value
+        : null;
+      s.appearance.customAuraHex = document.getElementById('cust-use-aura-hex')?.checked
+        ? document.getElementById('cust-aura-hex').value
+        : null;
       s.appearance.scale = parseFloat(document.getElementById('cust-scale').value) || 1.0;
       s.element = document.getElementById('cust-element').value;
       s.rootIdx = parseInt(document.getElementById('cust-root').value, 10) || 0;
@@ -767,6 +816,7 @@ TuTien.UI = {
       s.custom.godMode = document.getElementById('cust-god').checked;
 
       const st = TuTien.Stats.getDerived();
+      s.xp = Math.min(s.xp, st.realm.reqXp);
       s.hp = st.maxHp;
       s.mp = st.maxMp;
       TuTien.Scene3D.rebuildCharacter();
@@ -795,12 +845,14 @@ TuTien.UI = {
             const raw = document.getElementById('imp-txt').value.trim();
             const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
             if (parsed && typeof parsed.realmIdx === 'number') {
-              TuTien.State.data = { ...TuTien.State.createInitial(), ...parsed };
+              TuTien.State.data = TuTien.State.mergeWithInitial(parsed);
               TuTien.State.save();
               this.closeModal();
               TuTien.Scene3D.rebuildCharacter();
               this.renderAll();
               this.toast('Khôi phục thành công!', 'emerald');
+            } else {
+              this.toast('Mã không hợp lệ!', 'rose');
             }
           } catch (e) { this.toast('Mã không hợp lệ!', 'rose'); }
         }},

@@ -16,6 +16,11 @@ TuTien.Scene3D = {
   auraRing2: null,
   burstFx: [],
 
+  // Bound event listener references for clean disposal
+  _onResize: null,
+  _onPointerMove: null,
+  _onPointerUp: null,
+
   // Camera spherical orbit state
   theta: 0.35,
   phi: 1.25,
@@ -27,128 +32,185 @@ TuTien.Scene3D = {
   pinchDist: 0,
   autoRotate: true,
 
+  disposeObject3D(obj) {
+    if (!obj) return;
+    obj.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) {
+        if (Array.isArray(child.material)) {
+          child.material.forEach(m => m && m.dispose && m.dispose());
+        } else if (child.material.dispose) {
+          child.material.dispose();
+        }
+      }
+    });
+  },
+
+  dispose() {
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = null;
+    }
+    if (this._onResize) {
+      window.removeEventListener('resize', this._onResize);
+      this._onResize = null;
+    }
+    if (this._onPointerMove) {
+      window.removeEventListener('pointermove', this._onPointerMove);
+      this._onPointerMove = null;
+    }
+    if (this._onPointerUp) {
+      window.removeEventListener('pointerup', this._onPointerUp);
+      window.removeEventListener('pointercancel', this._onPointerUp);
+      this._onPointerUp = null;
+    }
+    this.isDragging = false;
+    this.burstFx = [];
+
+    if (this.scene) {
+      this.disposeObject3D(this.scene);
+      this.scene = null;
+    }
+    if (this.renderer) {
+      this.renderer.dispose();
+      if (typeof this.renderer.forceContextLoss === 'function') {
+        try { this.renderer.forceContextLoss(); } catch (_) {}
+      }
+      this.renderer = null;
+    }
+    this.charGroup = null;
+    this.weaponGroup = null;
+    this.treasureGroup = null;
+    this.formationGroup = null;
+    this.petGroup = null;
+    this.particles = null;
+    this.auraRing = null;
+    this.auraRing2 = null;
+  },
+
   init(containerEl) {
     if (!containerEl) return;
     if (typeof THREE === 'undefined') {
       containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-amber-300 px-4 text-center">Đang tải mô hình 3D... (Cần kết nối mạng lần đầu cho Three.js)</div>';
       return;
     }
+    this.dispose();
+
     try {
-    this.container = containerEl;
-    if (this.animId) cancelAnimationFrame(this.animId);
+      this.container = containerEl;
+      const w = containerEl.clientWidth || 360;
+      const h = containerEl.clientHeight || 300;
 
-    const w = containerEl.clientWidth || 360;
-    const h = containerEl.clientHeight || 300;
+      this.scene = new THREE.Scene();
+      this.scene.fog = new THREE.FogExp2(0x070e14, 0.065);
 
-    this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x070e14, 0.065);
+      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
+      this.updateCameraPos();
 
-    this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
-    this.updateCameraPos();
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      this.renderer.setSize(w, h);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      containerEl.innerHTML = '';
+      containerEl.appendChild(this.renderer.domElement);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    containerEl.innerHTML = '';
-    containerEl.appendChild(this.renderer.domElement);
+      // Ánh sáng tiên hiệp
+      const ambient = new THREE.AmbientLight(0x94a3b8, 0.9);
+      this.scene.add(ambient);
 
-    // Ánh sáng tiên hiệp
-    const ambient = new THREE.AmbientLight(0x94a3b8, 0.9);
-    this.scene.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.35);
+      keyLight.position.set(4, 7, 5);
+      this.scene.add(keyLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.35);
-    keyLight.position.set(4, 7, 5);
-    this.scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0x10b981, 1.6, 12);
+      rimLight.position.set(-2.5, 2.5, -2.5);
+      this.scene.add(rimLight);
 
-    const rimLight = new THREE.PointLight(0x10b981, 1.6, 12);
-    rimLight.position.set(-2.5, 2.5, -2.5);
-    this.scene.add(rimLight);
+      const underLight = new THREE.PointLight(0x38bdf8, 1.1, 8);
+      underLight.position.set(0, 0.2, 1.5);
+      this.scene.add(underLight);
 
-    const underLight = new THREE.PointLight(0x38bdf8, 1.1, 8);
-    underLight.position.set(0, 0.2, 1.5);
-    this.scene.add(underLight);
+      this.buildStage();
+      this.rebuildCharacter();
+      this.bindControls(containerEl);
 
-    this.buildStage();
-    this.rebuildCharacter();
-    this.bindControls(containerEl);
+      this._onResize = () => {
+        if (!this.container || !this.renderer || !this.camera) return;
+        const nw = this.container.clientWidth || 360;
+        const nh = this.container.clientHeight || 300;
+        this.camera.aspect = nw / nh;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(nw, nh);
+      };
+      window.addEventListener('resize', this._onResize);
 
-    const onResize = () => {
-      if (!this.container || !this.renderer || !this.camera) return;
-      const nw = this.container.clientWidth || 360;
-      const nh = this.container.clientHeight || 300;
-      this.camera.aspect = nw / nh;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(nw, nh);
-    };
-    window.addEventListener('resize', onResize);
+      const clock = new THREE.Clock();
+      const animate = () => {
+        if (!this.renderer || !this.scene || !this.camera) return;
+        this.animId = requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.getElapsedTime();
 
-    const clock = new THREE.Clock();
-    const animate = () => {
-      this.animId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
-
-      if (this.autoRotate && !this.isDragging) {
-        this.theta += dt * 0.28;
-        this.updateCameraPos();
-      }
-
-      if (this.charGroup) {
-        const s = TuTien.State.data;
-        const floatAmp = s && s.isMeditating ? 0.09 : 0.03;
-        this.charGroup.position.y = 0.25 + Math.sin(t * 2.2) * floatAmp;
-      }
-
-      if (this.treasureGroup) {
-        this.treasureGroup.rotation.z = t * 1.4;
-        this.treasureGroup.position.y = 1.45 + Math.sin(t * 3.0) * 0.06;
-      }
-
-      if (this.formationGroup) {
-        this.formationGroup.rotation.y = -t * 0.65;
-      }
-
-      if (this.auraRing) this.auraRing.rotation.z = t * 0.5;
-      if (this.auraRing2) this.auraRing2.rotation.z = -t * 0.8;
-
-      if (this.petGroup) {
-        this.petGroup.position.y = 1.2 + Math.sin(t * 2.8) * 0.14;
-        this.petGroup.rotation.y = Math.sin(t * 1.2) * 0.25;
-      }
-
-      if (this.particles) {
-        const pos = this.particles.geometry.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          let y = pos.getY(i) + dt * 0.75;
-          const x = pos.getX(i);
-          const z = pos.getZ(i);
-          const ang = dt * 0.9;
-          const nx = x * Math.cos(ang) - z * Math.sin(ang);
-          const nz = x * Math.sin(ang) + z * Math.cos(ang);
-          if (y > 3.2) y = 0.15;
-          pos.setXYZ(i, nx, y, nz);
+        if (this.autoRotate && !this.isDragging) {
+          this.theta += dt * 0.28;
+          this.updateCameraPos();
         }
-        pos.needsUpdate = true;
-      }
 
-      // Update skill/breakthrough burst effects
-      for (let i = this.burstFx.length - 1; i >= 0; i--) {
-        const fx = this.burstFx[i];
-        fx.age += dt;
-        const p = fx.age / fx.life;
-        fx.mesh.scale.setScalar(1 + p * fx.maxScale);
-        fx.mesh.material.opacity = Math.max(0, 0.85 * (1 - p));
-        if (fx.age >= fx.life) {
-          this.scene.remove(fx.mesh);
-          fx.mesh.geometry.dispose();
-          fx.mesh.material.dispose();
-          this.burstFx.splice(i, 1);
+        if (this.charGroup) {
+          const s = TuTien.State.data;
+          const floatAmp = s && s.isMeditating ? 0.09 : 0.03;
+          this.charGroup.position.y = 0.25 + Math.sin(t * 2.2) * floatAmp;
         }
-      }
 
-      this.renderer.render(this.scene, this.camera);
-    };
-    animate();
+        if (this.treasureGroup) {
+          this.treasureGroup.rotation.z = t * 1.4;
+          this.treasureGroup.position.y = 1.45 + Math.sin(t * 3.0) * 0.06;
+        }
+
+        if (this.formationGroup) {
+          this.formationGroup.rotation.y = -t * 0.65;
+        }
+
+        if (this.auraRing) this.auraRing.rotation.z = t * 0.5;
+        if (this.auraRing2) this.auraRing2.rotation.z = -t * 0.8;
+
+        if (this.petGroup) {
+          this.petGroup.position.y = 1.2 + Math.sin(t * 2.8) * 0.14;
+          this.petGroup.rotation.y = Math.sin(t * 1.2) * 0.25;
+        }
+
+        if (this.particles) {
+          const pos = this.particles.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            let y = pos.getY(i) + dt * 0.75;
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const ang = dt * 0.9;
+            const nx = x * Math.cos(ang) - z * Math.sin(ang);
+            const nz = x * Math.sin(ang) + z * Math.cos(ang);
+            if (y > 3.2) y = 0.15;
+            pos.setXYZ(i, nx, y, nz);
+          }
+          pos.needsUpdate = true;
+        }
+
+        // Update skill/breakthrough burst effects
+        for (let i = this.burstFx.length - 1; i >= 0; i--) {
+          const fx = this.burstFx[i];
+          fx.age += dt;
+          const p = fx.age / fx.life;
+          fx.mesh.scale.setScalar(1 + p * fx.maxScale);
+          fx.mesh.material.opacity = Math.max(0, 0.85 * (1 - p));
+          if (fx.age >= fx.life) {
+            this.scene.remove(fx.mesh);
+            fx.mesh.geometry.dispose();
+            fx.mesh.material.dispose();
+            this.burstFx.splice(i, 1);
+          }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      };
+      animate();
     } catch (e) {
       containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-300 px-4 text-center">Thiết bị không hỗ trợ WebGL 3D.</div>';
     }
@@ -185,7 +247,7 @@ TuTien.Scene3D = {
       this.lastY = e.clientY;
     });
 
-    window.addEventListener('pointermove', e => {
+    this._onPointerMove = e => {
       if (!this.isDragging) return;
       const dx = e.clientX - this.lastX;
       const dy = e.clientY - this.lastY;
@@ -194,9 +256,12 @@ TuTien.Scene3D = {
       this.theta -= dx * 0.012;
       this.phi = Math.max(0.45, Math.min(1.65, this.phi - dy * 0.009));
       this.updateCameraPos();
-    });
+    };
+    window.addEventListener('pointermove', this._onPointerMove);
 
-    window.addEventListener('pointerup', () => { this.isDragging = false; });
+    this._onPointerUp = () => { this.isDragging = false; };
+    window.addEventListener('pointerup', this._onPointerUp);
+    window.addEventListener('pointercancel', this._onPointerUp);
 
     el.addEventListener('wheel', e => {
       e.preventDefault();
@@ -204,13 +269,15 @@ TuTien.Scene3D = {
     }, { passive: false });
 
     el.addEventListener('touchstart', e => {
-      if (e.touches.length === 2) {
+      if (e.touches.length >= 2) {
+        this.isDragging = false;
         this.pinchDist = getDist(e.touches[0], e.touches[1]);
       }
     }, { passive: true });
 
     el.addEventListener('touchmove', e => {
-      if (e.touches.length === 2) {
+      if (e.touches.length >= 2) {
+        this.isDragging = false;
         const d = getDist(e.touches[0], e.touches[1]);
         const diff = (this.pinchDist - d) * 0.018;
         this.pinchDist = d;
@@ -266,18 +333,40 @@ TuTien.Scene3D = {
     this.scene.add(this.particles);
   },
 
+  parseHexSafe(hexStr, fallbackHex) {
+    if (typeof hexStr !== 'string') return fallbackHex;
+    const cleaned = hexStr.trim().replace(/^#/, '');
+    if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return fallbackHex;
+    const val = parseInt(cleaned, 16);
+    return Number.isNaN(val) ? fallbackHex : val;
+  },
+
   rebuildCharacter() {
     if (!this.scene) return;
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     if (!s) return;
 
-    if (this.charGroup) this.scene.remove(this.charGroup);
-    if (this.formationGroup) this.scene.remove(this.formationGroup);
-    if (this.petGroup) this.scene.remove(this.petGroup);
+    if (this.charGroup) {
+      this.scene.remove(this.charGroup);
+      this.disposeObject3D(this.charGroup);
+      this.charGroup = null;
+    }
+    if (this.formationGroup) {
+      this.scene.remove(this.formationGroup);
+      this.disposeObject3D(this.formationGroup);
+      this.formationGroup = null;
+    }
+    if (this.petGroup) {
+      this.scene.remove(this.petGroup);
+      this.disposeObject3D(this.petGroup);
+      this.petGroup = null;
+    }
 
     const elColor = D.ELEMENTS[s.element] ? D.ELEMENTS[s.element].hex : 0x10b981;
-    const auraHex = s.appearance.customAuraHex ? parseInt(s.appearance.customAuraHex.replace('#', ''), 16) : elColor;
+    const auraHex = s.appearance.customAuraHex
+      ? this.parseHexSafe(s.appearance.customAuraHex, elColor)
+      : elColor;
 
     if (this.particles) this.particles.material.color.setHex(auraHex);
     if (this.auraRing) this.auraRing.material.color.setHex(auraHex);
@@ -287,7 +376,7 @@ TuTien.Scene3D = {
     const eqArmor = s.equipped.armor ? D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.armor) : null;
     let robeColor = robeTpl.robe;
     if (s.appearance.customRobeHex) {
-      robeColor = parseInt(s.appearance.customRobeHex.replace('#', ''), 16);
+      robeColor = this.parseHexSafe(s.appearance.customRobeHex, robeTpl.robe);
     } else if (eqArmor) {
       robeColor = eqArmor.color;
     }

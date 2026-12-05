@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vanco-tutien-3d-v1';
+const CACHE_NAME = 'vanco-tutien-3d-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +19,11 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(APP_SHELL)).catch(() => {}));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(c =>
+      Promise.allSettled(APP_SHELL.map(url => c.add(url).catch(() => {})))
+    )
+  );
   self.skipWaiting();
 });
 
