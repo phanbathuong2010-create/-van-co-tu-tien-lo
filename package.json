@@ -1,6 +1,6 @@
 {
   "name": "van-co-tu-tien-3d",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Game nhập vai tu tiên 3D (Three.js) tối ưu cho Android: PWA + Capacitor",
   "scripts": {

@@ -43,3 +43,9 @@ Dữ liệu người chơi lưu trong `localStorage` khóa `vanco_tutien_3d_v1`;
 - Yêu Đan Thượng Cổ (rơi từ Boss) nay dùng được: +900 Tu vi. Tông Môn Lệnh Bài được nộp khi gia nhập để khởi đầu 50 cống hiến.
 - Chuyển sinh do hết thọ nguyên nay xóa Tâm ma, đan hỗ trợ đột phá và trận đấu đang dở.
 - Nút Sao Chép mã save không còn báo thành công giả khi trình duyệt chặn clipboard; sửa mô tả Hộ Thể Linh Quang cho đúng hiệu ứng; chống lỗi khi vật phẩm rơi bị xóa khỏi bảng mod.
+
+## Bản 1.3.0 (4D)
+- Giữ nguyên cấu trúc phẳng; phần 4D nằm trong `scene3d.js` (module `TuTien.Fx4D`), `audio.js` (âm lệch trái/phải theo góc xoay), `style.css`.
+- Đồ họa: tone mapping ACES, bóng đổ mềm, núi xa, trăng/mặt trời, tia sáng, sương mù, đom đóm linh khí.
+- "4D" = 3D + thời gian thực (ngày/hoàng hôn/đêm theo đồng hồ máy) + giác quan: thời tiết (Hoa/Mưa/Tuyết), nghiêng máy bằng con quay, rung màn hình + rung điện thoại khi Thiên Lôi, kỹ năng, đột phá.
+- Thanh nút 4D ở góc trên trái sân khấu: bật/tắt 4D, đổi thời tiết, Nghiêng, Rung (lưu ở `vanco_tutien_3d_fx4d_v1`). Đặt `TuTien.Fx4D.forceHour = 21` trong console để thử giờ khác.

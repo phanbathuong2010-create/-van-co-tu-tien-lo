@@ -145,6 +145,7 @@ TuTien.Scene3D = {
       this.buildStage();
       this.rebuildCharacter();
       this.bindControls(containerEl);
+      if (TuTien.Fx4D) TuTien.Fx4D.setup(this);
 
       this._onResize = () => {
         if (!this.container || !this.renderer || !this.camera) return;
@@ -246,7 +247,10 @@ TuTien.Scene3D = {
           }
         }
 
+        const F4 = TuTien.Fx4D;
+        if (F4) F4.pre(this, dt, t);
         this.renderer.render(this.scene, this.camera);
+        if (F4) F4.post(this);
       };
       animate();
     } catch (e) {
@@ -728,3 +732,226 @@ TuTien.Scene3D = {
     this.burstFx.push({ mesh, age: 0, life: 0.75, maxScale });
   }
 };
+
+/* ===== 1.3.0: Đồ họa chi tiết + 4D (thời gian thật, thời tiết, con quay, rung, xúc giác, âm không gian) ===== */
+TuTien.Fx4D = {
+  KEY: 'vanco_tutien_3d_fx4d_v1',
+  on: true, gyro: false, haptic: true, weather: 'petal', forceHour: null,
+  shake: 0, flash: 0, tilt: { x: 0, y: 0 }, _tt: { x: 0, y: 0 }, _o: null, _tx: {}, _S: null, ready: false,
+  W: {
+    clear: { n: 0, fog: 0, label: 'Quang' },
+    petal: { n: 150, v: 0.32, sw: 0.7, c: 0xffb4d2, s: 0.1, fog: 0, label: 'Hoa' },
+    rain: { n: 380, v: 6, sw: 0, c: 0x9fd6ff, s: 0.05, fog: 0.012, label: 'Mưa' },
+    snow: { n: 280, v: 0.55, sw: 0.5, c: 0xffffff, s: 0.09, fog: 0.008, label: 'Tuyết' }
+  },
+
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY) || '{}');
+      if (typeof d.on === 'boolean') this.on = d.on;
+      if (typeof d.haptic === 'boolean') this.haptic = d.haptic;
+      if (this.W[d.weather]) this.weather = d.weather;
+      this._wantGyro = !!d.gyro;
+    } catch (_) {}
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify({ on: this.on, weather: this.weather, gyro: this.gyro, haptic: this.haptic })); } catch (_) {}
+  },
+  hour() {
+    if (this.forceHour != null) return this.forceHour;
+    const d = new Date();
+    return d.getHours() + d.getMinutes() / 60;
+  },
+  tex(kind) {
+    if (this._tx[kind]) return this._tx[kind];
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    if (kind === 'soft') {
+      const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,0.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    } else {
+      const l = g.createLinearGradient(0, 0, 0, 64);
+      l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(0.5, 'rgba(255,255,255,0.9)'); l.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = l; g.fillRect(0, 0, 64, 64);
+      const h = g.createLinearGradient(0, 0, 64, 0);
+      h.addColorStop(0, 'rgba(0,0,0,0)'); h.addColorStop(0.5, 'rgba(0,0,0,1)'); h.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = h; g.fillRect(0, 0, 64, 64);
+    }
+    return (this._tx[kind] = new THREE.CanvasTexture(c));
+  },
+
+  setup(S) {
+    this._S = S; this.ready = false;
+    if (!this.loaded) { this.load(); this.loaded = true; }
+    const q = S.pixelCap(), sc = q > 1.5 ? 1 : q > 1 ? 0.7 : 0.4, R = S.renderer, sn = S.scene;
+    R.toneMapping = THREE.ACESFilmicToneMapping; this.exp = 1.2; R.toneMappingExposure = this.exp;
+    this.shadowOn = q > 1; R.shadowMap.enabled = this.shadowOn; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.amb = this.key = null;
+    sn.children.forEach(o => { if (o.isAmbientLight) this.amb = o; else if (o.isDirectionalLight) this.key = o; });
+    this.ambI = this.amb ? this.amb.intensity : 0.9; this.keyI = this.key ? this.key.intensity : 1.35;
+    if (this.key && this.shadowOn) {
+      const L = this.key, m = q > 1.5 ? 1024 : 512;
+      L.castShadow = true; L.shadow.mapSize.set(m, m); L.shadow.bias = -0.0008;
+      Object.assign(L.shadow.camera, { left: -3.5, right: 3.5, top: 4, bottom: -3, near: 1, far: 20 });
+      L.shadow.camera.updateProjectionMatrix();
+    }
+    const root = (this.root = new THREE.Group()); sn.add(root);
+    const add = o => { root.add(o); return o; };
+    const gr = (this.ground = new THREE.Mesh(new THREE.CircleGeometry(3.4, 40), new THREE.ShadowMaterial({ opacity: 0.45 })));
+    gr.rotation.x = -Math.PI / 2; gr.position.y = 0.04; gr.receiveShadow = true; gr.visible = this.shadowOn; sn.add(gr);
+
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b1a23 }), new THREE.MeshBasicMaterial({ color: 0x102733 })];
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * 6.283 + rnd() * 0.2, d = 17 + rnd() * 9, h = 5 + rnd() * 9, r = 2.6 + rnd() * 3;
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), this.mtn[i % 2]);
+      m.position.set(Math.cos(a) * d, h / 2 - 1.4, Math.sin(a) * d); m.rotation.y = rnd() * 3; add(m);
+    }
+    const pm = o => new THREE.PointsMaterial(Object.assign({ map: this.tex('soft'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true }, o));
+    const pts = (n, fill, mat) => {
+      const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) fill(i, p, c);
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      return add(new THREE.Points(g, mat));
+    };
+    this.stars = pts(Math.round(240 * sc), (i, p, c) => {
+      const a = rnd() * 6.283, e = 0.15 + rnd() * 1.2, r = 30, b = 0.6 + rnd() * 0.4;
+      p.set([Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r * 0.8 + 2, Math.sin(a) * Math.cos(e) * r], i * 3); c.set([b, b, 1], i * 3);
+    }, pm({ size: 0.9, fog: false }));
+    this.moteN = Math.round(220 * sc); this.moteP = [];
+    this.motes = pts(this.moteN, (i, p, c) => {
+      const a = rnd() * 6.283, r = 1.3 + rnd() * 3.4;
+      this.moteP.push([a, r, rnd() * 6.283, 0.15 + rnd() * 0.35, rnd() * 3.4]);
+      p.set([Math.cos(a) * r, 0.3, Math.sin(a) * r], i * 3); c.set(rnd() < 0.3 ? [1, 0.85, 0.45] : [0.45, 1, 0.8], i * 3);
+    }, pm({ size: 0.14 }));
+    this.pN = Math.round(380 * sc); this.pPh = Array.from({ length: this.pN }, () => rnd());
+    this.precip = pts(this.pN, (i, p, c) => {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 5;
+      p.set([Math.cos(a) * r, rnd() * 5, Math.sin(a) * r], i * 3); c.set([1, 1, 1], i * 3);
+    }, pm({ size: 0.08, opacity: 0.8 }));
+    this._wk = null;
+    const bm = (map, o) => new THREE.MeshBasicMaterial(Object.assign({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }, o));
+    this.mist = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), bm(this.tex('soft'), { opacity: 0.14 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.12 + i * 0.3; return add(m); });
+    this.shafts = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 8), bm(this.tex('beam'), { side: THREE.DoubleSide, opacity: 0.08 })); const a = i * 1.571 + 0.5; m.position.set(Math.cos(a) * 3, 3.2, Math.sin(a) * 3); m.rotation.set(0, -a + 1.571, 0.32); return add(m); });
+    this.orb = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex('soft'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+
+    this.afterRebuild(S); this.ui(); this.ready = true; this.applyOn();
+    if (this._wantGyro && !(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) this.setGyro(true);
+  },
+
+  afterRebuild(S) {
+    if (!S || !S.scene) return;
+    S.scene.children.forEach(ch => {
+      if (ch === this.root || ch === this.ground) return;
+      ch.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) o.castShadow = !!this.shadowOn; });
+    });
+  },
+
+  world(S, dt, t) {
+    const h = this.hour(), k = Math.max(0, Math.min(1, (Math.sin((h - 6) * Math.PI / 12) + 0.25) / 1.25));
+    const dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18), Math.abs(h - 6)) / 1.8);
+    const W = this.W[this.weather] || this.W.clear, c = this._c || (this._c = { a: new THREE.Color(), b: new THREE.Color() });
+    c.a.setHex(0x070e14).lerp(c.b.setHex(0x16303c), k).lerp(c.b.setHex(0x3a2418), dusk * 0.5);
+    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.075 - 0.02 * k + W.fog;
+    if (this.key) { this.key.intensity = this.keyI * (0.45 + 0.7 * k); this.key.color.setHex(0x9db4ff).lerp(c.b.setHex(0xfef3c7), k).lerp(c.b.setHex(0xffb070), dusk * 0.7); }
+    if (this.amb) this.amb.intensity = this.ambI * (0.75 + 0.35 * k);
+    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x102733 : 0x0b1a23).lerp(c.b.setHex(i ? 0x35606e : 0x28505e), k * 0.8).lerp(c.b.setHex(0x5a3a30), dusk * 0.35));
+    this.stars.material.opacity = (1 - k) * 0.9;
+    const day = h >= 6 && h < 18, a = ((day ? h - 6 : h >= 18 ? h - 18 : h + 6) / 12) * Math.PI;
+    this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5, -16); this.orb.scale.setScalar(day ? 8 : 5);
+    this.orb.material.color.setHex(day ? 0xfff1c0 : 0xcfe3ff).lerp(c.b.setHex(0xff9a5a), dusk);
+    this.shafts.forEach((m, i) => { m.material.opacity = (0.03 + 0.1 * k) * (0.6 + 0.4 * Math.sin(t * 0.6 + i * 1.7)); m.material.color.setHex(0x9db4ff).lerp(c.b.setHex(0xfff1c0), k); });
+    this.mist.forEach((m, i) => { m.rotation.z += dt * (i ? -0.04 : 0.03); m.material.opacity = 0.12 + 0.06 * Math.sin(t * 0.5 + i); m.material.color.setHex(0x6fb5b0).lerp(c.b.setHex(0xe8d6c0), dusk); });
+    this.motes.material.opacity = 0.55 + (1 - k) * 0.4;
+    const MP = this.motes.geometry.attributes.position;
+    for (let i = 0; i < this.moteN; i++) {
+      const m = this.moteP[i]; m[0] += dt * m[3] * 0.4;
+      MP.setXYZ(i, Math.cos(m[0]) * m[1], 0.3 + ((m[4] + t * m[3] * 0.25) % 3.4) + Math.sin(t * 0.7 + m[2]) * 0.08, Math.sin(m[0]) * m[1]);
+    }
+    MP.needsUpdate = true;
+    if (this._wk !== this.weather) {
+      this._wk = this.weather;
+      if (W.n) { this.precip.material.color.setHex(W.c); this.precip.material.size = W.s; }
+      this.precip.geometry.setDrawRange(0, Math.min(W.n, this.pN)); this.precip.visible = W.n > 0;
+    }
+    if (W.n) {
+      const P = this.precip.geometry.attributes.position, n = Math.min(W.n, this.pN);
+      for (let i = 0; i < n; i++) {
+        let y = P.getY(i) - W.v * dt * (0.8 + this.pPh[i] * 0.5); if (y < 0) y = 5;
+        P.setXYZ(i, P.getX(i) + Math.sin(t * 0.8 + this.pPh[i] * 6.283) * W.sw * dt, y, P.getZ(i));
+      }
+      P.needsUpdate = true;
+    }
+  },
+
+  // Gọi ngay trước / sau mỗi lần vẽ: thêm độ lệch camera (con quay, rung, nhịp thở) rồi hoàn lại.
+  pre(S, dt, t) {
+    if (!this.ready || S !== this._S || !S.camera || !this.on) return;
+    this.world(S, dt, t);
+    this.tilt.x += (this._tt.x - this.tilt.x) * Math.min(1, dt * 5); this.tilt.y += (this._tt.y - this.tilt.y) * Math.min(1, dt * 5);
+    let ox = this.tilt.x * 0.55 + Math.sin(t * 0.9) * 0.012, oy = this.tilt.y * 0.35 + Math.cos(t * 1.3) * 0.01;
+    if (this.shake > 0.002) { ox += (Math.random() - 0.5) * this.shake * 0.18; oy += (Math.random() - 0.5) * this.shake * 0.18; this.shake *= Math.pow(0.02, dt); }
+    this.flash = Math.max(0, this.flash - dt * 2.4); S.renderer.toneMappingExposure = this.exp + this.flash * 1.2;
+    this._o = [ox, oy]; S.camera.position.x += ox; S.camera.position.y += oy;
+  },
+  post(S) {
+    if (this._o && S && S.camera) { S.camera.position.x -= this._o[0]; S.camera.position.y -= this._o[1]; }
+    this._o = null;
+  },
+
+  addShake(v) { if (this.on) this.shake = Math.min(1.4, this.shake + v); },
+  buzz(p) { if (this.on && this.haptic && navigator.vibrate) { try { navigator.vibrate(p); } catch (_) {} } },
+  setGyro(v) {
+    this.gyro = !!v;
+    if (this.gyro) {
+      const go = () => {
+        if (!this._gh) this._gh = e => { if (e.gamma == null) return; this._tt.x = Math.max(-1, Math.min(1, e.gamma / 35)); this._tt.y = Math.max(-1, Math.min(1, ((e.beta || 0) - 45) / 35)); };
+        window.addEventListener('deviceorientation', this._gh);
+      };
+      const D = window.DeviceOrientationEvent;
+      if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') go(); else { this.gyro = false; this.paint(); } }).catch(() => { this.gyro = false; this.paint(); });
+      else go();
+    } else {
+      if (this._gh) window.removeEventListener('deviceorientation', this._gh);
+      this._tt.x = this._tt.y = 0;
+    }
+    this.save(); this.paint();
+  },
+  applyOn() {
+    const S = this._S;
+    if (this.root) this.root.visible = this.on;
+    if (!this.on && S && S.scene && S.renderer) {
+      S.scene.fog.color.setHex(0x070e14); S.scene.fog.density = 0.065; S.renderer.toneMappingExposure = this.exp;
+      if (this.key) { this.key.intensity = this.keyI; this.key.color.setHex(0xfef3c7); }
+      if (this.amb) this.amb.intensity = this.ambI;
+      this.shake = this.flash = 0;
+    }
+    this.paint();
+  },
+  ui() {
+    const wrap = document.getElementById('stage-wrap'); if (!wrap) return;
+    const old = document.getElementById('fx4d-bar'); if (old) old.remove();
+    const bar = document.createElement('div'); bar.id = 'fx4d-bar'; bar.className = 'fx4d-bar'; this.btn = {};
+    const mk = (k, fn) => { const b = document.createElement('button'); b.className = 'fx4d-btn'; b.addEventListener('click', fn); bar.appendChild(b); this.btn[k] = b; };
+    mk('on', () => { this.on = !this.on; this.applyOn(); this.save(); });
+    mk('wx', () => { const ks = Object.keys(this.W); this.weather = ks[(ks.indexOf(this.weather) + 1) % ks.length]; this.save(); this.paint(); });
+    if (window.DeviceOrientationEvent) mk('gy', () => this.setGyro(!this.gyro));
+    if (navigator.vibrate) mk('hp', () => { this.haptic = !this.haptic; this.save(); this.paint(); this.buzz(40); });
+    wrap.appendChild(bar); this.paint();
+  },
+  paint() {
+    const b = this.btn || {}, set = (k, txt, on) => { if (b[k]) { b[k].textContent = txt; b[k].classList.toggle('on', !!on); } };
+    set('on', '4D', this.on); set('wx', (this.W[this.weather] || this.W.clear).label, this.on && this.weather !== 'clear');
+    set('gy', 'Nghiêng', this.gyro); set('hp', 'Rung', this.haptic);
+  }
+};
+
+(function (S, F) {
+  const wrap = (n, fn) => { const o = S[n]; if (typeof o !== 'function') return; S[n] = function () { const r = o.apply(this, arguments); try { fn.apply(F, arguments); } catch (_) {} return r; }; };
+  wrap('rebuildCharacter', function () { this.afterRebuild(S); });
+  wrap('lightning', function () { if (this.on) this.flash = 1; this.addShake(1); this.buzz([80, 40, 160]); });
+  wrap('skillFx', function () { this.addShake(0.35); this.buzz(24); });
+  wrap('triggerBurst', function () { this.addShake(0.7); this.buzz([30, 30, 70]); });
+})(TuTien.Scene3D, TuTien.Fx4D);

@@ -25,7 +25,15 @@ TuTien.Audio = {
     gain.gain.setValueAtTime(gainVal, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan) {
+      // Âm thanh không gian: lệch trái/phải theo góc xoay camera 3D
+      pan.pan.value = Math.sin((TuTien.Scene3D && TuTien.Scene3D.theta) || 0) * 0.6;
+      gain.connect(pan);
+      pan.connect(ctx.destination);
+    } else {
+      gain.connect(ctx.destination);
+    }
     osc.start();
     osc.stop(ctx.currentTime + duration);
   },
@@ -39,5 +47,6 @@ TuTien.Audio = {
   playThunder() {
     this.playTone(95, 0.45, 'sawtooth', 0.14);
     setTimeout(() => this.playTone(65, 0.5, 'square', 0.12), 140);
+    setTimeout(() => this.playTone(42, 0.8, 'sine', 0.16), 60);
   }
 };
