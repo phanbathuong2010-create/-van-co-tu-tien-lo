@@ -40,7 +40,7 @@ TuTien.Scene3D = {
   // 1.4.0: di chuyển nhân vật (cần điều khiển, WASD/phím mũi tên, chạm mặt đất)
   pos: { x: 0, z: 0 }, target: null, keys: { x: 0, y: 0 }, joy: { x: 0, y: 0 },
   facing: 0, walkT: 0, idle: 9, moving: false, parts: null, _kd: null, _ku: null, _down: null,
-  MOVE_R: 3.3, SPEED: 2.4,
+  MOVE_R: 3.3, SPEED: 2.4, decor: null,
 
   disposeObject3D(obj) {
     if (!obj) return;
@@ -76,6 +76,8 @@ TuTien.Scene3D = {
     }
     if (this._kd) { window.removeEventListener('keydown', this._kd); window.removeEventListener('keyup', this._ku); this._kd = this._ku = null; }
     this.keys.x = this.keys.y = this.joy.x = this.joy.y = 0; this.target = null; this.parts = null;
+    if (TuTien.World) TuTien.World.dispose();
+    this.decor = null;
     this.isDragging = false;
     this.burstFx = [];
     this.fxList = [];
@@ -177,6 +179,7 @@ TuTien.Scene3D = {
         const t = clock.getElapsedTime();
 
         this.idle = this.stepMove(dt, t) ? 0 : this.idle + dt;
+        if (TuTien.World) TuTien.World.update(this, dt, t);
         if (this.autoRotate && !this.isDragging && this.idle > 2.5) this.theta += dt * 0.28;
         this.updateCameraPos();
 
@@ -352,14 +355,16 @@ TuTien.Scene3D = {
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o));
     const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), std(0x0b1820));
+    this.decor = { floor: floor.material, rings: [], leaf: null, lamps: [], glows: [] };
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; grp.add(floor);
     [[3.35, 3.42, 6, 0xeab308, 0.45], [4.1, 4.15, 48, 0x10b981, 0.4]].forEach(([a, b, n, c, o]) => {
       const r = new THREE.Mesh(new THREE.RingGeometry(a, b, n), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide }));
-      r.rotation.x = -Math.PI / 2; r.position.y = 0.02; grp.add(r);
+      r.rotation.x = -Math.PI / 2; r.position.y = 0.02; grp.add(r); this.decor.rings.push(r.material);
     });
     const tile = std(0x1d3646, { metalness: 0.2, roughness: 0.6 });
     for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283, t = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.05, 6), tile); t.position.set(Math.cos(a) * 2.45, 0.035, Math.sin(a) * 2.45); t.rotation.y = a; grp.add(t); }
     const bam = std(0x1f7a52), node = std(0x14573a), rock = std(0x22384a, { flatShading: true });
+    this.decor.leaf = bam;
     for (let i = 0; i < 12; i++) {
       const a = rnd() * 6.283, d = 4.7 + rnd() * 1.1, h = 2.6 + rnd() * 1.8, st = new THREE.Group();
       st.position.set(Math.cos(a) * d, 0, Math.sin(a) * d);
@@ -374,10 +379,10 @@ TuTien.Scene3D = {
       const a = Math.PI / 4 + (i * Math.PI) / 2, L = new THREE.Group();
       L.position.set(Math.cos(a) * 3.9, 0, Math.sin(a) * 3.9);
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.9, 6), rock); post.position.y = 0.45;
-      const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); lamp.position.y = 1.0;
+      const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); lamp.position.y = 1.0; this.decor.lamps.push(lamp.material);
       const cap = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 6), rock); cap.position.y = 1.22;
       L.add(post, lamp, cap);
-      if (glow) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xfbbf24, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6, fog: false })); sp.scale.setScalar(1.2); sp.position.y = 1.0; L.add(sp); }
+      if (glow) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xfbbf24, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6, fog: false })); sp.scale.setScalar(1.2); sp.position.y = 1.0; L.add(sp); this.decor.glows.push(sp.material); }
       grp.add(L);
     }
     this.scene.add(grp);
@@ -506,6 +511,7 @@ TuTien.Scene3D = {
     this.particles = new THREE.Points(pGeo, pMat);
     this.scene.add(this.particles);
     this.buildDecor();
+    if (TuTien.World) TuTien.World.build(this);
   },
 
   parseHexSafe(hexStr, fallbackHex) {

@@ -9,6 +9,7 @@ Tất cả file nằm chung một cấp, `index.html` mở thẳng được từ
 - `state.js` (lưu/tải), `stats.js` (tính chỉ số), `mods.js` (ghi đè dữ liệu game).
 - `scene3d.js`: nhân vật 3D, xoay 360°, phóng to/thu nhỏ, hào quang, hiệu ứng kỹ năng và Thiên Lôi.
 - `cultivation.js` (tu luyện, Tâm Ma Kiếp, Độ Kiếp), `combat.js`, `crafting.js`, `audio.js`.
+- `world.js` (điểm tương tác, bầu trời và trang trí theo địa điểm trong cảnh 3D).
 - `render.js` (các tab), `studio.js` (Thiên Đạo Xưởng), `main.js` (khởi động, vòng lặp).
 - `tu-tien-3d.html`: bản MỘT FILE (đã nhúng sẵn CSS và JS), mở ở đâu cũng chạy được.
 - `package.json`, `tailwind.config.js`, `tailwind-input.css`, `capacitor.config.json`, `bundle-single.js`, `copy-libs.js`, `make-www.js`: công cụ build.
@@ -56,3 +57,28 @@ Dữ liệu người chơi lưu trong `localStorage` khóa `vanco_tutien_3d_v1`;
 - Khung nhân vật lớn hơn (mặc định cao hơn, camera lùi xa hơn, zoom tới 11). Nút ⤢ đổi vòng: Lớn, Toàn khung, Thu gọn.
 - Thọ nguyên theo cảnh giới: mỗi cảnh giới có `lifespan` (năm) riêng trong `REALMS` (data.js), từ 120 (Luyện Khí 1) đến 30.000 (Độ Kiếp Phi Thăng); mỗi lần đột phá cộng phần chênh lệch. Bản save cũ tự nâng thọ nguyên lên mức tối thiểu của cảnh giới; sắp hết thọ (dưới 12%) thanh trên cùng đổi đỏ và hiện số năm còn lại.
 - Chi tiết: nhân vật có tay áo vung được khi đi, đôi hài, lông mày, miệng, ấn đường, dải đai; sân khấu có nền đá, vòng trận, đá lát, rặng trúc, đá núi và đèn đá.
+
+## Bản 1.5.0
+- Thêm file phẳng `world.js` (đã đăng ký trong `index.html`, `sw.js`; bản một file tự nhúng): 5 điểm tương tác trong cảnh 3D. Bụi Linh Thảo và Mỏ Huyền Thiết cho vật phẩm (hồi lại sau 40 và 60 giây, số lượng tăng theo cảnh giới và hệ số rơi đồ); Đan Lô, Lò Rèn, Cổng Bí Cảnh mở thẳng tab Túi & Đan, Trang Bị, Bí Cảnh.
+- Đi tới gần thì hiện nút hành động ở góc dưới phải sân khấu, hoặc bấm phím E. Thời gian hồi không được lưu khi tải lại trang.
+- Màu nền đá, vòng trận, trúc và đèn đổi theo địa điểm đang đứng (bảng `THEMES` trong `world.js`, khớp id của `PLACES`).
+
+## Bản 1.6.0
+Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `data.js`, `world.js`, `render.js`, `main.js`, `state.js`, `stats.js`, `crafting.js`, `combat.js`, `mods.js`, `sw.js`, `package.json` (và `tu-tien-3d.html` được tạo lại).
+
+**1. Điểm tương tác trong cảnh 3D**
+- Bảng điểm `WORLD_SPOTS` và bảng cảnh `PLACE_THEMES` nay nằm trong `data.js` (sửa được bằng Mod, bảng `THEMES` cũ trong `world.js` đã bỏ). Mỗi địa điểm có màu trời, sương, núi xa và bộ trang trí riêng: làng quê (hàng rào, giếng, đèn lồng), tông môn (bảo tháp, cờ hiệu, bia đá), linh sơn (nấm phát sáng, tinh thể, cổ tùng), tiên trì (ao sen, cầu ngọc, đào hoa, đảo tiên lơ lửng), hư không (bia lơ lửng, tinh thạch xoay, cổng hư không, trận đồ).
+- Hái thuốc, đào quặng có xác suất rơi thêm Huyết Sâm, Ngọc Tủy, Linh Tinh (mở dần theo cảnh giới). Thời gian hồi nay được lưu theo save nên tải lại trang không hái lại được. Đan Lô, Lò Rèn, Cổng Bí Cảnh mở tab qua `TuTien.UI.openTab` (Đan Lô cuộn tới mục Luyện Đan Sư). Thêm nhiệm vụ Hái Thuốc Đào Khoáng và thành tựu Thám Hiểm Linh Mạch.
+
+**2. Nội dung cảnh giới cao**
+- 5 bí cảnh mới ở cảnh giới 12, 15, 17, 19, 21 (cách nhau 2-3 cảnh giới): Huyền Băng Hàn Uyên, Thiên Mộc Cổ Lâm, Thần Ma Cổ Chiến Trường, Cửu U Hoàng Tuyền, Cửu Thiên Lôi Trì. Mỗi nơi có 2 quái và 1 thủ lĩnh; thủ lĩnh rơi thêm nguyên liệu bậc đó (trường `drop2`/`dropRate2`).
+- 8 công pháp, 5 kỹ năng, 10 trang bị, 5 nguyên liệu bậc cao, 11 công thức đan: mỗi đan đột phá lớn từ Kim Đan trở đi (Ngưng Kim, Phá Anh, Hóa Thần, Phá Hư, Hợp Thể, Đại Thừa, Độ Kiếp) đều có công thức, dùng nguyên liệu của bí cảnh bậc trước. Thêm 2 danh hiệu (Hợp Thể, Phi Thăng) và 3 thành tựu cảnh giới.
+- Tab Túi hiện số nguyên liệu đang có / cần ở từng công thức; tab Bí Cảnh hiện nguyên liệu rơi.
+
+**3. Luân Hồi có thưởng**
+- Hết thọ nguyên: nhận Đạo Vận = (cảnh giới đạt được + 1) mũ 1,35 (làm tròn xuống, tối thiểu 1), về Luyện Khí Tầng 1 và chỉ giữ lại 1 công pháp do người chơi chọn (các công pháp khác phải tu lại, công pháp khởi đầu luôn có). Đá, túi đồ, trang bị, trận pháp, linh thú, tông môn giữ nguyên. Về lại làng Phàm Trần (trước đây có thể kẹt ở địa điểm cấp cao).
+- `state.js` thêm `daoVan`, `daoVanTotal`, `daoVanLv`, `bestRealm`, `spotReady`, `stats.rebirths`, `stats.gathers`; bản save cũ tự lấy giá trị mặc định, giá trị hỏng được sửa lại.
+- Luân Hồi Các (cuối tab Tông & Thú, có nút tắt ở tab Tu Luyện): 11 bonus vĩnh viễn mua bằng Đạo Vận (tu luyện, đột phá, sinh lực, linh lực, công, thủ, tốc độ, tâm ma, hồi phục, thọ nguyên khởi đầu, số công pháp giữ lại). Bảng `REBIRTH_BONUSES` và luật `REBIRTH_RULES` nằm trong `data.js`.
+- Diên Thọ Đan: +8% thọ nguyên của cảnh giới (tối thiểu 30 năm), tối đa gấp đôi thọ nguyên cảnh giới; có công thức từ Luyện Khí Tầng 7.
+- Nút Chuyển Sinh thủ công ở tab Tùy Chỉnh vẫn xóa tiến trình nhưng giữ Đạo Vận và bonus; chỉ hết thọ nguyên mới nhận thêm Đạo Vận.
+- Mod: bảng `WORLD_SPOTS`, `PLACE_THEMES`, `REBIRTH_BONUSES` có thể sửa trong Thiên Đạo Xưởng. Nếu trước đây đã lưu mod cho `ARTS`, `DUNGEONS`... thì bảng mod đó ghi đè nội dung mới; bấm đặt lại bảng để dùng bản gốc.

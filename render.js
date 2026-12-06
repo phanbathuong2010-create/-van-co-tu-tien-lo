@@ -69,6 +69,81 @@ TuTien.UI = {
     ov.classList.remove('flex');
   },
 
+  // Mở một tab (điểm tương tác 3D dùng hàm này), cuộn tới mục có id `anchorId` nếu có.
+  openTab(tab, anchorId) {
+    TuTien.State.currentTab = tab;
+    this.updateNav();
+    this.renderCurrentTab();
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    main.scrollTop = 0;
+    const el = anchorId ? document.getElementById(anchorId) : null;
+    if (el) main.scrollTop = Math.max(0, el.getBoundingClientRect().top - main.getBoundingClientRect().top - 6);
+  },
+
+  // Tên các nguyên liệu rơi từ một bí cảnh (quái thường và thủ lĩnh), để người chơi biết đi đâu lấy gì.
+  dropNames(d) {
+    const D = TuTien.DATA, seen = [];
+    [].concat(d.enemies || [], d.boss ? [d.boss] : []).forEach(e => {
+      [e.drop, e.drop2].forEach(id => {
+        if (id && id !== 'yeu_dan_co' && !seen.includes(id)) seen.push(id);
+      });
+    });
+    return seen.map(id => this.escapeHtml((D.ITEMS[id] || {}).name || id)).join(', ') || 'Yêu Đan Thượng Cổ';
+  },
+
+  // Giá trị hiện có của một bonus Đạo Vận ở cấp n.
+  dvText(b, n) {
+    const v = (Number(b.per) || 0) * n;
+    if (b.fmt === 'pct') return `+${Math.round(v * 100)}%`;
+    if (b.fmt === 'pt') return `+${Math.round(v)}%`;
+    if (b.fmt === 'yr') return `+${Math.round(v)} năm`;
+    return `+${Math.round(v)}`;
+  },
+
+  // Luân Hồi Các: màn hình mua bonus vĩnh viễn bằng Đạo Vận.
+  renderLuanHoi() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const lvMap = s.daoVanLv || {};
+    const keepN = TuTien.Stats.keepSlots(s);
+    const best = D.REALMS[Math.min(D.REALMS.length - 1, Math.max(s.bestRealm || 0, s.realmIdx))] || D.REALMS[0];
+    const rebirths = (s.stats && s.stats.rebirths) || 0;
+    return `
+      <section id="sec-luanhoi" class="jade-card gold-border p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="han text-sm font-bold text-amber-400">Luân Hồi Các</h2>
+            <p class="text-[11px] text-slate-400">Kiếp thứ ${rebirths + 1} · Đã Luân Hồi ${rebirths} lần · Cao nhất: ${this.escapeHtml(best.name)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] text-slate-400">Đạo Vận</div>
+            <div class="text-base font-bold text-amber-300">${(s.daoVan || 0).toLocaleString('vi-VN')}</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">Khi thọ nguyên cạn, đạo hữu về Luyện Khí Tầng 1, nhận Đạo Vận theo cảnh giới đạt được và chỉ giữ lại <b class="text-amber-300">${keepN}</b> công pháp (các công pháp khác phải tu lại). Nếu hết thọ lúc này: <b class="text-amber-300">+${TuTien.Stats.daoVanGain(s.realmIdx)} Đạo Vận</b>. Bonus mua ở đây giữ vĩnh viễn qua mọi kiếp.</p>
+        <div class="space-y-1.5">
+          ${(D.REBIRTH_BONUSES || []).map(b => {
+            const lv = Math.min(b.maxLv, lvMap[b.id] || 0);
+            const isMax = lv >= b.maxLv;
+            const cost = TuTien.Systems.daoVanCost(b, lv);
+            const can = s.custom.godMode || (s.daoVan || 0) >= cost;
+            return `
+              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-100">${this.escapeHtml(b.name)} <span class="text-emerald-400">(${lv}/${b.maxLv})</span></div>
+                  <div class="text-[10px] text-slate-400">${this.escapeHtml(b.desc)}</div>
+                  <div class="text-[10px] text-amber-300">Hiện có: ${lv > 0 ? this.dvText(b, lv) : 'chưa có'}</div>
+                </div>
+                <button data-dv="${b.id}" ${isMax ? 'disabled' : ''} class="dv-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${isMax ? 'bg-slate-800 text-emerald-400 cursor-not-allowed' : can ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">${isMax ? 'Viên Mãn' : `Mua (${cost})`}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `;
+  },
+
   updateHUD() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
@@ -176,6 +251,16 @@ TuTien.UI = {
           <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Phòng Ngự</div><div class="text-xs font-bold text-sky-300">${stats.def.toLocaleString('vi-VN')}</div></div>
           <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Tốc Độ</div><div class="text-xs font-bold text-emerald-300">${stats.spd}</div></div>
           <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Ngộ/Cơ</div><div class="text-xs font-bold text-purple-300">${s.comprehension}/${s.luck}</div></div>
+        </div>
+      </section>
+
+      <section class="jade-card p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-xs font-bold text-amber-400 uppercase">Luân Hồi · Kiếp ${((s.stats && s.stats.rebirths) || 0) + 1}</h3>
+            <div class="text-[11px] text-slate-400">Đạo Vận: <b class="text-amber-300">${(s.daoVan || 0).toLocaleString('vi-VN')}</b> · Hết thọ ở cảnh giới này nhận <b class="text-amber-300">+${TuTien.Stats.daoVanGain(s.realmIdx)}</b></div>
+          </div>
+          <button id="btn-open-luanhoi" class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950">Luân Hồi Các</button>
         </div>
       </section>
 
@@ -362,10 +447,13 @@ TuTien.UI = {
         </div>
       </section>
 
-      <section class="jade-card p-3.5 space-y-2">
+      <section id="sec-alchemy" class="jade-card p-3.5 space-y-2">
         <h2 class="han text-sm font-bold text-amber-400">Luyện Đan Sư</h2>
-        ${D.ALCHEMY_RECIPES.map(r => {
-          const reqStr = Object.entries(r.req).map(([k, v]) => `${D.ITEMS[k].name} x${v}`).join(' + ');
+        ${D.ALCHEMY_RECIPES.slice().sort((a, b) => a.minRealm - b.minRealm).map(r => {
+          const reqStr = Object.entries(r.req).map(([k, v]) => {
+            const have = s.bag[k] || 0;
+            return `<span class="${have >= v ? 'text-emerald-300' : 'text-rose-300'}">${this.escapeHtml((D.ITEMS[k] || {}).name || k)} ${have}/${v}</span>`;
+          }).join(' + ');
           const rate = s.custom.godMode ? 100 : Math.min(99, r.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0));
           const realmOk = s.realmIdx >= r.minRealm || s.custom.godMode;
           return `
@@ -443,10 +531,11 @@ TuTien.UI = {
         <h2 class="han text-sm font-bold text-rose-400">Bí Cảnh Thí Luyện</h2>
         ${D.DUNGEONS.map(d => `
           <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
-            <div>
+            <div class="min-w-0">
               <div class="text-xs font-bold text-slate-100">${d.name}</div>
               <div class="text-[10px] text-slate-400">${d.desc}</div>
-              <div class="text-[10px] text-amber-400 mt-0.5">Khuyến nghị: ${D.REALMS[d.recRealm].name}</div>
+              <div class="text-[10px] mt-0.5 ${s.realmIdx < d.recRealm ? 'text-rose-400' : 'text-amber-400'}">Khuyến nghị: ${D.REALMS[d.recRealm].name}</div>
+              <div class="text-[10px] text-slate-500">Rơi: ${this.dropNames(d)}</div>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
               <button data-dungeon="${d.id}" class="dg-btn px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white">Vào</button>
@@ -549,6 +638,8 @@ TuTien.UI = {
           </div>
         `).join('')}
       </section>
+
+      ${this.renderLuanHoi()}
     `;
   },
 
@@ -767,6 +858,8 @@ TuTien.UI = {
     document.querySelectorAll('.fm-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.activateFormation(b.dataset.fm)));
     document.querySelectorAll('.pet-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.adoptPet(b.dataset.pet)));
     document.querySelectorAll('.sect-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.joinSect(b.dataset.sect)));
+    document.querySelectorAll('.dv-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.buyDaoVan(b.dataset.dv)));
+    on('btn-open-luanhoi', () => this.openTab('extra', 'sec-luanhoi'));
 
     const scaleInput = document.getElementById('cust-scale');
     if (scaleInput) {
@@ -864,12 +957,13 @@ TuTien.UI = {
     });
 
     on('btn-reset-save', () => {
-      this.openModal('Xác Nhận Chuyển Sinh', '<p class="text-xs text-rose-300">Reset toàn bộ tiến trình để bắt đầu kiếp mới?</p>', [
+      this.openModal('Xác Nhận Chuyển Sinh', '<p class="text-xs text-rose-300">Reset toàn bộ tiến trình để bắt đầu kiếp mới?</p><p class="text-[11px] text-slate-400 mt-2">Đạo Vận và các bonus vĩnh viễn ở Luân Hồi Các được giữ lại. Chuyển sinh thủ công không nhận thêm Đạo Vận; chỉ khi hết thọ nguyên mới được.</p>', [
         { label: 'Chuyển Sinh', cls: 'bg-rose-600 text-white', onClick: () => {
           const old = TuTien.State.data;
           TuTien.State.data = TuTien.State.createInitial(old.name);
           TuTien.State.data.custom = old.custom;
           TuTien.State.data.appearance = old.appearance;
+          TuTien.State.carryLegacy(old);
           TuTien.Scene3D.rebuildCharacter();
           TuTien.State.activeBattle = null;
           TuTien.State.save();

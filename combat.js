@@ -91,11 +91,13 @@ TuTien.Combat = {
       s.stats.kills = (s.stats.kills || 0) + 1;
       if (s.sect) s.sectContribution += b.isBoss ? 30 : 8;
 
+      // Mỗi quái rơi tối đa hai món: drop/dropRate và (bí cảnh cảnh giới cao) drop2/dropRate2.
       let dropMsg = '';
-      if (Math.random() <= enemy.dropRate + s.luck * 0.004) {
-        s.bag[enemy.drop] = (s.bag[enemy.drop] || 0) + 1;
-        dropMsg = ` + 1 ${(D.ITEMS[enemy.drop] || {}).name || enemy.drop}`;
-      }
+      [[enemy.drop, enemy.dropRate], [enemy.drop2, enemy.dropRate2]].forEach(([id, rate]) => {
+        if (!id || !(Math.random() <= rate + s.luck * 0.004)) return;
+        s.bag[id] = (s.bag[id] || 0) + 1;
+        dropMsg += ` + 1 ${(D.ITEMS[id] || {}).name || id}`;
+      });
       b.logs.unshift(`<span class="text-emerald-300 font-bold">Chiến thắng! +${stonesWon} Linh thạch, +${enemy.rewardXp} Tu vi${dropMsg}.</span>`);
       TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');
       TuTien.State.save();

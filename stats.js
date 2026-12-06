@@ -1,6 +1,29 @@
 window.TuTien = window.TuTien || {};
 
 TuTien.Stats = {
+  // 1.6.0: cộng dồn bonus Đạo Vận đã mua (cấp x per, tối đa maxLv). Bảng REBIRTH_BONUSES nằm trong data.js.
+  daoVan(s) {
+    const out = { xpPct: 0, hpPct: 0, mpPct: 0, atkPct: 0, defPct: 0, spdPct: 0, breakFlat: 0, karmaCut: 0, regen: 0, lifeStart: 0, keepArts: 0 };
+    const lv = (s && s.daoVanLv) || {};
+    (TuTien.DATA.REBIRTH_BONUSES || []).forEach(b => {
+      const n = Math.min(b.maxLv || 0, Math.max(0, Math.floor(Number(lv[b.id])) || 0));
+      if (n > 0 && Object.prototype.hasOwnProperty.call(out, b.stat)) out[b.stat] += (Number(b.per) || 0) * n;
+    });
+    return out;
+  },
+
+  // Đạo Vận nhận được khi Luân Hồi, theo cảnh giới đạt được lúc hết thọ.
+  daoVanGain(realmIdx) {
+    const R = TuTien.DATA.REBIRTH_RULES || {};
+    return Math.max(1, Math.floor(Math.pow(Math.max(0, realmIdx) + 1, R.gainPow || 1.35)));
+  },
+
+  // Số công pháp được giữ lại khi Luân Hồi.
+  keepSlots(s) {
+    const R = TuTien.DATA.REBIRTH_RULES || {};
+    return Math.max(1, Math.floor((R.baseKeep == null ? 1 : R.baseKeep) + this.daoVan(s).keepArts));
+  },
+
   getDerived() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
@@ -9,15 +32,16 @@ TuTien.Stats = {
     const talent = D.TALENTS.find(t => t.id === s.talentId) || D.TALENTS[0];
     const title = D.TITLES.find(t => t.id === s.titleId) || D.TITLES[0];
     const place = D.PLACES.find(p => p.id === s.placeId) || D.PLACES[0];
+    const dao = this.daoVan(s);
 
     let maxHp = realm.hp;
     let maxMp = realm.mp;
     let atk = realm.atk + (title.bonus.atk || 0);
     let def = realm.def + (title.bonus.def || 0);
     let spd = realm.spd + (title.bonus.spd || 0);
-    let artXpMult = 1.0 + (title.bonus.xpPct || 0);
-    let karmaCut = 0;
-    let regen = 0;
+    let artXpMult = 1.0 + (title.bonus.xpPct || 0) + dao.xpPct;
+    let karmaCut = dao.karmaCut;
+    let regen = dao.regen;
 
     // Công pháp
     for (const art of D.ARTS) {
@@ -89,6 +113,13 @@ TuTien.Stats = {
       }
     }
 
+    // Đạo Vận: bonus vĩnh viễn từ Luân Hồi (tu vi, tâm ma, hồi phục đã cộng ở trên)
+    if (dao.atkPct) atk = Math.round(atk * (1 + dao.atkPct));
+    if (dao.defPct) def = Math.round(def * (1 + dao.defPct));
+    if (dao.spdPct) spd = Math.round(spd * (1 + dao.spdPct));
+    if (dao.hpPct) maxHp = Math.round(maxHp * (1 + dao.hpPct));
+    if (dao.mpPct) maxMp = Math.round(maxMp * (1 + dao.mpPct));
+
     const basePerSec = 2.5 * (1 + s.realmIdx * 0.5);
     const compMult = 1 + s.comprehension * 0.015;
     const medMult = s.isMeditating ? 1.5 : 0.7;
@@ -97,11 +128,11 @@ TuTien.Stats = {
 
     // Tỷ lệ đột phá tính theo độ khó của cảnh giới SẮP VÀO (khớp với Độ Kiếp của cảnh giới đó)
     const nxt = D.REALMS[s.realmIdx + 1] || realm;
-    const rawBreakRate = nxt.baseRate + root.rateBonus + (s.comprehension * 0.25) + (talent.breakBonus || 0) + s.breakBonus - s.karma;
+    const rawBreakRate = nxt.baseRate + root.rateBonus + (s.comprehension * 0.25) + (talent.breakBonus || 0) + s.breakBonus + dao.breakFlat - s.karma;
     const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
 
     return {
-      realm, root, talent, title, place, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate,
+      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate,
       nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
     };
   }

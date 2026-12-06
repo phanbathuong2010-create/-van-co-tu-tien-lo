@@ -4,7 +4,8 @@ window.TuTien = window.TuTien || {};
 TuTien.Mods = {
   KEY: 'vanco_tutien_3d_mods_v1',
   TABLES: ['REALMS', 'ARTS', 'SKILLS', 'ITEMS', 'EQUIP_TEMPLATES', 'ALCHEMY_RECIPES', 'FORMATIONS', 'PETS',
-    'SECTS', 'DUNGEONS', 'QUESTS', 'ACHIEVEMENTS', 'TALENTS', 'TITLES', 'PLACES', 'ROOT_QUALITIES', 'ELEMENTS', 'DEMONS'],
+    'SECTS', 'DUNGEONS', 'QUESTS', 'ACHIEVEMENTS', 'TALENTS', 'TITLES', 'PLACES', 'ROOT_QUALITIES', 'ELEMENTS', 'DEMONS',
+    'WORLD_SPOTS', 'PLACE_THEMES', 'REBIRTH_BONUSES'],
   defaults: {},
 
   read() {

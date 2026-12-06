@@ -72,7 +72,13 @@ TuTien.State = {
         lenh_bai_tong: 1,
         yeu_dan_co: 0
       },
-      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0 },
+      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0, gathers: 0, rebirths: 0 },
+      // 1.6.0: Luân Hồi. Đạo Vận hiện có / tổng đã nhận, cấp từng bonus vĩnh viễn, cảnh giới cao nhất từng đạt, thời điểm điểm tương tác 3D mọc lại
+      daoVan: 0,
+      daoVanTotal: 0,
+      daoVanLv: {},
+      bestRealm: 0,
+      spotReady: {},
       questTier: {},
       achievements: {},
       custom: {
@@ -109,9 +115,41 @@ TuTien.State = {
       custom: { ...base.custom, ...(parsed.custom || {}) },
       logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.slice(0, 30) : base.logs
     };
+    // 1.6.0: bản save cũ chưa có các trường Luân Hồi nên lấy mặc định; giá trị hỏng thì sửa lại.
+    const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+    ['daoVan', 'daoVanTotal', 'bestRealm'].forEach(k => {
+      const v = Math.floor(Number(out[k]));
+      out[k] = Number.isFinite(v) && v > 0 ? v : 0;
+    });
+    out.daoVanLv = {};
+    if (isObj(parsed.daoVanLv)) {
+      Object.keys(parsed.daoVanLv).forEach(k => {
+        const v = Math.floor(Number(parsed.daoVanLv[k]));
+        if (Number.isFinite(v) && v > 0) out.daoVanLv[k] = v;
+      });
+    }
+    out.spotReady = {};
+    if (isObj(parsed.spotReady)) {
+      Object.keys(parsed.spotReady).forEach(k => {
+        const v = Number(parsed.spotReady[k]);
+        if (Number.isFinite(v) && v > 0) out.spotReady[k] = v;
+      });
+    }
     const rl = (TuTien.DATA.REALMS[out.realmIdx] || TuTien.DATA.REALMS[0]).lifespan || 0;
     if (!(out.maxAge >= rl)) out.maxAge = rl;
     return out;
+  },
+
+  // Giữ phần "vĩnh viễn" (Đạo Vận, bonus, số kiếp) khi bắt đầu nhân vật mới: this.data là nhân vật mới, prev là nhân vật cũ.
+  carryLegacy(prev) {
+    const s = this.data;
+    ['daoVan', 'daoVanTotal', 'bestRealm'].forEach(k => { s[k] = Math.max(0, Math.floor(Number(prev[k])) || 0); });
+    s.daoVanLv = { ...(prev.daoVanLv || {}) };
+    s.stats.rebirths = (prev.stats && prev.stats.rebirths) || 0;
+    const st = TuTien.Stats.getDerived();
+    s.maxAge += st.dao.lifeStart;
+    s.hp = st.maxHp;
+    s.mp = st.maxMp;
   },
 
   save() {

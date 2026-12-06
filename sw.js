@@ -1,7 +1,7 @@
-const CACHE = 'vanco-tutien-3d-v6';
+const CACHE = 'vanco-tutien-3d-v8';
 const SHELL = [
   './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
-  './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js',
+  './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js', './world.js',
   './cultivation.js', './combat.js', './crafting.js', './render.js', './studio.js', './main.js',
   './icon-192.png', './icon-512.png'
 ];

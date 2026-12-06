@@ -162,6 +162,19 @@ TuTien.Systems = {
       s.bag[itemId] -= 1;
       s.comprehension += item.val;
       TuTien.UI.toast(`Ngộ tính tăng +${item.val}!`, 'sky');
+    } else if (item.effect === 'life') {
+      // Diên Thọ Đan: cộng val x thọ nguyên của cảnh giới (ít nhất 30 năm), tối đa gấp đôi thọ nguyên cảnh giới.
+      const life = stats.realm.lifespan || 0;
+      const cap = Math.round(life * 2);
+      if (s.maxAge >= cap && !s.custom.godMode) {
+        TuTien.UI.toast(`Thọ nguyên đã chạm giới hạn của cảnh giới (${cap.toLocaleString('vi-VN')} năm). Hãy đột phá để kéo dài thêm!`, 'amber');
+        return;
+      }
+      s.bag[itemId] -= 1;
+      const gain = Math.max(1, Math.min(Math.max(30, Math.round(life * item.val)), s.custom.godMode ? Infinity : cap - s.maxAge));
+      s.maxAge += gain;
+      TuTien.State.addLog(`Dùng ${item.name}, thọ nguyên +${gain.toLocaleString('vi-VN')} năm.`, 'good');
+      TuTien.UI.toast(`Thọ nguyên +${gain.toLocaleString('vi-VN')} năm!`, 'emerald');
     }
 
     TuTien.State.save();
@@ -295,6 +308,36 @@ TuTien.Systems = {
     s.xp = Math.min(stats.realm.reqXp, s.xp + xpReward);
     s.questTier[questId] = tier + 1;
     TuTien.UI.toast(`Hoàn thành ${q.name}: +${stoneReward} Đá, +${xpReward} Tu vi!`, 'amber');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  // 1.6.0: giá cấp kế của một bonus Đạo Vận = cost[0] + cost[1] x cấp hiện tại.
+  daoVanCost(b, lv) {
+    const c = b.cost || [1, 1];
+    return Math.max(1, Math.round((c[0] || 1) + (c[1] || 0) * lv));
+  },
+
+  buyDaoVan(bonusId) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const b = (D.REBIRTH_BONUSES || []).find(x => x.id === bonusId);
+    if (!b) return;
+    const lv = (s.daoVanLv && s.daoVanLv[bonusId]) || 0;
+    if (lv >= b.maxLv) {
+      TuTien.UI.toast(`${b.name} đã đạt cấp tối đa!`, 'amber');
+      return;
+    }
+    const cost = this.daoVanCost(b, lv);
+    if ((s.daoVan || 0) < cost && !s.custom.godMode) {
+      TuTien.UI.toast(`Cần ${cost} Đạo Vận (hiện có ${s.daoVan || 0})!`, 'rose');
+      return;
+    }
+    if (!s.custom.godMode) s.daoVan -= cost;
+    s.daoVanLv = { ...(s.daoVanLv || {}), [bonusId]: lv + 1 };
+    TuTien.State.addLog(`Lĩnh ngộ ${b.name} lên cấp ${lv + 1}.`, 'good');
+    TuTien.UI.toast(`${b.name} lên cấp ${lv + 1}!`, 'amber');
+    TuTien.Scene3D.triggerBurst(0xfacc15, 2.2);
     TuTien.State.save();
     TuTien.UI.renderAll();
   },

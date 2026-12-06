@@ -4,6 +4,11 @@ TuTien.Main = {
   loopTimer: null,
   tickCount: 0,
   started: false,
+  rebirthing: false, // đang chờ người chơi chọn công pháp giữ lại khi Luân Hồi (game tạm dừng)
+  RB_TITLE: 'Luân Hồi · Chọn Công Pháp Giữ Lại',
+  _rbOwned: null,
+  _rbKeepN: 1,
+  rbPick: [],
 
   init() {
     if (this.started) return;
@@ -56,6 +61,7 @@ TuTien.Main = {
 
   // Bế quan ngoại tuyến: tối đa 8 giờ, hiệu suất 50%, không tính tuổi.
   applyOffline() {
+    if (this.rebirthing) return;
     const s = TuTien.State.data;
     const sec = Math.min(8 * 3600, (Date.now() - (s.lastTick || Date.now())) / 1000);
     if (sec < 120) return;
@@ -72,54 +78,176 @@ TuTien.Main = {
 
   startLoop() {
     if (this.loopTimer) clearInterval(this.loopTimer);
-    this.loopTimer = setInterval(() => {
-      try {
-        const D = TuTien.DATA;
-        const s = TuTien.State.data;
-        const stats = TuTien.Stats.getDerived();
+    this.loopTimer = setInterval(() => this.tick(), 1000);
+  },
 
-        if (s.xp < stats.realm.reqXp) {
-          s.xp = Math.min(stats.realm.reqXp, s.xp + stats.xpPerSec);
-        }
+  // Mỗi giây: tu vi, hồi phục, tuổi thọ (hết thọ nguyên thì Luân Hồi), tự đột phá, lưu.
+  tick() {
+    try {
+      const D = TuTien.DATA;
+      const s = TuTien.State.data;
+      if (this.rebirthing) { this.keepRebirthModal(); return; }
+      const stats = TuTien.Stats.getDerived();
 
-        if (!TuTien.State.activeBattle) {
-          if (s.hp < stats.maxHp) s.hp = Math.min(stats.maxHp, s.hp + stats.maxHp * 0.02 * stats.regenMult);
-          if (s.mp < stats.maxMp) s.mp = Math.min(stats.maxMp, s.mp + stats.maxMp * 0.03);
-        }
-
-        s.age += 1 / 60;
-        if (s.maxAge < (stats.realm.lifespan || 0)) s.maxAge = stats.realm.lifespan;
-        if (s.age >= s.maxAge && !s.custom.godMode) {
-          s.age = 18;
-          s.maxAge = D.REALMS[0].lifespan;
-          s.realmIdx = 0;
-          s.xp = 0;
-          s.titleId = 'tan_tu';
-          s.karma = 0;
-          s.breakBonus = 0;
-          TuTien.State.activeBattle = null;
-          s.hp = D.REALMS[0].hp;
-          s.mp = D.REALMS[0].mp;
-          TuTien.State.addLog('Thọ nguyên cạn kiệt, tự động chuyển sinh!', 'bad');
-          TuTien.State.save();
-          TuTien.Scene3D.rebuildCharacter();
-          TuTien.UI.toast('Thọ nguyên cạn! Đã chuyển sinh.', 'rose');
-          TuTien.UI.renderAll();
-        } else {
-          TuTien.UI.updateHUD();
-        }
-
-        const next = D.REALMS[s.realmIdx + 1];
-        if (s.custom.autoBreakthrough && next && !next.major && s.karma < 20 && s.xp >= stats.realm.reqXp) {
-          TuTien.Cultivation.breakthrough();
-        }
-
-        this.tickCount += 1;
-        if (this.tickCount % 4 === 0) TuTien.State.save();
-      } catch (e) {
-        console.error(e);
+      if (s.xp < stats.realm.reqXp) {
+        s.xp = Math.min(stats.realm.reqXp, s.xp + stats.xpPerSec);
       }
-    }, 1000);
+
+      if (!TuTien.State.activeBattle) {
+        if (s.hp < stats.maxHp) s.hp = Math.min(stats.maxHp, s.hp + stats.maxHp * 0.02 * stats.regenMult);
+        if (s.mp < stats.maxMp) s.mp = Math.min(stats.maxMp, s.mp + stats.maxMp * 0.03);
+      }
+
+      s.age += 1 / 60;
+      if (s.maxAge < (stats.realm.lifespan || 0)) s.maxAge = stats.realm.lifespan;
+      if (s.age >= s.maxAge && !s.custom.godMode) {
+        this.beginRebirth();
+        return;
+      }
+      TuTien.UI.updateHUD();
+
+      const next = D.REALMS[s.realmIdx + 1];
+      if (s.custom.autoBreakthrough && next && !next.major && s.karma < 20 && s.xp >= stats.realm.reqXp) {
+        TuTien.Cultivation.breakthrough();
+      }
+
+      this.tickCount += 1;
+      if (this.tickCount % 4 === 0) TuTien.State.save();
+    } catch (e) {
+      console.error(e);
+    }
+  },
+
+  // ---------- Luân Hồi (hết thọ nguyên) ----------
+  // Cộng Đạo Vận theo cảnh giới đạt được, về Luyện Khí Tầng 1 và chỉ giữ lại một số công pháp (người chơi chọn).
+  beginRebirth() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const keepN = TuTien.Stats.keepSlots(s);
+    TuTien.State.activeBattle = null;
+    const owned = D.ARTS.filter(a => (s.arts[a.id] || 0) > 0)
+      .sort((a, b) => (s.arts[b.id] - s.arts[a.id]) || (b.minRealm - a.minRealm));
+    // Ít công pháp hơn số được giữ thì giữ hết, không cần chọn.
+    if (owned.length <= keepN) { this.finishRebirth(owned.map(a => a.id)); return; }
+    this.rebirthing = true;
+    this._rbOwned = owned.map(a => a.id);
+    this._rbKeepN = keepN;
+    this.rbPick = this._rbOwned.slice(0, keepN); // mặc định chọn các công pháp cấp cao nhất
+    this.openRebirthModal();
+  },
+
+  openRebirthModal() {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const U = TuTien.UI;
+    const keepN = this._rbKeepN;
+    const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
+    const gain = TuTien.Stats.daoVanGain(s.realmIdx);
+    const rows = this._rbOwned.map(id => {
+      const a = D.ARTS.find(x => x.id === id);
+      return `<button data-keep="${id}" class="rb-art w-full text-left px-2.5 py-2 rounded-lg border text-xs"><span class="font-bold">${U.escapeHtml(a.name)}</span> <span class="opacity-70">· Tầng ${s.arts[id]}/${a.maxLv}</span></button>`;
+    }).join('');
+    U.openModal(this.RB_TITLE, `
+      <div class="space-y-2">
+        <p class="text-xs text-rose-300">Thọ nguyên đã cạn, đạo hữu bước vào Luân Hồi.</p>
+        <p class="text-[11px] text-slate-300">Cảnh giới đạt được: <b class="text-amber-300">${U.escapeHtml(realm.name)}</b>, nhận <b class="text-amber-300">+${gain} Đạo Vận</b>.</p>
+        <p class="text-[11px] text-slate-400">Chọn <b class="text-amber-300">${keepN}</b> công pháp để giữ lại, các công pháp còn lại phải tu lại từ đầu. Đã chọn: <b id="rb-count" class="text-amber-300">0</b>/${keepN}</p>
+        <div class="space-y-1.5">${rows}</div>
+      </div>
+    `, [{ label: 'Xác Nhận Luân Hồi', cls: 'bg-amber-500 text-slate-950', onClick: () => this.confirmRebirth() }]);
+    const x = document.getElementById('modal-close-x');
+    if (x) x.style.display = 'none'; // phải chọn xong mới được đóng
+    const paint = () => {
+      document.querySelectorAll('#modal-body .rb-art').forEach(b => {
+        const on = this.rbPick.includes(b.dataset.keep);
+        b.className = 'rb-art w-full text-left px-2.5 py-2 rounded-lg border text-xs ' + (on ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-[#070c10] border-slate-700 text-slate-200');
+      });
+      const c = document.getElementById('rb-count');
+      if (c) c.textContent = this.rbPick.length;
+    };
+    document.querySelectorAll('#modal-body .rb-art').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.keep;
+      const i = this.rbPick.indexOf(id);
+      if (i >= 0) this.rbPick.splice(i, 1);
+      else if (this.rbPick.length < keepN) this.rbPick.push(id);
+      else if (keepN === 1) this.rbPick = [id];
+      else { U.toast(`Chỉ giữ được ${keepN} công pháp, hãy bỏ chọn một công pháp trước.`, 'amber'); return; }
+      paint();
+    }));
+    paint();
+  },
+
+  // Hộp thoại chọn công pháp không được thoát khi chưa chọn: nếu bị đóng hoặc bị hộp thoại khác che thì mở lại.
+  keepRebirthModal() {
+    const ov = document.getElementById('modal-overlay');
+    const ti = document.getElementById('modal-title');
+    const open = ov && !ov.classList.contains('hidden') && ti && ti.textContent === this.RB_TITLE;
+    if (!open && this._rbOwned) this.openRebirthModal();
+  },
+
+  confirmRebirth() {
+    const need = Math.min(this._rbKeepN, (this._rbOwned || []).length);
+    if (this.rbPick.length !== need) {
+      TuTien.UI.toast(`Hãy chọn đủ ${need} công pháp để giữ lại.`, 'amber');
+      return;
+    }
+    this.finishRebirth(this.rbPick.slice());
+  },
+
+  finishRebirth(keepIds) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const U = TuTien.UI;
+    const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
+    const gain = TuTien.Stats.daoVanGain(s.realmIdx);
+    const kept = {};
+    keepIds.forEach(id => { if ((s.arts[id] || 0) > 0) kept[id] = s.arts[id]; });
+    const keptNames = Object.keys(kept).map(id => (D.ARTS.find(a => a.id === id) || {}).name || id);
+
+    s.daoVan = (s.daoVan || 0) + gain;
+    s.daoVanTotal = (s.daoVanTotal || 0) + gain;
+    s.bestRealm = Math.max(s.bestRealm || 0, s.realmIdx);
+    s.stats.rebirths = (s.stats.rebirths || 0) + 1;
+
+    // Kiếp mới: Luyện Khí Tầng 1, chỉ còn công pháp khởi đầu và các công pháp được giữ lại.
+    // Đá, túi đồ, trang bị, trận pháp, linh thú, tông môn giữ nguyên như trước.
+    s.arts = Object.assign({ dan_khi_quyet: 1 }, kept);
+    s.age = 18;
+    s.maxAge = D.REALMS[0].lifespan + TuTien.Stats.daoVan(s).lifeStart;
+    s.realmIdx = 0;
+    s.xp = 0;
+    s.titleId = 'tan_tu';
+    s.karma = 0;
+    s.breakBonus = 0;
+    s.placeId = 'thon';
+    TuTien.State.activeBattle = null;
+    const st = TuTien.Stats.getDerived();
+    s.hp = st.maxHp;
+    s.mp = st.maxMp;
+
+    this.rebirthing = false;
+    this._rbOwned = null;
+    this.rbPick = [];
+    const x = document.getElementById('modal-close-x');
+    if (x) x.style.display = '';
+
+    TuTien.State.addLog(`Thọ nguyên cạn kiệt ở ${realm.name}, Luân Hồi nhận +${gain} Đạo Vận.`, 'bad');
+    TuTien.State.save();
+    TuTien.Scene3D.rebuildCharacter();
+    TuTien.Scene3D.triggerBurst(0xfacc15, 3);
+    U.toast(`Luân Hồi! +${gain} Đạo Vận.`, 'amber');
+    U.renderAll();
+    U.openModal('Luân Hồi Chuyển Thế', `
+      <div class="space-y-2 text-center">
+        <p class="text-xs text-slate-300">Kiếp trước khép lại ở <b class="text-amber-300">${U.escapeHtml(realm.name)}</b>.</p>
+        <p class="text-sm font-bold text-amber-300">+${gain} Đạo Vận <span class="text-[11px] font-normal text-slate-400">(hiện có ${s.daoVan.toLocaleString('vi-VN')})</span></p>
+        <p class="text-[11px] text-slate-400">Giữ lại: ${keptNames.length ? U.escapeHtml(keptNames.join(', ')) : 'không có công pháp nào'}.</p>
+        <p class="text-[11px] text-slate-500">Kiếp thứ ${s.stats.rebirths + 1} bắt đầu. Vào Luân Hồi Các để mua bonus vĩnh viễn.</p>
+      </div>
+    `, [
+      { label: 'Luân Hồi Các', cls: 'bg-amber-500 text-slate-950', onClick: () => { U.closeModal(); U.openTab('extra', 'sec-luanhoi'); } },
+      { label: 'Đóng', cls: 'bg-slate-700 text-white', onClick: () => U.closeModal() }
+    ]);
   }
 };
 
