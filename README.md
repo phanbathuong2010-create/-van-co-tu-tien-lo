@@ -49,3 +49,10 @@ Dữ liệu người chơi lưu trong `localStorage` khóa `vanco_tutien_3d_v1`;
 - Đồ họa: tone mapping ACES, bóng đổ mềm, núi xa, trăng/mặt trời, tia sáng, sương mù, đom đóm linh khí.
 - "4D" = 3D + thời gian thực (ngày/hoàng hôn/đêm theo đồng hồ máy) + giác quan: thời tiết (Hoa/Mưa/Tuyết), nghiêng máy bằng con quay, rung màn hình + rung điện thoại khi Thiên Lôi, kỹ năng, đột phá.
 - Thanh nút 4D ở góc trên trái sân khấu: bật/tắt 4D, đổi thời tiết, Nghiêng, Rung (lưu ở `vanco_tutien_3d_fx4d_v1`). Đặt `TuTien.Fx4D.forceHour = 21` trong console để thử giờ khác.
+
+## Bản 1.4.0
+- Giữ nguyên cấu trúc phẳng và danh sách file; chỉ sửa `scene3d.js`, `data.js`, `state.js`, `cultivation.js`, `main.js`, `render.js`, `style.css` (và `tu-tien-3d.html` được tạo lại).
+- Nhân vật đi lại được: cần điều khiển ở góc dưới trái sân khấu, phím W A S D / mũi tên, hoặc chạm một điểm trên nền để đi tới. Camera đi theo, hào quang, trận pháp, linh thú và hiệu ứng kỹ năng bám theo nhân vật; đứng yên ~2,5 giây thì camera tự xoay lại. Nhân vật đi trong bán kính 3,3.
+- Khung nhân vật lớn hơn (mặc định cao hơn, camera lùi xa hơn, zoom tới 11). Nút ⤢ đổi vòng: Lớn, Toàn khung, Thu gọn.
+- Thọ nguyên theo cảnh giới: mỗi cảnh giới có `lifespan` (năm) riêng trong `REALMS` (data.js), từ 120 (Luyện Khí 1) đến 30.000 (Độ Kiếp Phi Thăng); mỗi lần đột phá cộng phần chênh lệch. Bản save cũ tự nâng thọ nguyên lên mức tối thiểu của cảnh giới; sắp hết thọ (dưới 12%) thanh trên cùng đổi đỏ và hiện số năm còn lại.
+- Chi tiết: nhân vật có tay áo vung được khi đi, đôi hài, lông mày, miệng, ấn đường, dải đai; sân khấu có nền đá, vòng trận, đá lát, rặng trúc, đá núi và đèn đá.

@@ -36,7 +36,7 @@ TuTien.State = {
       mp: D.REALMS[0].mp,
       stones: 120,
       age: 18,
-      maxAge: 120,
+      maxAge: D.REALMS[0].lifespan,
       comprehension: 18 + Math.floor(Math.random() * 12),
       luck: 12 + Math.floor(Math.random() * 14),
       karma: 0,
@@ -93,7 +93,7 @@ TuTien.State = {
   mergeWithInitial(parsed) {
     const base = this.createInitial();
     if (!parsed || typeof parsed !== 'object') return base;
-    return {
+    const out = {
       ...base,
       ...parsed,
       appearance: { ...base.appearance, ...(parsed.appearance || {}) },
@@ -109,6 +109,9 @@ TuTien.State = {
       custom: { ...base.custom, ...(parsed.custom || {}) },
       logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.slice(0, 30) : base.logs
     };
+    const rl = (TuTien.DATA.REALMS[out.realmIdx] || TuTien.DATA.REALMS[0]).lifespan || 0;
+    if (!(out.maxAge >= rl)) out.maxAge = rl;
+    return out;
   },
 
   save() {

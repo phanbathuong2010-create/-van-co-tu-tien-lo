@@ -88,9 +88,10 @@ TuTien.Main = {
         }
 
         s.age += 1 / 60;
+        if (s.maxAge < (stats.realm.lifespan || 0)) s.maxAge = stats.realm.lifespan;
         if (s.age >= s.maxAge && !s.custom.godMode) {
           s.age = 18;
-          s.maxAge = 120;
+          s.maxAge = D.REALMS[0].lifespan;
           s.realmIdx = 0;
           s.xp = 0;
           s.titleId = 'tan_tu';

@@ -88,7 +88,11 @@ TuTien.UI = {
       document.getElementById('stage-sub').textContent = `${stats.root.name} · ${stats.talent.name}`;
     }
     TuTien.Scene3D.setQi(s.xp / stats.realm.reqXp);
-    document.getElementById('hdr-age').textContent = `${Math.floor(s.age)}/${s.maxAge} Tuổi`;
+    const ageEl = document.getElementById('hdr-age');
+    const left = Math.max(0, Math.floor(s.maxAge - s.age));
+    const low = !s.custom.godMode && left < s.maxAge * 0.12;
+    ageEl.textContent = `${Math.floor(s.age)}/${s.maxAge.toLocaleString('vi-VN')} Tuổi${low ? ` · còn ${left} năm` : ''}`;
+    ageEl.className = low ? 'text-rose-400 font-bold' : 'text-slate-300';
     document.getElementById('hdr-stones').textContent = Math.floor(s.stones).toLocaleString('vi-VN');
 
     const hpPct = Math.max(0, Math.min(100, Math.round((s.hp / stats.maxHp) * 100)));
@@ -698,7 +702,10 @@ TuTien.UI = {
       e.currentTarget.classList.toggle('text-emerald-300', active);
     });
     on('btn-3d-size', () => {
-      document.body.classList.toggle('stage-compact');
+      const b = document.body.classList;
+      if (b.contains('stage-compact')) b.remove('stage-compact');
+      else if (b.contains('stage-full')) { b.remove('stage-full'); b.add('stage-compact'); }
+      else b.add('stage-full');
       setTimeout(() => { if (S._onResize) S._onResize(); }, 30);
     });
   },

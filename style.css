@@ -52,7 +52,7 @@ body {
 .stage-3d-wrap {
   position: relative;
   width: 100%;
-  height: clamp(220px, 34dvh, 340px);
+  height: clamp(300px, 46dvh, 460px);
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(234, 179, 8, 0.35);
@@ -142,3 +142,9 @@ nav.fixed {
 .fx4d-bar { position: absolute; top: 1rem; left: 1.25rem; display: flex; gap: 6px; z-index: 5; }
 .fx4d-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(0,0,0,.6); border: 1px solid #475569; color: #cbd5e1; font-size: 10px; font-weight: 700; }
 .fx4d-btn.on { border-color: rgba(16,185,129,.7); color: #6ee7b7; }
+
+/* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển */
+body.stage-full .stage-3d-wrap { height: clamp(380px, 64dvh, 640px); }
+.joy { position: absolute; left: 1.25rem; bottom: .9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(16,185,129,.16), rgba(0,0,0,.45)); border: 1px solid rgba(110,231,183,.45); }
+.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #6ee7b7, #047857); border: 1px solid #a7f3d0; box-shadow: 0 0 10px rgba(16,185,129,.6); }
+body.stage-compact .joy { display: none; }

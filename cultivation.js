@@ -193,7 +193,9 @@ TuTien.Cultivation = {
       s.breakBonus = 0;
       s.stats.breaks = (s.stats.breaks || 0) + 1;
       const newRealm = D.REALMS[s.realmIdx];
-      s.maxAge += newRealm.lifespanAdd;
+      const prevRealm = D.REALMS[s.realmIdx - 1] || newRealm;
+      const lifeGain = Math.max(0, (newRealm.lifespan || 0) - (prevRealm.lifespan || 0));
+      s.maxAge = Math.max(s.maxAge + lifeGain, newRealm.lifespan || 0);
 
       const unlocked = D.TITLES.filter(t => t.minRealm === s.realmIdx).pop();
       if (unlocked) s.titleId = unlocked.id;
@@ -210,6 +212,7 @@ TuTien.Cultivation = {
         <div class="text-center space-y-2">
           <div class="han text-lg font-bold text-amber-400">${newRealm.name}</div>
           <p class="text-xs text-slate-300">Chân khí lột xác, toàn bộ thuộc tính tăng vọt!</p>
+          <p class="text-[11px] text-emerald-300">Thọ nguyên +${lifeGain.toLocaleString('vi-VN')} năm (tối đa ${s.maxAge.toLocaleString('vi-VN')} tuổi)</p>
           ${bolts > 0 ? `<p class="text-[11px] text-purple-300">Vượt ${bolts} đạo Thiên Lôi, tổn hao ${totalDmg.toLocaleString('vi-VN')} Sinh lực.</p>` : ''}
           <div class="grid grid-cols-2 gap-2 text-xs bg-[#070c10] p-2.5 rounded-xl border border-slate-700">
             <div>Sinh lực: <b class="text-rose-300">${newStats.maxHp.toLocaleString('vi-VN')}</b></div>
