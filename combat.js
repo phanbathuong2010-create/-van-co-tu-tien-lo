@@ -9,7 +9,7 @@ TuTien.Combat = {
     return { mult: 1.0, label: 'Bình hòa' };
   },
 
-  startDungeon(dungeonId, isBoss = false) {
+  startDungeon(dungeonId, isBoss = false, tpl = null) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const dg = D.DUNGEONS.find(x => x.id === dungeonId);
@@ -19,7 +19,7 @@ TuTien.Combat = {
       return;
     }
 
-    const template = isBoss
+    const template = tpl ? tpl : isBoss
       ? dg.boss
       : dg.enemies[Math.floor(Math.random() * dg.enemies.length)];
 

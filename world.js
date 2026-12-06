@@ -7,6 +7,12 @@ TuTien.World = {
   FALLBACK: { floor: 0x0b1820, rings: [0xeab308, 0x10b981], leaf: 0x1f7a52, glow: 0xfbbf24, sky: ['#102730', '#060b0f'], fog: 0x0a1c20, mtn: [0x0b1a23, 0x102733], decor: 'village' },
   items: [], grp: null, near: null, btn: null, S: null, theme: null, decorGrp: {}, _anim: null, _place: null, _tick: 0, _kd: null,
 
+  // 1.7.0: khu rộng (bán kính = base + step * thứ tự địa điểm, trước đây chỉ 3,3), cổng nối các địa điểm, bản đồ nhỏ, quái lang thang, điểm hái/đào rải khắp nơi.
+  AREA: { base: 22, step: 2 },
+  // Nguyên liệu bậc cao hái/đào thêm được ở địa điểm cấp cao: [điểm hái, điểm đào] = [vật phẩm, xác suất]
+  EXTRA: { linhson: [['moc_linh_chi', 0.06], ['bang_phach_tinh', 0.05]], tientri: [['moc_linh_chi', 0.1], ['chien_hon_tinh', 0.06]], hukhong: [['hoang_tuyen_dich', 0.08], ['thien_loi_tinh', 0.06]] },
+  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1,
+
   spots() {
     const w = TuTien.DATA.WORLD_SPOTS;
     if (!Array.isArray(w)) return [];
@@ -22,19 +28,12 @@ TuTien.World = {
   build(S) {
     try {
       this.S = S; this.items = []; this.near = null; this.decorGrp = {}; this._anim = null; this.theme = null; this._place = null;
+      this.mon = []; this.dyn = null; this._lc = {}; this._lock = 0; this._mapT = 0; this._pl = null; this._arrive = null;
       const grp = new THREE.Group(); grp.userData.noShadow = true;
-      this.spots().forEach((sp, i) => {
-        const root = new THREE.Group(), body = this.make(sp);
-        const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 28), new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
-        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-        const lb = this.label(sp.name || sp.id); lb.position.y = sp.shape === 'gate' ? 2.45 : 1.1;
-        root.add(body.g, ring, lb);
-        root.position.set(sp.x, 0.02, sp.z); root.rotation.y = Math.atan2(-sp.x, -sp.z);
-        grp.add(root);
-        this.items.push({ sp, body: body.g, ring, spin: body.spin, ph: i * 1.3 });
-      });
-      S.scene.add(grp); this.grp = grp;
-      this.makeBtn();
+      this.grp = grp; S.scene.add(grp);
+      this.buildBase(S, grp);
+      this.spots().forEach((sp, i) => this.addSpot(sp, i, grp));
+      this.makeBtn(); this.makeMap();
       this._kd = e => {
         if (e.code === 'KeyE' && this.near && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) this.act(this.near.sp);
       };
@@ -71,11 +70,16 @@ TuTien.World = {
   },
 
   label(text) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-    const x = c.getContext('2d'); x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.shadowColor = '#000'; x.shadowBlur = 6; x.fillStyle = '#fde68a'; x.fillText(text, 128, 32);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, fog: false }));
-    sp.scale.set(1.6, 0.4, 1); sp.renderOrder = 5;
+    let e = this._lc[text];
+    if (!e) {
+      const c = document.createElement('canvas'), x = c.getContext('2d');
+      x.font = 'bold 26px sans-serif'; c.width = Math.max(256, Math.ceil(x.measureText(text).width) + 24); c.height = 64;
+      x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.shadowColor = '#000'; x.shadowBlur = 6; x.fillStyle = '#fde68a'; x.fillText(text, c.width / 2, 32);
+      e = this._lc[text] = { map: new THREE.CanvasTexture(c), w: c.width / 160 };
+    }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: e.map, transparent: true, depthTest: false, fog: false }));
+    sp.scale.set(e.w, 0.4, 1); sp.renderOrder = 5;
     return sp;
   },
 
@@ -101,10 +105,19 @@ TuTien.World = {
   update(S, dt, t) {
     if (!this.grp) return;
     try {
-      const p = S.pos, now = Date.now();
+      const p = S.pos, now = Date.now(), inB = !!TuTien.State.activeBattle;
       let best = null, bd = 0.95;
-      for (const it of this.items) { const d = Math.hypot(it.sp.x - p.x, it.sp.z - p.z); if (d < bd) { bd = d; best = it; } }
+      if (this._lock > 0) this._lock -= dt;
       for (const it of this.items) {
+        const sp = it.sp, d = Math.hypot(sp.x - p.x, sp.z - p.z);
+        it.d = d; it.root.visible = d < 24;
+        if (d >= 24) continue;
+        it.lb.visible = d < 9 || !!sp.gate;
+        if (sp.gate) { if (d < 1.1 && this._lock <= 0 && !inB) { this._lock = 2; this.travel(sp.gate); return; } }
+        else if (d < bd) { bd = d; best = it; }
+      }
+      for (const it of this.items) {
+        if (it.d >= 24) continue;
         const cool = it.sp.item && this.readyAt(it.sp.id) > now;
         it.body.scale.setScalar(cool ? 0.55 : 1 + Math.sin(t * 2 + it.ph) * 0.03);
         it.ring.material.opacity = cool ? 0.12 : it === best ? 0.8 : 0.35 + 0.15 * Math.sin(t * 3 + it.ph);
@@ -114,6 +127,9 @@ TuTien.World = {
       if (best !== this.near || this._tick > 0.5) { this.near = best; this._tick = 0; this.paintBtn(); }
       const s = TuTien.State.data;
       if (s && s.placeId !== this._place) this.applyPlace();
+      this.monsters(S, dt, t, inB);
+      this.follow(S);
+      this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); }
       if (this._anim) this._anim(t, dt);
       // Khi tắt 4D thì sương không đổi theo giờ, đặt thẳng màu sương của địa điểm
       const F = TuTien.Fx4D, T = this.theme;
@@ -139,6 +155,7 @@ TuTien.World = {
       if (Math.random() < (b.rate || 0) + (s.luck || 0) * 0.002) { s.bag[b.item] = (s.bag[b.item] || 0) + 1; got.push(`1 ${nameOf(b.item)}`); }
     });
     if (!s.spotReady) s.spotReady = {};
+    for (const k in s.spotReady) if (s.spotReady[k] < now) delete s.spotReady[k];
     s.spotReady[sp.id] = now + Math.max(5, +sp.cd || 40) * 1000;
     s.stats.gathers = (s.stats.gathers || 0) + 1;
     TuTien.State.addLog(`${sp.hint || sp.name}: nhận ${got.join(', ')}.`, 'good');
@@ -146,6 +163,208 @@ TuTien.World = {
     TuTien.State.save(); U.updateHUD();
     if (TuTien.State.currentTab === 'bag' || TuTien.State.currentTab === 'world') U.renderCurrentTab();
     this.paintBtn();
+  },
+
+  // ---------- 1.7.0: khu rộng, cổng, quái lang thang, bản đồ nhỏ ----------
+  addSpot(sp, i, parent) {
+    const root = new THREE.Group(), body = this.make(sp);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 28), new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
+    const lb = this.label(sp.name || sp.id); lb.position.y = sp.shape === 'gate' ? 2.45 : 1.1;
+    root.add(body.g, ring, lb);
+    root.position.set(sp.x, 0.02, sp.z); root.rotation.y = Math.atan2(-sp.x, -sp.z);
+    parent.add(root);
+    const it = { sp, root, body: body.g, ring, lb, spin: body.spin, ph: i * 1.3, d: 0 };
+    this.items.push(it);
+    return it;
+  },
+
+  // Nền đất rộng và cây, đá, cỏ rải bằng InstancedMesh (vài lệnh vẽ cho cả khu) để mượt trên Android.
+  buildBase(S, grp) {
+    const L = c => new THREE.MeshLambertMaterial({ color: c });
+    this.gnd = new THREE.Mesh(new THREE.CircleGeometry(1, 56), L(0x10202a));
+    this.gnd.rotation.x = -Math.PI / 2; this.gnd.position.y = -0.01; grp.add(this.gnd);
+    const q = S.pixelCap ? S.pixelCap() : 1; this._q = q > 1.5 ? 1 : q > 1 ? 0.75 : 0.5;
+    const mk = (g, c, n) => { const m = new THREE.InstancedMesh(g, L(c), n); m.frustumCulled = false; m.count = 0; grp.add(m); return m; };
+    const cone = new THREE.ConeGeometry(0.9, 2.4, 6); cone.translate(0, 2.2, 0);
+    const trunk = new THREE.CylinderGeometry(0.12, 0.17, 1.2, 5); trunk.translate(0, 0.6, 0);
+    const rock = new THREE.DodecahedronGeometry(0.6, 0); rock.translate(0, 0.3, 0);
+    const tuft = new THREE.ConeGeometry(0.16, 0.5, 4); tuft.translate(0, 0.25, 0);
+    this.sc = { leaf: mk(cone, 0x1f7a52, 150), trunk: mk(trunk, 0x4a3826, 150), rock: mk(rock, 0x334155, 90), tuft: mk(tuft, 0x2f9e6b, 170) };
+  },
+
+  // Dựng lại khu theo địa điểm đang đứng: cổng, điểm hái/đào, quái, cây đá cỏ. Chạy mỗi khi đổi địa điểm.
+  populate() {
+    const S = this.S, s = TuTien.State.data, D = TuTien.DATA;
+    if (!S || !s || !this.grp || !this.sc) return;
+    const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = this.AREA.base + this.AREA.step * idx;
+    this.R = R; S.MOVE_R = R;
+    if (this.dyn) { this.grp.remove(this.dyn); S.disposeObject3D(this.dyn); }
+    this.items = this.items.filter(it => !it.dyn); this.mon = []; this.near = null;
+    const dyn = (this.dyn = new THREE.Group()); dyn.userData.noShadow = true; this.grp.add(dyn);
+    const rnd = this.rng(101 + idx * 37), occ = [[0, 0, 8.5]];
+    const free = (x, z, r) => !occ.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
+    const put = (a0, a1, r) => {
+      for (let k = 0; k < 40; k++) { const a = rnd() * 6.283, d = a0 + rnd() * (a1 - a0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, r)) { occ.push([x, z, r]); return { x, z }; } }
+      return null;
+    };
+    const add = (sp, i) => { this.addSpot(sp, i, dyn).dyn = true; };
+    // Cổng: bên trái về địa điểm trước, bên phải sang địa điểm sau
+    [[-1, idx - 1], [1, idx + 1]].forEach(([side, to]) => {
+      const dst = D.PLACES[to]; if (!dst) return;
+      const x = side * (R - 1.8); occ.push([x, 0, 4]);
+      add({ id: 'gate_' + dst.id, name: 'Cổng → ' + dst.name, shape: 'gate', x, z: 0, color: 0xc084fc, gate: { to: dst.id, side, min: dst.minRealm } }, 90 + to);
+    });
+    // Điểm hái thuốc, đào quặng: lấy mẫu từ WORLD_SPOTS (herb, ore), số lượng tăng theo bậc địa điểm
+    const sps = this.spots(), ex = this.EXTRA[place.id] || [], tier = Math.floor(idx / 2);
+    const gat = (t, k, n, ext) => {
+      if (!t || !t.item) return;
+      for (let i = 0; i < n; i++) {
+        const p = put(9.5, R - 3, 1.6); if (!p) continue;
+        add(Object.assign({}, t, { id: `${place.id}_${k}${i}`, x: p.x, z: p.z, cd: k === 'h' ? 75 : 110, min: (+t.min || 1) + tier, max: (+t.max || 2) + tier,
+          bonus: (Array.isArray(t.bonus) ? t.bonus : []).concat(ext ? [{ item: ext[0], rate: ext[1], minRealm: place.minRealm }] : []) }), 20 + i);
+      }
+    };
+    gat(sps.find(x => x.id === 'herb'), 'h', 9, ex[0]); gat(sps.find(x => x.id === 'ore'), 'o', 6, ex[1]);
+    // Quái lang thang: lấy từ 2 bí cảnh phù hợp với địa điểm
+    const dgs = D.DUNGEONS.filter(d => (d.recRealm || 0) <= place.minRealm + 3).slice(-2);
+    for (let i = 0; i < 7 && dgs.length; i++) { const p = put(10, R - 4, 0.5); if (p) this.spawn(dgs[i % dgs.length], p, dyn); }
+    // Cây, đá, cỏ
+    const sc = this.sc, f = this._q, dm = new THREE.Object3D(), T = Object.assign({}, this.FALLBACK, this.themeOf(s.placeId));
+    const set = (m, i, x, z, k, h, ry) => { dm.position.set(x, 0, z); dm.rotation.set(0, ry, 0); dm.scale.set(k, h, k); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); };
+    const NT = Math.round(150 * f), NR = Math.round(90 * f), NG = Math.round(170 * f);
+    let nt = 0, nr = 0, ng = 0;
+    for (let i = 0; i < NT; i++) {
+      const edge = i < NT * 0.5, a = rnd() * 6.283, d = edge ? R - 0.6 + rnd() * 4 : 9.5 + rnd() * (R - 11), x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (edge ? Math.abs(z) < 3.4 && Math.abs(x) > R - 5 : !free(x, z, 0.9)) continue;
+      const k = 0.7 + rnd() * 0.8, h = k * (0.85 + rnd() * 0.5), ry = rnd() * 6.283;
+      set(sc.leaf, nt, x, z, k, h, ry); set(sc.trunk, nt, x, z, k, h, ry); nt++;
+    }
+    for (let i = 0; i < NR; i++) {
+      const a = rnd() * 6.283, d = 9 + rnd() * (R - 6), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.8)) continue;
+      const k = 0.5 + rnd() * 1.1; set(sc.rock, nr++, x, z, k, k * (0.6 + rnd() * 0.7), rnd() * 6.283);
+    }
+    for (let i = 0; i < NG; i++) { const a = rnd() * 6.283, d = 8.8 + rnd() * (R - 7), k = 0.7 + rnd(); set(sc.tuft, ng++, Math.cos(a) * d, Math.sin(a) * d, k, k, rnd() * 6.283); }
+    sc.leaf.count = sc.trunk.count = nt; sc.rock.count = nr; sc.tuft.count = ng;
+    Object.keys(sc).forEach(k => { sc[k].instanceMatrix.needsUpdate = true; });
+    const C = h => new THREE.Color(h), mtn = Array.isArray(T.mtn) ? T.mtn : this.FALLBACK.mtn;
+    sc.leaf.material.color.copy(C(T.leaf).multiplyScalar(1.15)); sc.tuft.material.color.copy(C(T.leaf).multiplyScalar(1.5));
+    sc.rock.material.color.copy(C(mtn[1] != null ? mtn[1] : mtn[0]).multiplyScalar(2.4));
+    this.gnd.material.color.copy(C(T.floor).multiplyScalar(1.6)); this.gnd.scale.set(R + 8, R + 8, 1);
+    // Vị trí xuất hiện: qua cổng thì đứng sát cổng đối diện, đổi địa điểm bằng nút thì về sân giữa
+    if (this._arrive != null) { S.pos.x = this._arrive * (R - 4.6); S.pos.z = 0; this._lock = 1.5; this._arrive = null; }
+    else { S.pos.x = S.pos.z = 0; }
+    S.target = null; this._tick = 9;
+  },
+
+  spawn(dg, p, parent) {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), new THREE.MeshLambertMaterial({ color: 0xef4444, emissiveIntensity: 0.3 }));
+    b.position.y = 0.5; b.scale.set(1, 0.85, 1.15);
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff })); e.position.set(0, 0.62, 0.5);
+    g.add(b, e); parent.add(g);
+    const m = { g, b, dg, tpl: null, hx: p.x, hz: p.z, x: p.x, z: p.z, h: Math.random() * 6.283, t: 0, mv: false, off: 0, stun: 0, lb: null, ph: Math.random() * 6 };
+    this.respawn(m); this.mon.push(m);
+  },
+
+  // Chọn lại quái trong bí cảnh, đặt về chỗ cũ, đổi màu theo hệ.
+  respawn(m) {
+    const D = TuTien.DATA, tpl = m.dg.enemies[Math.floor(Math.random() * m.dg.enemies.length)], hx = (D.ELEMENTS[tpl.element] || {}).hex || 0xef4444;
+    m.tpl = tpl; m.off = 0; m.x = m.hx; m.z = m.hz; m.g.visible = true;
+    m.b.material.color.setHex(hx); m.b.material.emissive.setHex(hx);
+    if (m.lb) { m.g.remove(m.lb); m.lb.material.dispose(); m.lb = null; }
+  },
+
+  // Quái đi lang thang quanh chỗ ở, thấy người trong 5,5 thì đuổi chậm hơn người chơi; chạm vào là vào trận.
+  monsters(S, dt, t, inB) {
+    const p = S.pos;
+    for (const m of this.mon) {
+      if (m.off > 0) { m.off -= dt; if (m.off <= 0) this.respawn(m); continue; }
+      const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz) || 0.001;
+      m.g.visible = d < 26; if (d >= 26) continue;
+      if (d < 7 && !m.lb) { m.lb = this.label(m.tpl.name); m.lb.position.y = 1.5; m.g.add(m.lb); }
+      if (m.lb) m.lb.visible = d < 7;
+      let vx = 0, vz = 0;
+      if (!inB) {
+        if (m.stun > 0) m.stun -= dt;
+        else {
+          if (d < 5.5) { vx = dx / d; vz = dz / d; m.h = Math.atan2(vx, vz); }
+          else {
+            m.t -= dt;
+            if (m.t <= 0) { m.t = 1.5 + Math.random() * 2.5; m.mv = Math.random() < 0.7; m.h = Math.hypot(m.x - m.hx, m.z - m.hz) > 6 ? Math.atan2(m.hx - m.x, m.hz - m.z) : Math.random() * 6.283; }
+            if (m.mv) { vx = Math.sin(m.h) * 0.6; vz = Math.cos(m.h) * 0.6; }
+          }
+          m.x += vx * dt; m.z += vz * dt;
+          const r = Math.hypot(m.x, m.z), lim = this.R - 2.5; if (r > lim) { m.x *= lim / r; m.z *= lim / r; }
+          if (d < 0.9 && this._lock <= 0) { this.encounter(m); continue; }
+        }
+      }
+      m.g.position.set(m.x, vx || vz ? Math.abs(Math.sin(t * 6 + m.ph)) * 0.12 : 0, m.z);
+      m.g.rotation.y = m.h;
+    }
+  },
+
+  encounter(m) {
+    const U = TuTien.UI, S = this.S;
+    TuTien.Combat.startDungeon(m.dg.id, false, m.tpl);
+    if (!TuTien.State.activeBattle) { // sinh lực quá thấp nên không vào trận: quái lùi lại
+      const a = Math.atan2(m.x - S.pos.x, m.z - S.pos.z); m.stun = 4; m.x += Math.sin(a) * 1.5; m.z += Math.cos(a) * 1.5; return;
+    }
+    m.off = 45; m.g.visible = false;
+    if (TuTien.Audio && TuTien.Audio.playTone) TuTien.Audio.playTone(170, 0.25, 'square', 0.08);
+    U.toast(`Chạm trán ${m.tpl.name}!`, 'rose'); U.openTab('world');
+  },
+
+  travel(g) {
+    const s = TuTien.State.data, D = TuTien.DATA, U = TuTien.UI, S = this.S, p = D.PLACES.find(x => x.id === g.to);
+    if (!p) return;
+    if (s.realmIdx < p.minRealm && !(s.custom && s.custom.godMode)) {
+      U.toast(`Cần đạt ${D.REALMS[p.minRealm].name} để qua cổng tới ${p.name}.`, 'rose');
+      S.pos.x -= g.side * 2.2; S.target = null; return;
+    }
+    this._arrive = -g.side; s.placeId = p.id; TuTien.State.save();
+    U.toast(`Qua cổng tới ${p.name}.`); U.renderAll();
+  },
+
+  // Đèn, núi xa (Fx4D.root), bóng đổ bám theo nhân vật để đi xa vẫn đúng cảnh.
+  follow(S) {
+    const p = S.pos, F = TuTien.Fx4D;
+    if (!this._pl) this._pl = S.scene.children.filter(o => o.isPointLight).map(o => ({ o, x: o.position.x, z: o.position.z }));
+    this._pl.forEach(l => l.o.position.set(l.x + p.x, l.o.position.y, l.z + p.z));
+    if (!F) return;
+    if (F.root) F.root.position.set(p.x, 0, p.z);
+    if (F.ground) F.ground.position.set(p.x, 0.04, p.z);
+    if (F.key) { F.key.position.set(p.x + 4, 7, p.z + 5); F.key.target.position.set(p.x, 0, p.z); F.key.target.updateMatrixWorld(); }
+  },
+
+  makeMap() {
+    const wrap = document.getElementById('stage-wrap');
+    if (!wrap) return;
+    const old = document.getElementById('minimap'); if (old) old.remove();
+    const c = document.createElement('canvas'); c.id = 'minimap'; c.className = 'minimap'; c.width = c.height = 144;
+    c.addEventListener('click', () => c.classList.toggle('big'));
+    wrap.appendChild(c); this.map = c;
+  },
+
+  // Bản đồ nhỏ (chạm để phóng to): xanh = hái thuốc, xanh nhạt = quặng, vàng = tiện ích, tím = cổng, đỏ = quái.
+  drawMap() {
+    const c = this.map, S = this.S, R = this.R;
+    if (!c || !S || !R) return;
+    const x = c.getContext('2d'), W = c.width, h = W / 2, k = (h - 8) / R, s = TuTien.State.data, now = Date.now();
+    x.clearRect(0, 0, W, W);
+    x.fillStyle = 'rgba(6,12,16,.74)'; x.beginPath(); x.arc(h, h, h - 1, 0, 6.283); x.fill();
+    x.strokeStyle = 'rgba(250,204,21,.55)'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = 'rgba(250,204,21,.12)'; x.beginPath(); x.arc(h, h, 8.5 * k, 0, 6.283); x.fill();
+    const dot = (px, pz, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(h + px * k, h + pz * k, r, 0, 6.283); x.fill(); };
+    for (const it of this.items) {
+      const sp = it.sp, cool = sp.item && this.readyAt(sp.id) > now;
+      dot(sp.x, sp.z, sp.gate ? 6 : 4, sp.gate ? (s && s.realmIdx < sp.gate.min ? '#64748b' : '#c084fc') : cool ? '#475569' : sp.shape === 'bush' ? '#4ade80' : sp.shape === 'rock' ? '#93c5fd' : '#fbbf24');
+    }
+    for (const m of this.mon) if (m.off <= 0) dot(m.x, m.z, 3.5, '#f87171');
+    x.save(); x.translate(h + S.pos.x * k, h + S.pos.z * k); x.rotate(Math.PI - S.facing);
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 5); x.lineTo(0, 2); x.lineTo(-5, 5); x.closePath(); x.fill(); x.restore();
+    const pl = TuTien.DATA.PLACES.find(p => p.id === (s && s.placeId));
+    x.font = 'bold 11px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.fillText(pl ? pl.name : '', h, 24);
   },
 
   // ---------- cảnh theo địa điểm (D.PLACES): màu nền, màu trời, sương, núi xa và trang trí riêng ----------
@@ -171,6 +390,7 @@ TuTien.World = {
     const sky = Array.isArray(T.sky) ? T.sky : this.FALLBACK.sky;
     if (S.container) S.container.style.background = `radial-gradient(circle at 50% 40%, ${sky[0]} 0%, ${sky[1] || sky[0]} 85%)`;
     this.showDecor(T.decor || s.placeId);
+    this.populate();
   },
 
   // Pha màu địa điểm vào sương và núi xa mà 4D (đổi theo giờ) vừa tính; được gọi từ Fx4D.world ở cuối file.
@@ -368,10 +588,12 @@ TuTien.World = {
 
   dispose() {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
-    const b = document.getElementById('act-btn'); if (b) b.remove();
+    ['act-btn', 'minimap'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+    Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
+    if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';
-    this.grp = null; this.items = []; this.near = null; this.btn = null; this.S = null; this._place = null;
-    this.theme = null; this.decorGrp = {}; this._anim = null;
+    this.grp = null; this.items = []; this.near = null; this.btn = null; this.map = null; this.S = null; this._place = null;
+    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null;
   }
 };
 

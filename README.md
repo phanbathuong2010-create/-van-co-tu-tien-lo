@@ -82,3 +82,12 @@ Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `data.js
 - Diên Thọ Đan: +8% thọ nguyên của cảnh giới (tối thiểu 30 năm), tối đa gấp đôi thọ nguyên cảnh giới; có công thức từ Luyện Khí Tầng 7.
 - Nút Chuyển Sinh thủ công ở tab Tùy Chỉnh vẫn xóa tiến trình nhưng giữ Đạo Vận và bonus; chỉ hết thọ nguyên mới nhận thêm Đạo Vận.
 - Mod: bảng `WORLD_SPOTS`, `PLACE_THEMES`, `REBIRTH_BONUSES` có thể sửa trong Thiên Đạo Xưởng. Nếu trước đây đã lưu mod cho `ARTS`, `DUNGEONS`... thì bảng mod đó ghi đè nội dung mới; bấm đặt lại bảng để dùng bản gốc.
+
+## Bản 1.7.0
+Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.js` (phần chính), `combat.js`, `style.css`, `sw.js` (cache v9), `package.json` (và `tu-tien-3d.html` được tạo lại).
+- **Khu rộng**: mỗi địa điểm là một khu tròn bán kính 22 (Phàm Trần) đến 30 (Hư Không), trước đây chỉ 3,3. Sân giữa vẫn là nơi có Đan Lô, Lò Rèn, Cổng Bí Cảnh và trang trí cũ; xung quanh rải cây, đá, cỏ theo màu của địa điểm (dùng InstancedMesh nên chỉ vài lệnh vẽ, nhẹ cho Android). Nền, bóng đổ, đèn và núi xa bám theo nhân vật.
+- **Cổng nối địa điểm**: cổng bên trái về địa điểm trước, cổng bên phải sang địa điểm sau (theo thứ tự `PLACES`). Bước vào cổng là qua khu mới; chưa đủ cảnh giới thì bị đẩy lùi và báo cảnh giới cần đạt. Nút chọn địa điểm cũ trong game vẫn dùng được (về sân giữa).
+- **Bản đồ nhỏ**: góc trên bên phải sân khấu, chạm để phóng to. Xanh lá = hái thuốc, xanh nhạt = quặng, vàng = tiện ích, tím = cổng, đỏ = quái, xám = đang hồi.
+- **Quái lang thang**: 7 con mỗi khu, lấy từ 2 bí cảnh hợp địa điểm. Thấy người trong 5,5 thì đuổi chậm hơn người chơi; chạm vào là vào trận và mở tab Bí Cảnh (nếu sinh lực dưới 15 thì quái lùi lại). Thắng hay thua đều 45 giây sau quái xuất hiện lại với loại mới. `Combat.startDungeon` có thêm tham số thứ ba để truyền sẵn quái.
+- **Hái thuốc, đào quặng**: mỗi khu 9 điểm hái và 6 điểm đào rải khắp nơi (mẫu lấy từ `WORLD_SPOTS` id `herb`, `ore`), hồi 75 và 110 giây, số lượng tăng theo bậc địa điểm. Từ Thái Cổ Linh Sơn trở lên có thêm xác suất ra nguyên liệu bậc cao (bảng `EXTRA` đầu `world.js`). Thời gian hồi vẫn lưu theo save, mục đã hết hạn được dọn khỏi save.
+- Chỉnh nhanh: `AREA` (cỡ khu), `EXTRA` (nguyên liệu thêm), số lượng điểm và quái nằm trong `populate()` của `world.js`.
