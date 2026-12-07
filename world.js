@@ -13,7 +13,7 @@ TuTien.World = {
   FLY: { speed: 1.8, cost: 2, minMp: 10 },
   // Nguyên liệu bậc cao hái/đào thêm được ở địa điểm cấp cao: [điểm hái, điểm đào] = [vật phẩm, xác suất]
   EXTRA: { linhson: [['moc_linh_chi', 0.06], ['bang_phach_tinh', 0.05]], tientri: [['moc_linh_chi', 0.1], ['chien_hon_tinh', 0.06]], hukhong: [['hoang_tuyen_dich', 0.08], ['thien_loi_tinh', 0.06]] },
-  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1, haz: [], obs: [], _hzT: 0, _dmg: 0, _warn: 0, fly: false, lift: 0, _mp: 0, sword: null, flyBtn: null,
+  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1, haz: [], obs: [], _hzT: 0, _dmg: 0, _warn: 0, fly: false, lift: 0, _mp: 0, sword: null, flyBtn: null, tide: null, zone: null, bs: {}, banner: null, dgs: [], bossHome: null, _tideIn: 400, _tk: '', _ft: 0, _pr: 0,
 
   spots() {
     const w = TuTien.DATA.WORLD_SPOTS;
@@ -31,11 +31,12 @@ TuTien.World = {
     try {
       this.S = S; this.items = []; this.near = null; this.decorGrp = {}; this._anim = null; this.theme = null; this._place = null;
       this.mon = []; this.dyn = null; this._lc = {}; this._lock = 0; this._mapT = 0; this._pl = null; this._arrive = null; this.fly = false; this.lift = 0; this._mp = 0;
+      this.bs = {}; this.tide = null; this._tideIn = 360 + Math.random() * 120; this._ft = 0; this._pr = 0;
       const grp = new THREE.Group(); grp.userData.noShadow = true;
       this.grp = grp; S.scene.add(grp);
       this.buildBase(S, grp);
       this.spots().forEach((sp, i) => this.addSpot(sp, i, grp));
-      this.makeBtn(); this.makeMap(); this.makeFly();
+      this.makeBtn(); this.makeMap(); this.makeFly(); this.makeBanner();
       this._kd = e => {
         if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
         if (e.code === 'KeyE' && this.near) this.act(this.near.sp);
@@ -61,6 +62,23 @@ TuTien.World = {
       for (let i = 0; i < 3; i++) { const a = i * 2.09, l = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.22, 6), M(0x78350f)); l.position.set(Math.cos(a) * 0.2, 0.11, Math.sin(a) * 0.2); g.add(l); }
       const lid = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, 6.283, 0, 1.2), M(0xb45309, { metalness: 0.6 })); lid.position.y = 0.6; g.add(lid);
       const fire = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), glow); fire.position.y = 0.78; g.add(fire);
+    } else if (sp.shape === 'chest') {
+      const wood = M(0x7c4a1e), gold = M(0xfbbf24, { metalness: 0.5 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.3, 0.38), wood); base.position.y = 0.15;
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.4), wood); lid.position.y = 0.37;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.42), gold); band.position.y = 0.25;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), glow); gem.position.y = 0.52;
+      g.add(base, lid, band, gem); spin = gem;
+    } else if (sp.shape === 'spring') {
+      const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.14, 16), M(0x475569)); basin.position.y = 0.07;
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 16), glow); water.position.y = 0.15;
+      g.add(basin, water);
+      for (let i = 0; i < 3; i++) { const dr = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), glow); dr.position.set(Math.cos(i * 2.1) * 0.15, 0.35 + i * 0.12, Math.sin(i * 2.1) * 0.15); g.add(dr); }
+    } else if (sp.shape === 'stele') {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.34), M(0x475569)); foot.position.y = 0.06;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.0, 0.12), M(0x64748b)); slab.position.y = 0.62;
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.02), glow); rune.position.set(0, 0.64, 0.07);
+      g.add(foot, slab, rune);
     } else if (sp.shape === 'anvil') {
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.3), M(0x334155, { metalness: 0.7 })); base.position.y = 0.15; g.add(base);
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.16, 0.3), M(0x64748b, { metalness: 0.8 })); top.position.y = 0.38; g.add(top);
@@ -103,13 +121,13 @@ TuTien.World = {
     if (!n) { b.hidden = true; return; }
     const left = Math.ceil((this.readyAt(n.sp.id) - Date.now()) / 1000);
     b.hidden = false; b.classList.toggle('cool', left > 0);
-    b.textContent = left > 0 ? `${n.sp.name} · hồi ${left} giây` : (n.sp.hint || n.sp.name);
+    b.textContent = left > 0 ? `${n.sp.name} · hồi ${left > 120 ? Math.ceil(left / 60) + ' phút' : left + ' giây'}` : (n.sp.hint || n.sp.name);
   },
 
   update(S, dt, t) {
     if (!this.grp) return;
     try {
-      const p = S.pos, now = Date.now(), inB = !!TuTien.State.activeBattle;
+      const p = S.pos, now = Date.now(), inB = !!TuTien.State.activeBattle || !!(TuTien.Main && TuTien.Main.rebirthing); // đang đánh hoặc đang chờ chọn công pháp Luân Hồi thì quái, cổng, vùng nguy hiểm đứng yên
       let best = null, bd = 0.95;
       if (this._lock > 0) this._lock -= dt;
       if (this._warn > 0) this._warn -= dt;
@@ -123,7 +141,7 @@ TuTien.World = {
       }
       for (const it of this.items) {
         if (it.d >= 24) continue;
-        const cool = it.sp.item && this.readyAt(it.sp.id) > now;
+        const cool = (it.sp.item || it.sp.poi) && this.readyAt(it.sp.id) > now;
         it.body.scale.setScalar(cool ? 0.55 : 1 + Math.sin(t * 2 + it.ph) * 0.03);
         it.ring.material.opacity = cool ? 0.12 : it === best ? 0.8 : 0.35 + 0.15 * Math.sin(t * 3 + it.ph);
         if (it.spin) it.spin.rotation.z = t * 1.2;
@@ -133,6 +151,7 @@ TuTien.World = {
       const s = TuTien.State.data;
       if (s && s.placeId !== this._place) this.applyPlace();
       this.monsters(S, dt, t, inB);
+      this.tideTick(S, dt, inB);
       this.hazards(S, dt, t, inB);
       this.flight(S, dt, t, inB);
       this.follow(S);
@@ -148,6 +167,7 @@ TuTien.World = {
     const s = TuTien.State.data, U = TuTien.UI, D = TuTien.DATA;
     if (this.fly) this.land();
     if (sp.tab) { U.openTab(sp.tab, sp.anchor); return; }
+    if (sp.poi) { this.usePoi(sp); return; }
     if (!sp.item) return;
     const now = Date.now(), left = Math.ceil((this.readyAt(sp.id) - now) / 1000);
     if (left > 0) { U.toast(`${sp.name} chưa mọc lại, còn ${left} giây.`, 'amber'); return; }
@@ -166,6 +186,7 @@ TuTien.World = {
     for (const k in s.spotReady) if (s.spotReady[k] < now) delete s.spotReady[k];
     s.spotReady[sp.id] = now + Math.max(5, +sp.cd || 40) * 1000;
     s.stats.gathers = (s.stats.gathers || 0) + 1;
+    const ck = sp.shape === 'rock' ? 'mines' : 'herbs'; s.stats[ck] = (s.stats[ck] || 0) + 1;
     TuTien.State.addLog(`${sp.hint || sp.name}: nhận ${got.join(', ')}.`, 'good');
     U.toast(`${sp.hint || sp.name}: +${got.join(', +')}`);
     TuTien.State.save(); U.updateHUD();
@@ -178,7 +199,7 @@ TuTien.World = {
     const root = new THREE.Group(), body = this.make(sp);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 28), new THREE.MeshBasicMaterial({ color: sp.color, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-    const lb = this.label(sp.name || sp.id); lb.position.y = sp.shape === 'gate' ? 2.45 : 1.1;
+    const lb = this.label(sp.name || sp.id); lb.position.y = sp.shape === 'gate' ? 2.45 : sp.shape === 'stele' ? 1.45 : 1.1;
     root.add(body.g, ring, lb);
     root.position.set(sp.x, 0.02, sp.z); root.rotation.y = Math.atan2(-sp.x, -sp.z);
     parent.add(root);
@@ -212,6 +233,7 @@ TuTien.World = {
     if (!S || !s || !this.grp || !this.sc) return;
     const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = this.AREA.base + this.AREA.step * idx;
     this.R = R; S.MOVE_R = R;
+    if (this.tide) { this._tideIn = 240 + Math.random() * 120; this.tide = null; this.paintTide(); }
     if (this.dyn) { this.grp.remove(this.dyn); S.disposeObject3D(this.dyn); }
     this.items = this.items.filter(it => !it.dyn); this.mon = []; this.haz = []; this.obs = []; this.near = null; S.slip = 0;
     const dyn = (this.dyn = new THREE.Group()); dyn.userData.noShadow = true; this.grp.add(dyn);
@@ -243,6 +265,13 @@ TuTien.World = {
         this.haz.push({ h, x: p.x, z: p.z, r, disc, ph: rnd() * 6, css: '#' + (col >>> 0).toString(16).padStart(6, '0') });
       }
     });
+    // Điểm bất ngờ (bảng WORLD_POIS): 4-6 điểm mỗi khu, loại chọn theo trọng số của địa điểm
+    const pois = (Array.isArray(D.WORLD_POIS) ? D.WORLD_POIS : []).filter(q => q && q.id && +(q.weight && q.weight[place.id]) > 0), wsum = pois.reduce((a, q) => a + +q.weight[place.id], 0);
+    for (let i = 0, n = wsum ? 4 + Math.floor(rnd() * 3) : 0; i < n; i++) {
+      let r = rnd() * wsum, q = pois[0]; for (const c of pois) { r -= +c.weight[place.id]; if (r <= 0) { q = c; break; } }
+      const p = put(9.5, R - 3, 1.6); if (!p) continue;
+      add(Object.assign({}, q, { id: `${place.id}_p${i}`, poi: q.id, x: p.x, z: p.z, cd: Math.max(30, +q.cd || 1200) }), 40 + i);
+    }
     // Điểm hái thuốc, đào quặng: lấy mẫu từ WORLD_SPOTS (herb, ore), số lượng tăng theo bậc địa điểm
     const sps = this.spots(), ex = this.EXTRA[place.id] || [], tier = Math.floor(idx / 2);
     const gat = (t, k, n, ext) => {
@@ -257,6 +286,9 @@ TuTien.World = {
     // Quái lang thang: lấy từ 2 bí cảnh phù hợp với địa điểm
     const dgs = D.DUNGEONS.filter(d => (d.recRealm || 0) <= place.minRealm + 3).slice(-2);
     for (let i = 0; i < 7 && dgs.length; i++) { const p = put(10, R - 4, 0.5); if (p) this.spawn(dgs[i % dgs.length], p, dyn); }
+    // Thủ lĩnh lang thang: nơi ở chọn sẵn, hiện ra khi đủ 10 quái trong khu (tiến độ giữ suốt phiên chơi)
+    this.dgs = dgs; this.zone = this.bs[place.id] = this.bs[place.id] || { kills: 0, up: false }; this.bossHome = put(12, R - 5, 2.2);
+    if (this.zone.up) this.spawnBoss(true);
     // Cây, đá, cỏ
     const sc = this.sc, f = this._q, dm = new THREE.Object3D(), T = Object.assign({}, this.FALLBACK, this.themeOf(s.placeId));
     const set = (m, i, x, z, k, h, ry) => { dm.position.set(x, 0, z); dm.rotation.set(0, ry, 0); dm.scale.set(k, h, k); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); };
@@ -289,38 +321,53 @@ TuTien.World = {
     S.target = null; this._tick = 9;
   },
 
-  spawn(dg, p, parent) {
+  spawn(dg, p, parent, o) {
+    o = o || {};
     const g = new THREE.Group();
-    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), new THREE.MeshLambertMaterial({ color: 0xef4444, emissiveIntensity: 0.3 }));
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), new THREE.MeshLambertMaterial({ color: 0xef4444, emissiveIntensity: o.tide ? 0.6 : 0.3 }));
     b.position.y = 0.5; b.scale.set(1, 0.85, 1.15);
-    const e = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff })); e.position.set(0, 0.62, 0.5);
-    g.add(b, e); parent.add(g);
-    const m = { g, b, dg, tpl: null, hx: p.x, hz: p.z, x: p.x, z: p.z, h: Math.random() * 6.283, t: 0, mv: false, off: 0, stun: 0, lb: null, ph: Math.random() * 6 };
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.05), new THREE.MeshBasicMaterial({ color: o.boss ? 0xfacc15 : 0xffffff })); e.position.set(0, 0.62, 0.5);
+    g.add(b, e); g.position.set(p.x, 0, p.z);
+    if (o.boss) { // thủ lĩnh: to gấp 1,8 lần, có vòng vàng dưới chân
+      g.scale.setScalar(1.8);
+      const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 0.95, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+      r.rotation.x = -Math.PI / 2; r.position.y = 0.05; g.add(r);
+    }
+    parent.add(g);
+    const m = { g, b, dg, boss: !!o.boss, tide: !!o.tide, dead: false, tpl: null, hx: p.x, hz: p.z, x: p.x, z: p.z, h: Math.random() * 6.283, t: 0, mv: false, off: 0, stun: 0, lb: null, ph: Math.random() * 6 };
     this.respawn(m); this.mon.push(m);
+    return m;
+  },
+
+  // Thủ lĩnh dùng boss của bí cảnh, rơi nhiều hơn: drop x1,5 và drop2 tối thiểu 60%.
+  bossTpl(dg) {
+    const b = dg.boss, ex = (this.EXTRA[TuTien.State.data.placeId] || [])[0];
+    return Object.assign({}, b, { dropRate: Math.min(1, (+b.dropRate || 0.3) * 1.5), drop2: b.drop2 || (ex && ex[0]) || 'linh_tinh', dropRate2: Math.max(+b.dropRate2 || 0, 0.6) });
   },
 
   // Chọn lại quái trong bí cảnh, đặt về chỗ cũ, đổi màu theo hệ.
   respawn(m) {
-    const D = TuTien.DATA, tpl = m.dg.enemies[Math.floor(Math.random() * m.dg.enemies.length)], hx = (D.ELEMENTS[tpl.element] || {}).hex || 0xef4444;
+    const D = TuTien.DATA, tpl = m.boss ? this.bossTpl(m.dg) : m.dg.enemies[Math.floor(Math.random() * m.dg.enemies.length)], hx = (D.ELEMENTS[tpl.element] || {}).hex || 0xef4444;
     m.tpl = tpl; m.off = 0; m.x = m.hx; m.z = m.hz; m.g.visible = true;
     m.b.material.color.setHex(hx); m.b.material.emissive.setHex(hx);
     if (m.lb) { m.g.remove(m.lb); m.lb.material.dispose(); m.lb = null; }
   },
 
-  // Quái đi lang thang quanh chỗ ở, thấy người trong 5,5 thì đuổi chậm hơn người chơi; chạm vào là vào trận.
+  // Quái đi lang thang quanh chỗ ở, thấy người thì đuổi chậm hơn người chơi (Thú Triều đuổi cả khu); chạm vào là vào trận.
   monsters(S, dt, t, inB) {
     const p = S.pos;
     for (const m of this.mon) {
-      if (m.off > 0) { m.off -= dt; if (m.off <= 0) this.respawn(m); continue; }
-      const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz) || 0.001;
-      m.g.visible = d < 26; if (d >= 26) continue;
-      if (d < 7 && !m.lb) { m.lb = this.label(m.tpl.name); m.lb.position.y = 1.5; m.g.add(m.lb); }
+      if (m.off > 0) { m.off -= dt; if (m.off <= 0 && !m.dead) this.respawn(m); continue; }
+      const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz) || 0.001, far = m.tide ? 60 : 26;
+      m.g.visible = d < far; if (d >= far) continue;
+      if (d < 7 && !m.lb) { m.lb = this.label((m.boss ? 'Thủ Lĩnh ' : '') + m.tpl.name); m.lb.position.y = 1.5; m.g.add(m.lb); }
       if (m.lb) m.lb.visible = d < 7;
       let vx = 0, vz = 0;
       if (!inB) {
         if (m.stun > 0) m.stun -= dt;
         else {
-          if (d < 5.5 && !this.fly) { vx = dx / d; vz = dz / d; m.h = Math.atan2(vx, vz); }
+          const sp = m.tide ? 1.25 : m.boss ? 0.8 : 1, aggro = m.tide ? 99 : m.boss ? 7 : 5.5;
+          if (d < aggro && !this.fly) { vx = dx / d * sp; vz = dz / d * sp; m.h = Math.atan2(vx, vz); }
           else {
             m.t -= dt;
             if (m.t <= 0) { m.t = 1.5 + Math.random() * 2.5; m.mv = Math.random() < 0.7; m.h = Math.hypot(m.x - m.hx, m.z - m.hz) > 6 ? Math.atan2(m.hx - m.x, m.hz - m.z) : Math.random() * 6.283; }
@@ -328,7 +375,7 @@ TuTien.World = {
           }
           m.x += vx * dt; m.z += vz * dt;
           const r = Math.hypot(m.x, m.z), lim = this.R - 2.5; if (r > lim) { m.x *= lim / r; m.z *= lim / r; }
-          if (d < 0.9 && this._lock <= 0 && !this.fly) { this.encounter(m); continue; }
+          if (d < (m.boss ? 1.5 : 0.9) && this._lock <= 0 && !this.fly) { this.encounter(m); continue; }
         }
       }
       m.g.position.set(m.x, vx || vz ? Math.abs(Math.sin(t * 6 + m.ph)) * 0.12 : 0, m.z);
@@ -337,14 +384,71 @@ TuTien.World = {
   },
 
   encounter(m) {
-    const U = TuTien.UI, S = this.S;
-    TuTien.Combat.startDungeon(m.dg.id, false, m.tpl);
+    const U = TuTien.UI, S = this.S, src = m.boss ? 'boss' : m.tide ? 'tide' : 'wander';
+    TuTien.Combat.startDungeon(m.dg.id, m.boss, m.tpl, { src });
     if (!TuTien.State.activeBattle) { // sinh lực quá thấp nên không vào trận: quái lùi lại
       const a = Math.atan2(m.x - S.pos.x, m.z - S.pos.z); m.stun = 4; m.x += Math.sin(a) * 1.5; m.z += Math.cos(a) * 1.5; return;
     }
-    m.off = 45; m.g.visible = false;
-    if (TuTien.Audio && TuTien.Audio.playTone) TuTien.Audio.playTone(170, 0.25, 'square', 0.08);
-    U.toast(`Chạm trán ${m.tpl.name}!`, 'rose'); U.openTab('world');
+    m.off = m.tide ? 1e9 : 45; m.dead = m.tide; m.g.visible = false;
+    if (TuTien.Audio && TuTien.Audio.playTone) TuTien.Audio.playTone(m.boss ? 140 : 170, 0.25, 'square', 0.08);
+    U.toast(m.boss ? `Thủ lĩnh ${m.tpl.name} chặn đường!` : `Chạm trán ${m.tpl.name}!`, 'rose'); U.openTab('world');
+  },
+
+  spawnBoss(quiet) {
+    const dg = this.dgs[this.dgs.length - 1], h = this.bossHome;
+    if (!dg || !dg.boss || !h || !this.dyn || this.mon.some(m => m.boss)) return;
+    this.spawn(dg, h, this.dyn, { boss: true });
+    if (!quiet) { TuTien.UI.toast(`Thủ lĩnh ${dg.boss.name} xuất hiện! Tìm chấm vàng trên bản đồ nhỏ.`, 'amber'); if (TuTien.Audio && TuTien.Audio.playTone) TuTien.Audio.playTone(220, 0.4, 'triangle', 0.09); }
+  },
+
+  // Gọi từ Combat khi thắng một trận mở từ khu rộng (b.src = wander, boss, tide): đếm thành tựu, hiện thủ lĩnh sau 10 quái, theo dõi Thú Triều.
+  onWin(b) {
+    const s = TuTien.State.data, z = this.zone, st = s.stats;
+    if (!b || !z) return;
+    if (b.src === 'boss') { st.bossKills = (st.bossKills || 0) + 1; z.up = false; z.kills = 0; this.mon.forEach(m => { if (m.boss) { m.off = 1e9; m.dead = true; } }); return; }
+    if (b.src !== 'wander' && b.src !== 'tide') return;
+    st.wanderKills = (st.wanderKills || 0) + 1;
+    if (b.src === 'tide') {
+      st.tideKills = (st.tideKills || 0) + 1;
+      if (this.tide && ++this.tide.wins >= 12) { st.tideClears = (st.tideClears || 0) + 1; this.endTide(); }
+    }
+    if (!z.up && ++z.kills >= 10) { z.up = true; z.kills = 0; this.spawnBoss(); }
+  },
+
+  // Thú Triều: mỗi 6-8 phút (chỉ đếm khi đang đi trong khu), 90 giây, 12 quái đổ ra từ cổng, thắng thì linh thạch gấp đôi.
+  tideTick(S, dt, inB) {
+    if (inB || !this.dyn) return;
+    if (!this.tide) { this._tideIn -= dt; if (this._tideIn <= 0) this.startTide(); return; }
+    this.tide.t -= dt; this.paintTide();
+    if (this.tide.t <= 0) this.endTide();
+  },
+
+  startTide() {
+    const gs = this.items.filter(it => it.sp.gate);
+    if (!gs.length || !this.dgs.length) { this._tideIn = 60; return; }
+    this.tide = { t: 90, wins: 0 };
+    for (let i = 0; i < 12; i++) {
+      const g = gs[i % gs.length].sp;
+      this.spawn(this.dgs[i % this.dgs.length], { x: g.x - Math.sign(g.x) * (1.2 + Math.random() * 3), z: (Math.random() - 0.5) * 12 }, this.dyn, { tide: true });
+    }
+    TuTien.UI.toast('Thú Triều ập tới từ cổng! Cầm cự 90 giây hoặc hạ cả 12 con.', 'rose');
+    if (TuTien.Audio && TuTien.Audio.playTone) TuTien.Audio.playTone(110, 0.5, 'sawtooth', 0.1);
+    this.paintTide();
+  },
+
+  endTide(silent) {
+    const T = this.tide; if (!T) return;
+    this.mon = this.mon.filter(m => { if (!m.tide) return true; this.dyn.remove(m.g); this.S.disposeObject3D(m.g); return false; });
+    this.tide = null; this._tideIn = 360 + Math.random() * 120; this.paintTide();
+    if (!silent) TuTien.UI.toast(T.wins >= 12 ? 'Phá được Thú Triều!' : `Thú Triều lui, hạ được ${T.wins}/12 quái.`);
+  },
+
+  paintTide() {
+    const b = this.banner, T = this.tide; if (!b) return;
+    if (!T) { b.hidden = true; this._tk = ''; return; }
+    const left = this.mon.filter(m => m.tide && !m.dead).length, k = Math.ceil(T.t) + ':' + left + ':' + T.wins;
+    if (k === this._tk) return; this._tk = k;
+    b.hidden = false; b.textContent = `Thú Triều! còn ${Math.ceil(T.t)} giây · ${left} quái · hạ ${T.wins}/12`;
   },
 
   travel(g) {
@@ -354,7 +458,7 @@ TuTien.World = {
       U.toast(`Cần đạt ${D.REALMS[p.minRealm].name} để qua cổng tới ${p.name}.`, 'rose');
       S.pos.x -= g.side * 2.2; S.target = null; return;
     }
-    this._arrive = -g.side; s.placeId = p.id; TuTien.State.save();
+    this._arrive = -g.side; s.placeId = p.id; s.stats.gates = (s.stats.gates || 0) + 1; TuTien.State.save();
     U.toast(`Qua cổng tới ${p.name}.`); U.renderAll();
   },
 
@@ -371,12 +475,13 @@ TuTien.World = {
 
   // Đứng trong vùng nguy hiểm: mất % sinh lực tối đa mỗi giây (tính mỗi 0,25 giây cho nhẹ máy, không xuống dưới 1; bỏ qua khi đang đánh hoặc God Mode); băng thì báo độ trơn cho Scene3D.
   hazards(S, dt, t, inB) {
-    const p = S.pos, s = TuTien.State.data; let dps = 0, slip = 0, name = '';
+    const p = S.pos, s = TuTien.State.data; let dps = 0, slip = 0, name = '', pz = false;
     for (const z of this.haz) {
       z.disc.material.opacity = 0.42 + 0.1 * Math.sin(t * 2 + z.ph);
-      if (Math.hypot(p.x - z.x, p.z - z.z) < z.r) { if (+z.h.dps > dps) { dps = +z.h.dps; name = z.h.name; } slip = Math.max(slip, +z.h.slip || 0); }
+      if (Math.hypot(p.x - z.x, p.z - z.z) < z.r) { if (z.h.id === 'poison') pz = true; if (+z.h.dps > dps) { dps = +z.h.dps; name = z.h.name; } slip = Math.max(slip, +z.h.slip || 0); }
     }
     S.slip = this.fly ? 0 : slip;
+    if (pz && !this.fly && !inB && s) { this._pr += dt; const f = Math.floor(this._pr); if (f > (s.stats.poisonBest || 0)) s.stats.poisonBest = f; } else this._pr = 0;
     if (this.fly || !dps || inB || !s || (s.custom && s.custom.godMode)) { this._hzT = 0; return; }
     this._hzT += dt; if (this._hzT < 0.25) return;
     const el = this._hzT; this._hzT = 0;
@@ -429,8 +534,8 @@ TuTien.World = {
   },
 
   flight(S, dt, t, inB) {
-    if (this.fly && inB) this.land();
-    if (this.fly) this.drain(dt);
+    if (this.fly && (inB || TuTien.State.data.realmIdx < this.flyRealm())) this.land();
+    if (this.fly) { this.drain(dt); this._ft += dt; if (this._ft >= 1) { const n = Math.floor(this._ft), st = TuTien.State.data.stats; this._ft -= n; st.flyTime = (st.flyTime || 0) + n; } }
     this.lift += ((this.fly ? 0.85 : 0) - this.lift) * Math.min(1, dt * 6);
     const sw = this.sword; if (!sw) return;
     sw.visible = this.lift > 0.05;
@@ -453,6 +558,49 @@ TuTien.World = {
     b.style.display = s.realmIdx >= this.flyRealm() ? '' : 'none';
     b.classList.toggle('on', this.fly);
     b.classList.toggle('dim', !this.fly && s.mp < this.FLY.minMp && !(s.custom && s.custom.godMode));
+  },
+
+  // Dùng điểm bất ngờ (rương, linh tuyền, bia đá): hiệu ứng theo sp.effect trong bảng WORLD_POIS; chỉ tính hồi khi thực sự dùng được.
+  usePoi(sp) {
+    const s = TuTien.State.data, U = TuTien.UI, D = TuTien.DATA, now = Date.now(), e = sp.effect || {};
+    const left = Math.ceil((this.readyAt(sp.id) - now) / 1000);
+    if (left > 0) { U.toast(`${sp.name} đã dùng, còn ${left > 120 ? Math.ceil(left / 60) + ' phút' : left + ' giây'}.`, 'amber'); return; }
+    const st = TuTien.Stats.getDerived(), nameOf = id => (D.ITEMS[id] || {}).name || id;
+    const rnd = (a, def) => { const lo = Math.floor(+(a && a[0]) || def), hi = Math.max(lo, Math.floor(+(a && a[1]) || lo)); return lo + Math.floor(Math.random() * (hi - lo + 1)); };
+    let msg = '';
+    if (e.type === 'restore') {
+      if (s.hp >= st.maxHp && s.mp >= st.maxMp) { U.toast('Sinh lực và linh lực còn đầy, chưa cần uống.', 'amber'); return; }
+      s.hp = st.maxHp; s.mp = st.maxMp; msg = 'sinh lực và linh lực hồi đầy.';
+    } else if (e.type === 'cultivate') {
+      const g = Math.max(0, Math.min(st.realm.reqXp - s.xp, Math.round(st.xpPerSec * 60 * (+e.minutes || 3))));
+      if (g <= 0) { U.toast('Tu vi đã viên mãn, hãy đột phá trước.', 'amber'); return; }
+      s.xp += g; msg = `+${g.toLocaleString('vi-VN')} tu vi.`;
+    } else {
+      const tier = 1 + 0.6 * Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), pool = (e.items || []).filter(id => D.ITEMS[id]), ex = (this.EXTRA[s.placeId] || []).map(x => x[0]).filter(id => D.ITEMS[id]);
+      const stones = Math.round(rnd(e.stones, 40) * tier * ((s.custom && s.custom.dropMult) || 1)), got = [`${stones.toLocaleString('vi-VN')} linh thạch`];
+      s.stones += stones;
+      for (let i = rnd(e.count, 1); i > 0 && (pool.length || ex.length); i--) {
+        const id = ex.length && (Math.random() < 0.3 || !pool.length) ? ex[Math.floor(Math.random() * ex.length)] : pool[Math.floor(Math.random() * pool.length)], n = rnd(e.amount, 1);
+        s.bag[id] = (s.bag[id] || 0) + n; got.push(`${n} ${nameOf(id)}`);
+      }
+      msg = `nhận ${got.join(', ')}.`;
+    }
+    if (!s.spotReady) s.spotReady = {};
+    for (const k in s.spotReady) if (s.spotReady[k] < now) delete s.spotReady[k];
+    s.spotReady[sp.id] = now + Math.max(30, +sp.cd || 1200) * 1000;
+    s.stats.poiUsed = (s.stats.poiUsed || 0) + 1;
+    TuTien.State.addLog(`${sp.hint || sp.name}: ${msg}`, 'good'); U.toast(`${sp.name}: ${msg}`);
+    TuTien.State.save(); U.updateHUD();
+    if (TuTien.State.currentTab === 'bag' || TuTien.State.currentTab === 'world') U.renderCurrentTab();
+    this.paintBtn();
+  },
+
+  makeBanner() {
+    const wrap = document.getElementById('stage-wrap');
+    if (!wrap) return;
+    const old = document.getElementById('tide-banner'); if (old) old.remove();
+    const b = document.createElement('div'); b.id = 'tide-banner'; b.className = 'tide-banner'; b.hidden = true;
+    wrap.appendChild(b); this.banner = b;
   },
 
   makeMap() {
@@ -478,16 +626,17 @@ TuTien.World = {
     x.globalAlpha = 1;
     this.obs.forEach(o => { if (o[3]) dot(o[0], o[1], 2.5, '#64748b'); });
     for (const it of this.items) {
-      const sp = it.sp, cool = sp.item && this.readyAt(sp.id) > now;
-      dot(sp.x, sp.z, sp.gate ? 6 : 4, sp.gate ? (s && s.realmIdx < sp.gate.min ? '#64748b' : '#c084fc') : cool ? '#475569' : sp.shape === 'bush' ? '#4ade80' : sp.shape === 'rock' ? '#93c5fd' : '#fbbf24');
+      const sp = it.sp, cool = (sp.item || sp.poi) && this.readyAt(sp.id) > now;
+      dot(sp.x, sp.z, sp.gate ? 6 : 4, sp.gate ? (s && s.realmIdx < sp.gate.min ? '#64748b' : '#c084fc') : cool ? '#475569' : sp.poi ? '#f0abfc' : sp.shape === 'bush' ? '#4ade80' : sp.shape === 'rock' ? '#93c5fd' : '#fbbf24');
     }
-    for (const m of this.mon) if (m.off <= 0) dot(m.x, m.z, 3.5, '#f87171');
+    for (const m of this.mon) if (m.off <= 0) dot(m.x, m.z, m.boss ? 6 : m.tide ? 4 : 3.5, m.boss ? '#fde047' : m.tide ? '#fb923c' : '#f87171');
     x.save(); x.translate(h + S.pos.x * k, h + S.pos.z * k); x.rotate(Math.PI - S.facing);
     x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 5); x.lineTo(0, 2); x.lineTo(-5, 5); x.closePath(); x.fill();
     if (this.fly) { x.strokeStyle = '#38bdf8'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 10, 0, 6.283); x.stroke(); }
     x.restore();
     const pl = TuTien.DATA.PLACES.find(p => p.id === (s && s.placeId));
     x.font = 'bold 11px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.fillText(pl ? pl.name : '', h, 24);
+    const zn = this.zone; if (zn) { x.font = '10px sans-serif'; x.fillStyle = '#fca5a5'; x.fillText(zn.up ? 'Thủ lĩnh đang lang thang' : `Thủ lĩnh: ${zn.kills}/10`, h, 36); }
   },
 
   // ---------- cảnh theo địa điểm (D.PLACES): màu nền, màu trời, sương, núi xa và trang trí riêng ----------
@@ -711,12 +860,12 @@ TuTien.World = {
 
   dispose() {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
-    ['act-btn', 'minimap', 'fly-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+    ['act-btn', 'minimap', 'fly-btn', 'tide-banner'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
     Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
     if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';
     this.grp = null; this.items = []; this.near = null; this.btn = null; this.map = null; this.S = null; this._place = null;
-    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null; this.haz = []; this.obs = []; this.fly = false; this.lift = 0; this.sword = null; this.flyBtn = null;
+    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null; this.haz = []; this.obs = []; this.fly = false; this.lift = 0; this.sword = null; this.flyBtn = null; this.tide = null; this.zone = null; this.bs = {}; this.banner = null; this.dgs = [];
   }
 };
 

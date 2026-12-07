@@ -641,3 +641,8 @@ body .border-\[\#243b4a\]{border-color:#1f3a42}
 .fly-btn.on { color: #fff; background: rgba(14, 116, 144, 0.88); box-shadow: 0 0 16px rgba(56, 189, 248, 0.9); }
 .fly-btn.dim { opacity: 0.45; }
 body.stage-compact .fly-btn { display: none; }
+
+/* 1.12.0: biểu ngữ đếm ngược Thú Triều */
+.tide-banner { position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%); z-index: 7; padding: 0.2rem 0.75rem; border-radius: 999px; font-size: 0.72rem; white-space: nowrap; pointer-events: none; color: #fed7aa; background: rgba(120, 20, 20, 0.88); border: 1px solid rgba(251, 146, 60, 0.85); box-shadow: 0 0 12px rgba(239, 68, 68, 0.5); }
+.tide-banner[hidden] { display: none; }
+body.stage-compact .tide-banner { display: none; }

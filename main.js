@@ -93,7 +93,8 @@ TuTien.Main = {
         s.xp = Math.min(stats.realm.reqXp, s.xp + stats.xpPerSec);
       }
 
-      if (!TuTien.State.activeBattle) {
+      const bt = TuTien.State.activeBattle;
+      if (!bt || bt.finished) { // trận đã kết thúc thì vẫn hồi phục tự nhiên
         if (s.hp < stats.maxHp) s.hp = Math.min(stats.maxHp, s.hp + stats.maxHp * 0.02 * stats.regenMult);
         if (s.mp < stats.maxMp) s.mp = Math.min(stats.maxMp, s.mp + stats.maxMp * 0.03);
       }
@@ -124,6 +125,8 @@ TuTien.Main = {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const keepN = TuTien.Stats.keepSlots(s);
+    TuTien.Combat.stopFarm('', true);
+    TuTien.Combat.stopAuto('', true);
     TuTien.State.activeBattle = null;
     const owned = D.ARTS.filter(a => (s.arts[a.id] || 0) > 0)
       .sort((a, b) => (s.arts[b.id] - s.arts[a.id]) || (b.minRealm - a.minRealm));

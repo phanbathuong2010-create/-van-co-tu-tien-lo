@@ -72,7 +72,7 @@ TuTien.State = {
         lenh_bai_tong: 1,
         yeu_dan_co: 0
       },
-      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0, gathers: 0, rebirths: 0 },
+      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0, gathers: 0, rebirths: 0, herbs: 0, mines: 0, wanderKills: 0, gates: 0, flyTime: 0, poisonBest: 0, poiUsed: 0, bossKills: 0, tideClears: 0, tideKills: 0 },
       // 1.6.0: Luân Hồi. Đạo Vận hiện có / tổng đã nhận, cấp từng bonus vĩnh viễn, cảnh giới cao nhất từng đạt, thời điểm điểm tương tác 3D mọc lại
       daoVan: 0,
       daoVanTotal: 0,

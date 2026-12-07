@@ -339,7 +339,23 @@ TuTien.DATA = {
     { id: 'ach_nguyenanh', name: 'Nguyên Anh Xuất Khiếu', desc: 'Đạt cảnh giới Nguyên Anh Sơ Kỳ.',            cond: { type: 'realm', value: 15 }, rewardStone: 1500 },
     { id: 'ach_hoathan',   name: 'Hóa Thần Đại Năng',     desc: 'Đạt cảnh giới Hóa Thần Chi Cảnh.',           cond: { type: 'realm', value: 17 }, rewardStone: 5000 },
     { id: 'ach_phithang',  name: 'Phi Thăng Đăng Tiên',   desc: 'Đạt cảnh giới Độ Kiếp Phi Thăng.',           cond: { type: 'realm', value: 21 }, rewardStone: 40000 },
-    { id: 'ach_luanhoi',   name: 'Luân Hồi Chuyển Thế',   desc: 'Hết thọ nguyên và Luân Hồi 1 lần.',          cond: { type: 'stat', key: 'rebirths', value: 1 }, rewardStone: 400 }
+    { id: 'ach_luanhoi',   name: 'Luân Hồi Chuyển Thế',   desc: 'Hết thọ nguyên và Luân Hồi 1 lần.',          cond: { type: 'stat', key: 'rebirths', value: 1 }, rewardStone: 400 },
+    // 1.12.0: thành tựu cho khu rộng
+    { id: 'ach_herb100', name: 'Hái Thuốc Nhập Môn', desc: 'Hái thuốc 100 lần trong cảnh 3D.', cond: { type: 'stat', key: 'herbs', value: 100 }, rewardStone: 300 },
+    { id: 'ach_herb1000', name: 'Bách Thảo Chi Chủ', desc: 'Hái thuốc 1.000 lần.', cond: { type: 'stat', key: 'herbs', value: 1000 }, rewardStone: 3000 },
+    { id: 'ach_mine100', name: 'Thợ Mỏ Cần Cù', desc: 'Đào quặng 100 lần.', cond: { type: 'stat', key: 'mines', value: 100 }, rewardStone: 300 },
+    { id: 'ach_mine500', name: 'Khoáng Mạch Chi Vương', desc: 'Đào quặng 500 lần.', cond: { type: 'stat', key: 'mines', value: 500 }, rewardStone: 1500 },
+    { id: 'ach_wander100', name: 'Săn Yêu Nhập Môn', desc: 'Hạ 100 quái lang thang trong khu rộng.', cond: { type: 'stat', key: 'wanderKills', value: 100 }, rewardStone: 400 },
+    { id: 'ach_wander500', name: 'Vạn Yêu Khắc Tinh', desc: 'Hạ 500 quái lang thang.', cond: { type: 'stat', key: 'wanderKills', value: 500 }, rewardStone: 2000 },
+    { id: 'ach_gate50', name: 'Xuyên Giới Lữ Khách', desc: 'Đi qua cổng 50 lần.', cond: { type: 'stat', key: 'gates', value: 50 }, rewardStone: 300 },
+    { id: 'ach_fly600', name: 'Ngự Kiếm Phi Hành', desc: 'Ngự kiếm tổng cộng 10 phút.', cond: { type: 'stat', key: 'flyTime', value: 600 }, rewardStone: 500 },
+    { id: 'ach_poison30', name: 'Bách Độc Bất Xâm', desc: 'Đứng liền 30 giây trong Đầm Độc.', cond: { type: 'stat', key: 'poisonBest', value: 30 }, rewardStone: 400 },
+    { id: 'ach_poi20', name: 'Kỳ Ngộ Liên Miên', desc: 'Dùng 20 điểm bất ngờ (rương, linh tuyền, bia đá).', cond: { type: 'stat', key: 'poiUsed', value: 20 }, rewardStone: 400 },
+    { id: 'ach_poi100', name: 'Thiên Địa Ban Ân', desc: 'Dùng 100 điểm bất ngờ.', cond: { type: 'stat', key: 'poiUsed', value: 100 }, rewardStone: 2000 },
+    { id: 'ach_boss1', name: 'Trảm Thủ Lĩnh', desc: 'Hạ 1 thủ lĩnh lang thang.', cond: { type: 'stat', key: 'bossKills', value: 1 }, rewardStone: 500 },
+    { id: 'ach_boss10', name: 'Bá Chủ Vạn Yêu', desc: 'Hạ 10 thủ lĩnh lang thang.', cond: { type: 'stat', key: 'bossKills', value: 10 }, rewardStone: 3000 },
+    { id: 'ach_tide1', name: 'Phá Thú Triều', desc: 'Hạ cả 12 quái trong một Thú Triều.', cond: { type: 'stat', key: 'tideClears', value: 1 }, rewardStone: 800 },
+    { id: 'ach_tide100', name: 'Trấn Thủ Biên Cương', desc: 'Hạ 100 quái trong Thú Triều.', cond: { type: 'stat', key: 'tideKills', value: 100 }, rewardStone: 2000 },
   ],
 
   /* 1.6.0: điểm tương tác trong cảnh 3D. Có `item` thì hái/đào (min-max, hồi sau `cd` giây, `bonus` rơi thêm theo xác suất),
@@ -361,6 +377,17 @@ TuTien.DATA = {
     { id: 'poison', name: 'Đầm Độc',   color: 0x84cc16, dps: 0.02, slip: 0,   r: [2.2, 3.4], places: { thon: 1, tongmon: 2, linhson: 3, tientri: 2 } },
     { id: 'lava',   name: 'Nham Nóng', color: 0xf97316, dps: 0.03, slip: 0,   r: [1.8, 3.0], places: { linhson: 2, hukhong: 3 } },
     { id: 'ice',    name: 'Băng Trơn', color: 0x7dd3fc, dps: 0,    slip: 0.8, r: [2.4, 3.8], places: { tongmon: 1, tientri: 3, hukhong: 2 } }
+  ],
+
+  /* 1.12.0: điểm bất ngờ rải trong khu rộng (world.js): 4-6 điểm mỗi khu, hồi sau cd giây (lưu theo save).
+     weight: { id địa điểm: trọng số } (thiếu hoặc 0 = không xuất hiện ở đó). Sửa được bằng Mod (bảng WORLD_POIS).
+     effect: loot = linh thạch [thấp, cao] nhân theo bậc địa điểm + count món ngẫu nhiên trong items (mỗi món amount cái, khu cao có thể ra nguyên liệu bậc cao);
+             restore = hồi đầy sinh lực và linh lực; cultivate = cộng tu vi bằng `minutes` phút tu luyện (không vượt mức viên mãn). */
+  WORLD_POIS: [
+    { id: 'chest',  name: 'Rương Cổ',   hint: 'Mở Rương Cổ',     shape: 'chest',  color: 0xfbbf24, cd: 1200, weight: { thon: 3, tongmon: 3, linhson: 3, tientri: 3, hukhong: 3 },
+      effect: { type: 'loot', stones: [40, 90], items: ['linh_thao', 'tinh_thiet', 'huyet_sam', 'ngoc_tuy', 'linh_tinh'], count: [1, 2], amount: [1, 3] } },
+    { id: 'spring', name: 'Linh Tuyền', hint: 'Uống Linh Tuyền', shape: 'spring', color: 0x38bdf8, cd: 1200, weight: { thon: 2, tongmon: 2, linhson: 2, tientri: 2, hukhong: 2 }, effect: { type: 'restore' } },
+    { id: 'stele',  name: 'Bia Đá Cổ',  hint: 'Cảm Ngộ Bia Đá',  shape: 'stele',  color: 0xa78bfa, cd: 1200, weight: { thon: 2, tongmon: 2, linhson: 2, tientri: 2, hukhong: 2 }, effect: { type: 'cultivate', minutes: 3 } }
   ],
 
   /* Cảnh theo địa điểm (khớp id của PLACES): màu nền đá, vòng trận, trúc, đèn, màu trời (CSS, đỉnh và chân),

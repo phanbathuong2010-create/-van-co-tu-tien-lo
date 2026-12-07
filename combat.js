@@ -3,6 +3,11 @@ window.TuTien = window.TuTien || {};
 TuTien.Combat = {
   auto: false,   // đang tự động chiến (không lưu vào save)
   _autoT: null,
+  farm: false,   // đang tự cày: thắng xong tự nghỉ hồi sức rồi vào trận kế (không lưu vào save)
+  _farmT: null,
+  _farmDg: null,
+  _farmWait: 0,
+  farmN: 0,
 
   getAdvantage(atkEl, defEl) {
     const D = TuTien.DATA;
@@ -12,7 +17,7 @@ TuTien.Combat = {
     return { mult: 1.0, label: 'Bình hòa' };
   },
 
-  startDungeon(dungeonId, isBoss = false, tpl = null) {
+  startDungeon(dungeonId, isBoss = false, tpl = null, meta = null) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const dg = D.DUNGEONS.find(x => x.id === dungeonId);
@@ -31,6 +36,7 @@ TuTien.Combat = {
       dungeonId: dg.id,
       dungeonName: dg.name + (isBoss ? ' (Thủ Lĩnh)' : ''),
       isBoss,
+      src: meta && meta.src, // 1.12.0: nguồn trận từ khu rộng (wander, boss, tide)
       enemy: { ...template, maxHp: template.hp },
       turn: 1,
       finished: false,
@@ -89,10 +95,11 @@ TuTien.Combat = {
       b.finished = true;
       b.victory = true;
       const multDrop = s.custom.dropMult || 1.0;
-      const stonesWon = Math.round((enemy.rewardStone[0] + Math.floor(Math.random() * (enemy.rewardStone[1] - enemy.rewardStone[0] + 1))) * multDrop);
+      const stonesWon = Math.round((enemy.rewardStone[0] + Math.floor(Math.random() * (enemy.rewardStone[1] - enemy.rewardStone[0] + 1))) * multDrop * (b.src === 'tide' ? 2 : 1)); // Thú Triều: linh thạch gấp đôi
       s.stones += stonesWon;
       s.xp = Math.min(stats.realm.reqXp, s.xp + enemy.rewardXp);
       s.stats.kills = (s.stats.kills || 0) + 1;
+      if (TuTien.World && TuTien.World.onWin) TuTien.World.onWin(b);
       if (s.sect) s.sectContribution += b.isBoss ? 30 : 8;
 
       // Mỗi quái rơi tối đa hai món: drop/dropRate và (bí cảnh cảnh giới cao) drop2/dropRate2.
@@ -106,6 +113,7 @@ TuTien.Combat = {
       TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');
       TuTien.State.save();
       TuTien.UI.renderAll();
+      if (this.farm) this.scheduleFarm();
       return;
     }
 
@@ -124,6 +132,7 @@ TuTien.Combat = {
       b.finished = true;
       b.victory = false;
       b.logs.unshift('<span class="text-rose-400 font-bold">Trọng thương! Bạn rút lui khỏi bí cảnh.</span>');
+      this.stopFarm('Trọng thương, đã dừng tự cày.', true);
     }
 
     if (b.logs.length > 40) b.logs.length = 40;
@@ -160,6 +169,7 @@ TuTien.Combat = {
       if (!b || b.finished) { this.stopAuto('', true); return; }
       const stats = TuTien.Stats.getDerived();
       if (!s.custom.godMode && s.hp < stats.maxHp * 0.25) {
+        this.stopFarm('', true);
         this.stopAuto('Sinh lực dưới 25%, đã dừng tự động chiến. Hãy dùng đan hồi phục!');
         return;
       }
@@ -174,7 +184,62 @@ TuTien.Combat = {
     }
   },
 
+  // Tự cày: đang trong trận thì bật tự chiến; thắng xong nghỉ cho sinh lực hồi tự nhiên (>= 70%) rồi vào trận kế ở cùng bí cảnh.
+  // Tự dừng khi thua, sinh lực xuống dưới 25% giữa trận, rút lui, Luân Hồi, hoặc chờ hồi sức quá 90 giây.
+  toggleFarm() {
+    if (this.farm) { this.stopFarm('Đã dừng tự cày.'); return; }
+    const b = TuTien.State.activeBattle;
+    if (!b || (b.finished && !b.victory)) return;
+    this.farm = true; this.farmN = 0; this._farmWait = 0;
+    this._farmDg = { id: b.dungeonId, boss: !!b.isBoss };
+    TuTien.UI.toast('Tự cày: đánh liên tục, nghỉ hồi sức khi sinh lực dưới 70%.', 'emerald');
+    if (!b.finished) { if (!this.auto) this.toggleAuto(); } else this.scheduleFarm();
+    TuTien.UI.renderCurrentTab();
+  },
+
+  stopFarm(msg, quiet) {
+    const was = this.farm;
+    this.farm = false;
+    if (this._farmT) { clearTimeout(this._farmT); this._farmT = null; }
+    if (!was) return;
+    if (msg) TuTien.UI.toast(msg, 'amber');
+    if (!quiet && TuTien.State.currentTab === 'world') TuTien.UI.renderCurrentTab();
+  },
+
+  scheduleFarm() {
+    const b = TuTien.State.activeBattle;
+    if (b) this._farmDg = { id: b.dungeonId, boss: !!b.isBoss };
+    if (this._farmT) clearTimeout(this._farmT);
+    this._farmT = setTimeout(() => this.farmNext(), 1300);
+  },
+
+  farmNext() {
+    this._farmT = null;
+    if (!this.farm) return;
+    try {
+      const s = TuTien.State.data, g = this._farmDg, b = TuTien.State.activeBattle;
+      if (!g || (TuTien.Main && TuTien.Main.rebirthing)) { this.stopFarm('', true); return; }
+      if (b && !b.finished) { if (!this.auto) this.toggleAuto(); return; } // người chơi đã tự vào trận mới thì tiếp tục tự chiến
+      const st = TuTien.Stats.getDerived();
+      if (!s.custom.godMode && s.hp < st.maxHp * 0.7) {
+        if (++this._farmWait > 90) { this.stopFarm('Chờ hồi sức quá lâu, đã dừng tự cày.'); return; }
+        this._farmT = setTimeout(() => this.farmNext(), 1000);
+        return;
+      }
+      this._farmWait = 0;
+      this.startDungeon(g.id, g.boss);
+      const nb = TuTien.State.activeBattle;
+      if (!nb || nb.finished) { this.stopFarm('', true); return; }
+      this.farmN += 1;
+      this.toggleAuto();
+    } catch (e) {
+      console.error(e);
+      this.stopFarm('', true);
+    }
+  },
+
   exitBattle() {
+    this.stopFarm('', true);
     this.stopAuto('', true);
     TuTien.State.activeBattle = null;
     TuTien.UI.renderCurrentTab();

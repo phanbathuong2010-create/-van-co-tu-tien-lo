@@ -81,6 +81,34 @@ TuTien.UI = {
     if (el) main.scrollTop = Math.max(0, el.getBoundingClientRect().top - main.getBoundingClientRect().top - 6);
   },
 
+  // Nơi kiếm một nguyên liệu: bí cảnh có rơi, điểm hái/đào trong cảnh 3D, hoặc mua bằng Linh thạch.
+  matSource(id) {
+    const D = TuTien.DATA, out = [];
+    D.DUNGEONS.forEach(d => { if ([].concat(d.enemies || [], d.boss ? [d.boss] : []).some(e => e.drop === id || e.drop2 === id)) out.push(d.name); });
+    const spots = Array.isArray(D.WORLD_SPOTS) ? D.WORLD_SPOTS : [];
+    if (spots.some(sp => sp.item === id || (Array.isArray(sp.bonus) ? sp.bonus : []).some(b => b.item === id))) out.push('hái/đào trong cảnh 3D');
+    const it = D.ITEMS[id];
+    if (it && it.price > 0) out.push(`mua ${it.price.toLocaleString('vi-VN')} đá`);
+    return this.escapeHtml(out.slice(0, 3).join(', ') || 'chưa rõ nguồn');
+  },
+
+  // Cẩm nang: tóm tắt cách điều khiển và các hệ thống chính.
+  openHelp() {
+    const sec = (t, body) => `<div><div class="text-xs font-bold text-amber-400">${t}</div><div class="text-[11px] text-slate-300 leading-relaxed">${body}</div></div>`;
+    this.openModal('Cẩm Nang Chơi Game', `<div class="space-y-2.5">
+      ${sec('Đi lại và camera', 'Cần điều khiển ở góc dưới trái sân khấu, phím W A S D hoặc mũi tên, hoặc chạm một điểm trên nền để đi tới. Kéo để xoay, chụm hai ngón (hoặc lăn chuột) để phóng to, thu nhỏ.')}
+      ${sec('Khu rộng và cổng', 'Mỗi địa điểm là một khu rộng. Cổng tím ở hai bên đưa sang địa điểm trước hoặc sau (cần đủ cảnh giới). Nút 歸 về sân giữa. Bản đồ nhỏ ở góc trên phải, chạm để phóng to.')}
+      ${sec('Điểm tương tác', 'Đi tới gần bụi Linh Thảo, mỏ quặng thì hiện nút hành động ở góc dưới phải sân khấu (hoặc phím E). Đan Lô, Lò Rèn, Cổng Bí Cảnh ở sân giữa. Điểm vừa hái sẽ hồi sau một lúc, có thể xem trên bản đồ.')}
+      ${sec('Quái và nguy hiểm', 'Chấm đỏ trên bản đồ là quái lang thang, chạm vào là vào trận. Vùng màu trên nền: Đầm Độc và Nham Nóng trừ sinh lực mỗi giây, Băng Trơn làm nhân vật trượt.')}
+      ${sec('Ngự kiếm', 'Từ cảnh giới Trúc Cơ có nút 飛 (phím F): bay nhanh, xuyên vật cản, quái không chạm được, tốn linh lực mỗi giây.')}
+      ${sec('Điểm bất ngờ', 'Chấm hồng trên bản đồ: Rương Cổ (linh thạch, nguyên liệu), Linh Tuyền (hồi đầy sinh lực và linh lực), Bia Đá (cộng tu vi bằng 3 phút tu luyện). Dùng xong hồi sau 20 phút.')}
+      ${sec('Thủ lĩnh và Thú Triều', 'Hạ 10 quái lang thang trong một khu thì thủ lĩnh xuất hiện (chấm vàng lớn trên bản đồ, rơi nhiều nguyên liệu hơn). Mỗi 6–8 phút có Thú Triều 90 giây: 12 quái đổ ra từ cổng, thắng thì linh thạch gấp đôi.')}
+      ${sec('Tu luyện', 'Thanh Pháp Quyết dưới khung nhân vật: Bế Quan, Vận Công, Ngộ Đạo, Đột Phá, Trấn Ma, Hồi Huyết, Hồi Linh. Chấm đỏ trên thanh tab nghĩa là có việc cần làm.')}
+      ${sec('Chiến đấu', 'Tự Động Chiến đánh hết một trận. Tự Cày đánh liên tục: thắng xong nghỉ cho sinh lực hồi tới 70% rồi vào trận kế, tự dừng khi thua, rút lui hoặc sinh lực dưới 25% giữa trận.')}
+      ${sec('Luân Hồi', 'Hết thọ nguyên thì về Luyện Khí Tầng 1, nhận Đạo Vận và giữ lại công pháp đã chọn. Mua bonus vĩnh viễn ở Luân Hồi Các (tab Tông & Thú). Diên Thọ Đan kéo dài thọ nguyên.')}
+    </div>`, [{ label: 'Đã Hiểu', cls: 'bg-amber-500 text-slate-950', onClick: () => this.closeModal() }]);
+  },
+
   // Tên các nguyên liệu rơi từ một bí cảnh (quái thường và thủ lĩnh), để người chơi biết đi đâu lấy gì.
   dropNames(d) {
     const D = TuTien.DATA, seen = [];
@@ -527,11 +555,14 @@ TuTien.UI = {
           }).join(' + ');
           const rate = s.custom.godMode ? 100 : Math.min(99, r.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0));
           const realmOk = s.realmIdx >= r.minRealm || s.custom.godMode;
+          const lack = Object.entries(r.req).filter(([k, v]) => (s.bag[k] || 0) < v).slice(0, 2)
+            .map(([k]) => `${this.escapeHtml((D.ITEMS[k] || {}).name || k)}: ${this.matSource(k)}`).join(' · ');
           return `
             <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-100">${r.name} <span class="text-emerald-400 text-[10px]">(${rate}%)</span></div>
                 <div class="text-[10px] text-slate-400">${reqStr} + ${r.stoneCost} Đá</div>
+                ${lack ? `<div class="text-[10px] text-sky-300">Còn thiếu → ${lack}</div>` : ''}
                 <div class="text-[10px] ${realmOk ? 'text-slate-500' : 'text-rose-400'}">Yêu cầu: ${D.REALMS[r.minRealm].name}</div>
               </div>
               <button data-craft="${r.id}" class="craft-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>
@@ -584,11 +615,15 @@ TuTien.UI = {
               }).join('')}
               <button id="btn-battle-exit" class="col-start-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
               <button id="btn-battle-auto" class="py-2 rounded-xl text-xs font-bold ${TuTien.Combat.auto ? 'bg-emerald-600 text-white pulse-aura' : 'bg-slate-800 text-emerald-300 border border-emerald-500/50'}">${TuTien.Combat.auto ? 'Đang Tự Chiến · Dừng' : 'Tự Động Chiến'}</button>
+              <button id="btn-battle-farm" class="col-span-2 py-2 rounded-xl text-xs font-bold ${TuTien.Combat.farm ? 'bg-emerald-600 text-white pulse-aura' : 'bg-slate-800 text-emerald-300 border border-emerald-500/50'}">${TuTien.Combat.farm ? `Đang Tự Cày · ${TuTien.Combat.farmN} trận · Dừng` : 'Tự Cày (đánh liên tục)'}</button>
             </div>
           ` : `
             <div class="grid grid-cols-2 gap-2">
               <button id="btn-battle-again" class="py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Đánh Tiếp</button>
               <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold">Rời Bí Cảnh</button>
+              ${TuTien.Combat.farm
+                ? `<button id="btn-battle-farm" class="col-span-2 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white pulse-aura">Đang Tự Cày · ${TuTien.Combat.farmN} trận · Dừng</button>`
+                : b.victory ? `<button id="btn-battle-farm" class="col-span-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 border border-emerald-500/50">Tự Cày Từ Đây</button>` : ''}
             </div>
           `}
           <div class="bg-[#070c10] p-2 rounded-xl border border-slate-800 max-h-32 overflow-y-auto text-[11px] space-y-1">
@@ -725,6 +760,7 @@ TuTien.UI = {
       <section class="jade-card gold-border p-3.5 space-y-3">
         <h2 class="han text-sm font-bold text-amber-400">Thiên Đạo Studio — Tùy Chỉnh Tự Do</h2>
         <p class="text-[11px] text-slate-400">Bạn có toàn quyền tùy biến ngoại hình 3D, cảnh giới, linh căn, thiên phú, tài nguyên và quy tắc game.</p>
+        <button id="btn-help" class="w-full py-2 rounded-xl bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold">Cẩm Nang Chơi Game</button>
 
         <div class="space-y-2">
           <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
@@ -937,6 +973,8 @@ TuTien.UI = {
     document.querySelectorAll('.skill-atk-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.useSkill(b.dataset.skill)));
     on('btn-battle-exit', () => TuTien.Combat.exitBattle());
     on('btn-battle-auto', () => TuTien.Combat.toggleAuto());
+    on('btn-battle-farm', () => TuTien.Combat.toggleFarm());
+    on('btn-help', () => this.openHelp());
     on('btn-battle-again', () => {
       const b = TuTien.State.activeBattle;
       if (b) TuTien.Combat.startDungeon(b.dungeonId, b.isBoss);
