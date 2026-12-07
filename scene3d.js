@@ -288,18 +288,24 @@ TuTien.Scene3D = {
       if (d < 0.06) this.target = null;
       else { const k = Math.min(1, d / 0.35); dx = (tx / d) * k; dz = (tz / d) * k; }
     }
-    const mag = Math.hypot(dx, dz), moving = mag > 0.05;
+    // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
+    const slip = this.slip || 0, kv = slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1;
+    const Wd = TuTien.World, flying = !!(Wd && Wd.fly), spd = this.SPEED * (flying ? Wd.FLY.speed : 1); // ngự kiếm: nhanh hơn, xuyên vật cản
+    this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
+    const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
     if (moving) {
-      this.pos.x += dx * this.SPEED * dt; this.pos.z += dz * this.SPEED * dt;
+      this.pos.x += this.vx * dt; this.pos.z += this.vz * dt;
+      if (!flying && Wd && Wd.collide) Wd.collide(this.pos);
       const r = Math.hypot(this.pos.x, this.pos.z);
       if (r > this.MOVE_R) { this.pos.x *= this.MOVE_R / r; this.pos.z *= this.MOVE_R / r; }
-      let d = Math.atan2(dx, dz) - this.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const fx = mag > 0.05 ? dx : this.vx, fz = mag > 0.05 ? dz : this.vz;
+      let d = Math.atan2(fx, fz) - this.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.facing += d * Math.min(1, dt * 10);
-      this.walkT += dt * 9 * Math.min(1, mag);
-    }
+      this.walkT += dt * 9 * Math.min(1, mag > 0.05 ? mag : sp / spd);
+    } else { this.vx = this.vz = 0; }
     this.moving = moving;
     const s = TuTien.State.data, P = this.parts, med = s && s.isMeditating;
-    g.position.set(this.pos.x, moving ? 0.17 + Math.abs(Math.sin(this.walkT)) * 0.06 : 0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03), this.pos.z);
+    g.position.set(this.pos.x, (moving ? 0.17 + Math.abs(Math.sin(this.walkT)) * 0.06 : 0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
     g.rotation.y = this.facing;
     if (P) {
       const sw = moving ? Math.sin(this.walkT) : 0, k = Math.min(1, dt * 12);

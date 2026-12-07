@@ -354,6 +354,15 @@ TuTien.DATA = {
     { id: 'gate',    name: 'Cổng Bí Cảnh',   hint: 'Vào Bí Cảnh',     x: 0,    z: -2.9, color: 0xa855f7, shape: 'gate',  tab: 'world' }
   ],
 
+  /* 1.9.0: vùng nguy hiểm rải trên khu rộng (world.js), vẽ thành đĩa màu trên nền và chấm trên bản đồ nhỏ.
+     places: { id địa điểm: số vùng }; r: [bán kính nhỏ nhất, lớn nhất]; dps: tỷ lệ sinh lực tối đa mất mỗi giây (0 = không gây sát thương, sinh lực không xuống dưới 1);
+     slip: độ trơn khi đứng trong vùng (0 = không trơn, gần 1 = trượt rất xa). Sửa được bằng Mod (bảng HAZARDS). */
+  HAZARDS: [
+    { id: 'poison', name: 'Đầm Độc',   color: 0x84cc16, dps: 0.02, slip: 0,   r: [2.2, 3.4], places: { thon: 1, tongmon: 2, linhson: 3, tientri: 2 } },
+    { id: 'lava',   name: 'Nham Nóng', color: 0xf97316, dps: 0.03, slip: 0,   r: [1.8, 3.0], places: { linhson: 2, hukhong: 3 } },
+    { id: 'ice',    name: 'Băng Trơn', color: 0x7dd3fc, dps: 0,    slip: 0.8, r: [2.4, 3.8], places: { tongmon: 1, tientri: 3, hukhong: 2 } }
+  ],
+
   /* Cảnh theo địa điểm (khớp id của PLACES): màu nền đá, vòng trận, trúc, đèn, màu trời (CSS, đỉnh và chân),
      màu sương và núi xa, và bộ trang trí riêng (decor: village | sect | spirit | immortal | void). */
   PLACE_THEMES: {

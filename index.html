@@ -55,8 +55,8 @@
 
     <section id="stage-wrap" class="relative shrink-0 px-3 pt-2">
       <div id="stage-3d" class="stage-3d-wrap"></div>
-      <div class="absolute top-4 left-5 pointer-events-none">
-        <div class="px-2.5 py-1 rounded-lg bg-black/55 border border-amber-500/30 backdrop-blur-sm">
+      <div class="stage-tag">
+        <div>
           <div id="stage-realm" class="han text-xs font-bold text-amber-300">Luyện Khí Tầng 1</div>
           <div id="stage-sub" class="text-[10px] text-slate-300"></div>
         </div>
@@ -66,9 +66,20 @@
         <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
         <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
         <button id="btn-3d-auto" class="w-8 h-8 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
+        <button id="btn-3d-home" title="Về sân giữa động phủ" aria-label="Về sân giữa động phủ" class="han w-8 h-8 rounded-lg bg-black/60 border border-amber-500/40 text-amber-300 text-sm font-bold">歸</button>
         <button id="btn-3d-size" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
       </div>
     </section>
+
+    <div id="quick-dock" class="quick-dock" role="toolbar" aria-label="Pháp quyết nhanh">
+      <button id="qd-med" class="qd-btn qd-med" title="Bế quan: tu vi nhanh hơn, tản tu: chậm hơn"><span class="qd-ic">坐</span><span class="qd-lb">Bế Quan</span></button>
+      <button id="qd-tap" class="qd-btn qd-tap" title="Vận công hấp thu linh khí"><span class="qd-ic">氣</span><span class="qd-lb">Vận Công</span></button>
+      <button id="qd-enl" class="qd-btn qd-enl" title="Ngộ đạo (tốn Linh lực)"><span class="qd-ic">悟</span><span class="qd-lb">Ngộ Đạo</span></button>
+      <button id="qd-brk" class="qd-btn qd-brk" title="Đột phá bình cảnh (kèm tỷ lệ thành công)"><span class="qd-ic">破</span><span class="qd-lb">Đột Phá</span><i class="qd-badge"></i></button>
+      <button id="qd-demon" class="qd-btn qd-demon" title="Trấn áp Tâm ma (20 Linh thạch)" hidden><span class="qd-ic">鎮</span><span class="qd-lb">Trấn Ma</span><i class="qd-badge"></i></button>
+      <button id="qd-hp" class="qd-btn qd-hp" title="Dùng đan hồi Sinh Lực"><span class="qd-ic">血</span><span class="qd-lb">Hồi Huyết</span><i class="qd-badge">0</i></button>
+      <button id="qd-mp" class="qd-btn qd-mp" title="Dùng đan hồi Linh Lực"><span class="qd-ic">靈</span><span class="qd-lb">Hồi Linh</span><i class="qd-badge">0</i></button>
+    </div>
 
     <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-24 space-y-3"></main>
 

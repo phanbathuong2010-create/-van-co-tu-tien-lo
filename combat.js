@@ -1,6 +1,9 @@
 window.TuTien = window.TuTien || {};
 
 TuTien.Combat = {
+  auto: false,   // đang tự động chiến (không lưu vào save)
+  _autoT: null,
+
   getAdvantage(atkEl, defEl) {
     const D = TuTien.DATA;
     if (!D.ELEMENTS[atkEl] || !D.ELEMENTS[defEl]) return { mult: 1.0, label: 'Bình hòa' };
@@ -14,6 +17,7 @@ TuTien.Combat = {
     const s = TuTien.State.data;
     const dg = D.DUNGEONS.find(x => x.id === dungeonId);
     if (!dg) return;
+    this.stopAuto('', true);
     if (s.hp < 15 && !s.custom.godMode) {
       TuTien.UI.toast('Sinh lực quá thấp, hãy hồi phục trước!', 'rose');
       return;
@@ -128,7 +132,50 @@ TuTien.Combat = {
     TuTien.UI.renderAll();
   },
 
+  // Tự động chiến: mỗi 0,9 giây dùng kỹ năng mạnh nhất còn đủ Linh lực, hết Linh lực thì đánh thường (hồi MP).
+  // Tự dừng khi trận kết thúc hoặc Sinh lực dưới 25% để không tự đưa mình vào chỗ chết.
+  toggleAuto() {
+    if (this.auto) { this.stopAuto('Đã dừng tự động chiến.'); return; }
+    const b = TuTien.State.activeBattle;
+    if (!b || b.finished) return;
+    this.auto = true;
+    this._autoT = setInterval(() => this.autoStep(), 900);
+    TuTien.UI.renderCurrentTab();
+    this.autoStep();
+  },
+
+  stopAuto(msg, quiet) {
+    const was = this.auto;
+    this.auto = false;
+    if (this._autoT) { clearInterval(this._autoT); this._autoT = null; }
+    if (!was) return;
+    if (msg) TuTien.UI.toast(msg, 'amber');
+    if (!quiet && TuTien.State.currentTab === 'world') TuTien.UI.renderCurrentTab();
+  },
+
+  autoStep() {
+    try {
+      const b = TuTien.State.activeBattle;
+      const s = TuTien.State.data;
+      if (!b || b.finished) { this.stopAuto('', true); return; }
+      const stats = TuTien.Stats.getDerived();
+      if (!s.custom.godMode && s.hp < stats.maxHp * 0.25) {
+        this.stopAuto('Sinh lực dưới 25%, đã dừng tự động chiến. Hãy dùng đan hồi phục!');
+        return;
+      }
+      const usable = sk => sk.cat !== 'bi_dong'
+        && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)
+        && (s.mp >= sk.mpCost || s.custom.godMode);
+      const best = TuTien.DATA.SKILLS.filter(usable).sort((a, c) => (c.mult || 0) - (a.mult || 0))[0];
+      this.useSkill(best ? best.id : 'normal');
+    } catch (e) {
+      console.error(e);
+      this.stopAuto('', true);
+    }
+  },
+
   exitBattle() {
+    this.stopAuto('', true);
     TuTien.State.activeBattle = null;
     TuTien.UI.renderCurrentTab();
   }

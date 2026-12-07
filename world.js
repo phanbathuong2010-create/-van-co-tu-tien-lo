@@ -9,9 +9,11 @@ TuTien.World = {
 
   // 1.7.0: khu rộng (bán kính = base + step * thứ tự địa điểm, trước đây chỉ 3,3), cổng nối các địa điểm, bản đồ nhỏ, quái lang thang, điểm hái/đào rải khắp nơi.
   AREA: { base: 22, step: 2 },
+  // Ngự kiếm phi hành (mở từ cảnh giới Trúc Cơ): hệ số tốc độ, linh lực tốn mỗi giây, linh lực tối thiểu để cất cánh.
+  FLY: { speed: 1.8, cost: 2, minMp: 10 },
   // Nguyên liệu bậc cao hái/đào thêm được ở địa điểm cấp cao: [điểm hái, điểm đào] = [vật phẩm, xác suất]
   EXTRA: { linhson: [['moc_linh_chi', 0.06], ['bang_phach_tinh', 0.05]], tientri: [['moc_linh_chi', 0.1], ['chien_hon_tinh', 0.06]], hukhong: [['hoang_tuyen_dich', 0.08], ['thien_loi_tinh', 0.06]] },
-  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1,
+  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1, haz: [], obs: [], _hzT: 0, _dmg: 0, _warn: 0, fly: false, lift: 0, _mp: 0, sword: null, flyBtn: null,
 
   spots() {
     const w = TuTien.DATA.WORLD_SPOTS;
@@ -28,14 +30,16 @@ TuTien.World = {
   build(S) {
     try {
       this.S = S; this.items = []; this.near = null; this.decorGrp = {}; this._anim = null; this.theme = null; this._place = null;
-      this.mon = []; this.dyn = null; this._lc = {}; this._lock = 0; this._mapT = 0; this._pl = null; this._arrive = null;
+      this.mon = []; this.dyn = null; this._lc = {}; this._lock = 0; this._mapT = 0; this._pl = null; this._arrive = null; this.fly = false; this.lift = 0; this._mp = 0;
       const grp = new THREE.Group(); grp.userData.noShadow = true;
       this.grp = grp; S.scene.add(grp);
       this.buildBase(S, grp);
       this.spots().forEach((sp, i) => this.addSpot(sp, i, grp));
-      this.makeBtn(); this.makeMap();
+      this.makeBtn(); this.makeMap(); this.makeFly();
       this._kd = e => {
-        if (e.code === 'KeyE' && this.near && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) this.act(this.near.sp);
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+        if (e.code === 'KeyE' && this.near) this.act(this.near.sp);
+        else if (e.code === 'KeyF') this.toggleFly();
       };
       window.addEventListener('keydown', this._kd);
       this.applyPlace();
@@ -108,6 +112,7 @@ TuTien.World = {
       const p = S.pos, now = Date.now(), inB = !!TuTien.State.activeBattle;
       let best = null, bd = 0.95;
       if (this._lock > 0) this._lock -= dt;
+      if (this._warn > 0) this._warn -= dt;
       for (const it of this.items) {
         const sp = it.sp, d = Math.hypot(sp.x - p.x, sp.z - p.z);
         it.d = d; it.root.visible = d < 24;
@@ -124,10 +129,12 @@ TuTien.World = {
         if (it.spin) it.spin.rotation.z = t * 1.2;
       }
       this._tick += dt;
-      if (best !== this.near || this._tick > 0.5) { this.near = best; this._tick = 0; this.paintBtn(); }
+      if (best !== this.near || this._tick > 0.5) { this.near = best; this._tick = 0; this.paintBtn(); this.paintFly(); }
       const s = TuTien.State.data;
       if (s && s.placeId !== this._place) this.applyPlace();
       this.monsters(S, dt, t, inB);
+      this.hazards(S, dt, t, inB);
+      this.flight(S, dt, t, inB);
       this.follow(S);
       this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); }
       if (this._anim) this._anim(t, dt);
@@ -139,6 +146,7 @@ TuTien.World = {
 
   act(sp) {
     const s = TuTien.State.data, U = TuTien.UI, D = TuTien.DATA;
+    if (this.fly) this.land();
     if (sp.tab) { U.openTab(sp.tab, sp.anchor); return; }
     if (!sp.item) return;
     const now = Date.now(), left = Math.ceil((this.readyAt(sp.id) - now) / 1000);
@@ -190,7 +198,12 @@ TuTien.World = {
     const trunk = new THREE.CylinderGeometry(0.12, 0.17, 1.2, 5); trunk.translate(0, 0.6, 0);
     const rock = new THREE.DodecahedronGeometry(0.6, 0); rock.translate(0, 0.3, 0);
     const tuft = new THREE.ConeGeometry(0.16, 0.5, 4); tuft.translate(0, 0.25, 0);
-    this.sc = { leaf: mk(cone, 0x1f7a52, 150), trunk: mk(trunk, 0x4a3826, 150), rock: mk(rock, 0x334155, 90), tuft: mk(tuft, 0x2f9e6b, 170) };
+    this.sc = { leaf: mk(cone, 0x1f7a52, 170), trunk: mk(trunk, 0x4a3826, 170), rock: mk(rock, 0x334155, 110), tuft: mk(tuft, 0x2f9e6b, 170) };
+    // Thanh kiếm dưới chân khi ngự kiếm (nhóm riêng, bám theo nhân vật trong flight())
+    const bm = (c, o) => new THREE.MeshBasicMaterial(o ? { color: c, transparent: true, opacity: o, depthWrite: false } : { color: c });
+    const sw = new THREE.Group(), hilt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.08), bm(0xfbbf24)); hilt.position.z = -0.55;
+    sw.add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 1.5), bm(0xe0f2fe)), new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 1.7), bm(0x38bdf8, 0.35)), hilt);
+    sw.visible = false; grp.add(sw); this.sword = sw;
   },
 
   // Dựng lại khu theo địa điểm đang đứng: cổng, điểm hái/đào, quái, cây đá cỏ. Chạy mỗi khi đổi địa điểm.
@@ -200,7 +213,7 @@ TuTien.World = {
     const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = this.AREA.base + this.AREA.step * idx;
     this.R = R; S.MOVE_R = R;
     if (this.dyn) { this.grp.remove(this.dyn); S.disposeObject3D(this.dyn); }
-    this.items = this.items.filter(it => !it.dyn); this.mon = []; this.near = null;
+    this.items = this.items.filter(it => !it.dyn); this.mon = []; this.haz = []; this.obs = []; this.near = null; S.slip = 0;
     const dyn = (this.dyn = new THREE.Group()); dyn.userData.noShadow = true; this.grp.add(dyn);
     const rnd = this.rng(101 + idx * 37), occ = [[0, 0, 8.5]];
     const free = (x, z, r) => !occ.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
@@ -214,6 +227,21 @@ TuTien.World = {
       const dst = D.PLACES[to]; if (!dst) return;
       const x = side * (R - 1.8); occ.push([x, 0, 4]);
       add({ id: 'gate_' + dst.id, name: 'Cổng → ' + dst.name, shape: 'gate', x, z: 0, color: 0xc084fc, gate: { to: dst.id, side, min: dst.minRealm } }, 90 + to);
+    });
+    // Vùng nguy hiểm (bảng HAZARDS): đĩa màu trên nền, đứng trong thì mất sinh lực hoặc bị trơn
+    (Array.isArray(D.HAZARDS) ? D.HAZARDS : []).forEach(h => {
+      const n = Math.min(8, Math.floor(+(h && h.places && h.places[place.id]) || 0)), lo = +(h && h.r && h.r[0]) || 2, hi = Math.max(lo, +(h && h.r && h.r[1]) || lo);
+      for (let i = 0; i < n; i++) {
+        const r = lo + rnd() * (hi - lo); if (R - 3 - r < 9 + r) continue;
+        const p = put(9 + r, R - 3 - r, r + 0.8); if (!p) continue;
+        const col = h.color != null ? h.color : 0xef4444;
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, depthWrite: false }));
+        disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.03, p.z);
+        const rim = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 36), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+        rim.rotation.x = -Math.PI / 2; rim.position.set(p.x, 0.035, p.z);
+        dyn.add(disc, rim);
+        this.haz.push({ h, x: p.x, z: p.z, r, disc, ph: rnd() * 6, css: '#' + (col >>> 0).toString(16).padStart(6, '0') });
+      }
     });
     // Điểm hái thuốc, đào quặng: lấy mẫu từ WORLD_SPOTS (herb, ore), số lượng tăng theo bậc địa điểm
     const sps = this.spots(), ex = this.EXTRA[place.id] || [], tier = Math.floor(idx / 2);
@@ -234,15 +262,19 @@ TuTien.World = {
     const set = (m, i, x, z, k, h, ry) => { dm.position.set(x, 0, z); dm.rotation.set(0, ry, 0); dm.scale.set(k, h, k); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); };
     const NT = Math.round(150 * f), NR = Math.round(90 * f), NG = Math.round(170 * f);
     let nt = 0, nr = 0, ng = 0;
+    // Vật cản lớn chặn đường: đá lớn và cổ thụ (dùng chung InstancedMesh, không thêm lệnh vẽ); cây đá nhỏ bên dưới cũng là vật cản hình tròn
+    for (let i = 0; i < 8; i++) { const k = 1.9 + rnd() * 0.9, p = put(10, R - 4, 0.6 * k); if (!p) continue; set(sc.rock, nr++, p.x, p.z, k, k * (0.7 + rnd() * 0.4), rnd() * 6.283); this.obs.push([p.x, p.z, 0.55 * k, 1]); }
+    for (let i = 0; i < 6; i++) { const k = 1.8 + rnd() * 0.5, p = put(10, R - 4, 0.7 * k); if (!p) continue; const ry = rnd() * 6.283; set(sc.leaf, nt, p.x, p.z, k, k, ry); set(sc.trunk, nt, p.x, p.z, k, k, ry); nt++; this.obs.push([p.x, p.z, 0.5 * k, 1]); }
     for (let i = 0; i < NT; i++) {
       const edge = i < NT * 0.5, a = rnd() * 6.283, d = edge ? R - 0.6 + rnd() * 4 : 9.5 + rnd() * (R - 11), x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (edge ? Math.abs(z) < 3.4 && Math.abs(x) > R - 5 : !free(x, z, 0.9)) continue;
       const k = 0.7 + rnd() * 0.8, h = k * (0.85 + rnd() * 0.5), ry = rnd() * 6.283;
       set(sc.leaf, nt, x, z, k, h, ry); set(sc.trunk, nt, x, z, k, h, ry); nt++;
+      if (d < R + 1) this.obs.push([x, z, 0.3 * k]);
     }
     for (let i = 0; i < NR; i++) {
       const a = rnd() * 6.283, d = 9 + rnd() * (R - 6), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.8)) continue;
-      const k = 0.5 + rnd() * 1.1; set(sc.rock, nr++, x, z, k, k * (0.6 + rnd() * 0.7), rnd() * 6.283);
+      const k = 0.5 + rnd() * 1.1; set(sc.rock, nr++, x, z, k, k * (0.6 + rnd() * 0.7), rnd() * 6.283); if (d < R + 1) this.obs.push([x, z, 0.5 * k]);
     }
     for (let i = 0; i < NG; i++) { const a = rnd() * 6.283, d = 8.8 + rnd() * (R - 7), k = 0.7 + rnd(); set(sc.tuft, ng++, Math.cos(a) * d, Math.sin(a) * d, k, k, rnd() * 6.283); }
     sc.leaf.count = sc.trunk.count = nt; sc.rock.count = nr; sc.tuft.count = ng;
@@ -288,7 +320,7 @@ TuTien.World = {
       if (!inB) {
         if (m.stun > 0) m.stun -= dt;
         else {
-          if (d < 5.5) { vx = dx / d; vz = dz / d; m.h = Math.atan2(vx, vz); }
+          if (d < 5.5 && !this.fly) { vx = dx / d; vz = dz / d; m.h = Math.atan2(vx, vz); }
           else {
             m.t -= dt;
             if (m.t <= 0) { m.t = 1.5 + Math.random() * 2.5; m.mv = Math.random() < 0.7; m.h = Math.hypot(m.x - m.hx, m.z - m.hz) > 6 ? Math.atan2(m.hx - m.x, m.hz - m.z) : Math.random() * 6.283; }
@@ -296,7 +328,7 @@ TuTien.World = {
           }
           m.x += vx * dt; m.z += vz * dt;
           const r = Math.hypot(m.x, m.z), lim = this.R - 2.5; if (r > lim) { m.x *= lim / r; m.z *= lim / r; }
-          if (d < 0.9 && this._lock <= 0) { this.encounter(m); continue; }
+          if (d < 0.9 && this._lock <= 0 && !this.fly) { this.encounter(m); continue; }
         }
       }
       m.g.position.set(m.x, vx || vz ? Math.abs(Math.sin(t * 6 + m.ph)) * 0.12 : 0, m.z);
@@ -337,6 +369,92 @@ TuTien.World = {
     if (F.key) { F.key.position.set(p.x + 4, 7, p.z + 5); F.key.target.position.set(p.x, 0, p.z); F.key.target.updateMatrixWorld(); }
   },
 
+  // Đứng trong vùng nguy hiểm: mất % sinh lực tối đa mỗi giây (tính mỗi 0,25 giây cho nhẹ máy, không xuống dưới 1; bỏ qua khi đang đánh hoặc God Mode); băng thì báo độ trơn cho Scene3D.
+  hazards(S, dt, t, inB) {
+    const p = S.pos, s = TuTien.State.data; let dps = 0, slip = 0, name = '';
+    for (const z of this.haz) {
+      z.disc.material.opacity = 0.42 + 0.1 * Math.sin(t * 2 + z.ph);
+      if (Math.hypot(p.x - z.x, p.z - z.z) < z.r) { if (+z.h.dps > dps) { dps = +z.h.dps; name = z.h.name; } slip = Math.max(slip, +z.h.slip || 0); }
+    }
+    S.slip = this.fly ? 0 : slip;
+    if (this.fly || !dps || inB || !s || (s.custom && s.custom.godMode)) { this._hzT = 0; return; }
+    this._hzT += dt; if (this._hzT < 0.25) return;
+    const el = this._hzT; this._hzT = 0;
+    this._dmg += TuTien.Stats.getDerived().maxHp * dps * el;
+    const hit = Math.floor(this._dmg);
+    if (hit >= 1) { this._dmg -= hit; s.hp = Math.max(1, s.hp - hit); TuTien.UI.updateHUD(); }
+    if (this._warn <= 0) { this._warn = 4; TuTien.UI.toast(`${name}: mất ${Math.round(dps * 100)}% sinh lực mỗi giây, mau rời đi!`, 'rose'); }
+  },
+
+  // Đẩy nhân vật ra khỏi vật cản hình tròn [x, z, bán kính] (gọi từ Scene3D.stepMove).
+  collide(p) {
+    for (const o of this.obs) {
+      const dx = p.x - o[0], dz = p.z - o[1], rr = o[2] + 0.3;
+      if (dx > rr || dx < -rr || dz > rr || dz < -rr) continue;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr) { const d = Math.sqrt(d2) || 0.001; p.x = o[0] + (dx / d) * rr; p.z = o[1] + (dz / d) * rr; }
+    }
+  },
+
+  // ---------- Ngự kiếm phi hành: nút 飛 cạnh cần điều khiển (hoặc phím F) ----------
+  flyRealm() { const i = TuTien.DATA.REALMS.findIndex(r => /Trúc Cơ/.test(r.name)); return i < 0 ? 9 : i; },
+
+  toggleFly() {
+    const s = TuTien.State.data, U = TuTien.UI, god = s.custom && s.custom.godMode;
+    if (!this.grp) return;
+    if (this.fly) { this.land(); return; }
+    if (s.realmIdx < this.flyRealm()) { U.toast(`Đạt ${TuTien.DATA.REALMS[this.flyRealm()].name} mới ngự kiếm được.`, 'rose'); return; }
+    if (TuTien.State.activeBattle) return;
+    if (!god && s.mp < this.FLY.minMp) { U.toast(`Cần ít nhất ${this.FLY.minMp} linh lực để ngự kiếm.`, 'rose'); return; }
+    this.fly = true; this._mp = 0; this.paintFly();
+    U.toast('Ngự kiếm phi hành: bay qua vật cản, quái không chạm được.');
+  },
+
+  // Hạ xuống: đẩy ra khỏi vật cản (nếu đáp trúng) và khoá chạm quái 1,2 giây.
+  land() {
+    if (!this.fly) return;
+    this.fly = false; this._lock = Math.max(this._lock, 1.2);
+    if (this.S) this.collide(this.S.pos);
+    this.paintFly();
+  },
+
+  // Tốn linh lực mỗi giây (God Mode thì miễn); hết linh lực tự hạ xuống.
+  drain(dt) {
+    const s = TuTien.State.data;
+    if (s.custom && s.custom.godMode) return;
+    this._mp += this.FLY.cost * dt;
+    const n = Math.floor(this._mp);
+    if (n >= 1) { this._mp -= n; s.mp = Math.max(0, s.mp - n); TuTien.UI.updateHUD(); }
+    if (s.mp <= 0) { this.land(); TuTien.UI.toast('Hết linh lực, ngự kiếm hạ xuống.', 'rose'); }
+  },
+
+  flight(S, dt, t, inB) {
+    if (this.fly && inB) this.land();
+    if (this.fly) this.drain(dt);
+    this.lift += ((this.fly ? 0.85 : 0) - this.lift) * Math.min(1, dt * 6);
+    const sw = this.sword; if (!sw) return;
+    sw.visible = this.lift > 0.05;
+    if (sw.visible) { sw.position.set(S.pos.x, this.lift + 0.2 + Math.sin(t * 3) * 0.02, S.pos.z); sw.rotation.y = S.facing; }
+  },
+
+  makeFly() {
+    const wrap = document.getElementById('stage-wrap');
+    if (!wrap) return;
+    const old = document.getElementById('fly-btn'); if (old) old.remove();
+    const b = document.createElement('button');
+    b.id = 'fly-btn'; b.className = 'han fly-btn'; b.textContent = '飛'; b.title = 'Ngự kiếm phi hành (phím F)'; b.setAttribute('aria-label', 'Ngự kiếm phi hành');
+    b.addEventListener('click', () => this.toggleFly());
+    wrap.appendChild(b); this.flyBtn = b; this.paintFly();
+  },
+
+  paintFly() {
+    const b = this.flyBtn, s = TuTien.State.data;
+    if (!b || !s) return;
+    b.style.display = s.realmIdx >= this.flyRealm() ? '' : 'none';
+    b.classList.toggle('on', this.fly);
+    b.classList.toggle('dim', !this.fly && s.mp < this.FLY.minMp && !(s.custom && s.custom.godMode));
+  },
+
   makeMap() {
     const wrap = document.getElementById('stage-wrap');
     if (!wrap) return;
@@ -356,13 +474,18 @@ TuTien.World = {
     x.strokeStyle = 'rgba(250,204,21,.55)'; x.lineWidth = 2; x.stroke();
     x.fillStyle = 'rgba(250,204,21,.12)'; x.beginPath(); x.arc(h, h, 8.5 * k, 0, 6.283); x.fill();
     const dot = (px, pz, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(h + px * k, h + pz * k, r, 0, 6.283); x.fill(); };
+    this.haz.forEach(z => { x.globalAlpha = 0.5; x.fillStyle = z.css; x.beginPath(); x.arc(h + z.x * k, h + z.z * k, z.r * k, 0, 6.283); x.fill(); });
+    x.globalAlpha = 1;
+    this.obs.forEach(o => { if (o[3]) dot(o[0], o[1], 2.5, '#64748b'); });
     for (const it of this.items) {
       const sp = it.sp, cool = sp.item && this.readyAt(sp.id) > now;
       dot(sp.x, sp.z, sp.gate ? 6 : 4, sp.gate ? (s && s.realmIdx < sp.gate.min ? '#64748b' : '#c084fc') : cool ? '#475569' : sp.shape === 'bush' ? '#4ade80' : sp.shape === 'rock' ? '#93c5fd' : '#fbbf24');
     }
     for (const m of this.mon) if (m.off <= 0) dot(m.x, m.z, 3.5, '#f87171');
     x.save(); x.translate(h + S.pos.x * k, h + S.pos.z * k); x.rotate(Math.PI - S.facing);
-    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 5); x.lineTo(0, 2); x.lineTo(-5, 5); x.closePath(); x.fill(); x.restore();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 5); x.lineTo(0, 2); x.lineTo(-5, 5); x.closePath(); x.fill();
+    if (this.fly) { x.strokeStyle = '#38bdf8'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 10, 0, 6.283); x.stroke(); }
+    x.restore();
     const pl = TuTien.DATA.PLACES.find(p => p.id === (s && s.placeId));
     x.font = 'bold 11px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.fillText(pl ? pl.name : '', h, 24);
   },
@@ -588,12 +711,12 @@ TuTien.World = {
 
   dispose() {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
-    ['act-btn', 'minimap'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+    ['act-btn', 'minimap', 'fly-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
     Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
     if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';
     this.grp = null; this.items = []; this.near = null; this.btn = null; this.map = null; this.S = null; this._place = null;
-    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null;
+    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null; this.haz = []; this.obs = []; this.fly = false; this.lift = 0; this.sword = null; this.flyBtn = null;
   }
 };
 

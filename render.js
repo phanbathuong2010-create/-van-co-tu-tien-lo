@@ -181,17 +181,19 @@ TuTien.UI = {
     const xpPct = Math.min(100, Math.floor((s.xp / stats.realm.reqXp) * 100));
     document.getElementById('hdr-xp-text').textContent = `${xpPct}%`;
     document.getElementById('hdr-xp-bar').style.width = `${xpPct}%`;
+    document.getElementById('hdr-xp-bar').classList.toggle('is-full', s.xp >= stats.realm.reqXp);
 
     const mainXp = document.getElementById('main-xp-val');
     if (mainXp) {
       mainXp.textContent = `${Math.floor(s.xp).toLocaleString('vi-VN')} / ${stats.realm.reqXp.toLocaleString('vi-VN')}`;
       document.getElementById('main-xp-bar').style.width = `${xpPct}%`;
+      document.getElementById('main-xp-bar').classList.toggle('is-full', s.xp >= stats.realm.reqXp);
       const btnBrk = document.getElementById('btn-breakthrough');
       if (btnBrk) {
         const ready = (s.xp >= stats.realm.reqXp || s.custom.godMode) && s.realmIdx < D.REALMS.length - 1;
         btnBrk.disabled = !ready;
         btnBrk.className = ready
-          ? 'w-full py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 breakthrough-glow transition active:scale-95'
+          ? 'w-full py-2.5 rounded-xl font-bold text-xs btn-gold-lg breakthrough-glow transition active:scale-95'
           : 'w-full py-2.5 rounded-xl font-semibold text-xs bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
         const tribTxt = (D.REALMS[s.realmIdx + 1]?.tribulation || 0) > 0 ? ` · Độ Kiếp ${D.REALMS[s.realmIdx + 1].tribulation} Lôi` : '';
         btnBrk.textContent = s.realmIdx >= D.REALMS.length - 1
@@ -199,6 +201,75 @@ TuTien.UI = {
           : ready ? `Đột Phá Bình Cảnh (${stats.breakRate}%${tribTxt})` : `Tu Luyện Chưa Viên Mãn (${stats.breakRate}%)`;
       }
     }
+    try { this.updateDock(stats); this.updateBadges(stats); } catch (e) { console.error(e); }
+  },
+
+  // Thanh Pháp Quyết Nhanh (dưới khung nhân vật): bế quan, vận công, ngộ đạo, đột phá, trấn Tâm ma, dùng đan hồi phục.
+  updateDock(stats) {
+    const dock = document.getElementById('quick-dock');
+    if (!dock) return;
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    stats = stats || TuTien.Stats.getDerived();
+    const q = id => document.getElementById(id);
+    const el = D.ELEMENTS[s.element];
+    if (el) dock.style.setProperty('--el', el.css);
+
+    const med = q('qd-med');
+    med.classList.toggle('is-on', !!s.isMeditating);
+    med.querySelector('.qd-lb').textContent = s.isMeditating ? 'Bế Quan' : 'Tản Tu';
+
+    const full = s.xp >= stats.realm.reqXp;
+    q('qd-tap').classList.toggle('is-full', full);
+
+    const top = s.realmIdx >= D.REALMS.length - 1;
+    const ready = (full || !!s.custom.godMode) && !top;
+    const brk = q('qd-brk');
+    brk.classList.toggle('is-ready', ready);
+    brk.querySelector('.qd-badge').textContent = top ? '' : `${stats.breakRate}%`;
+
+    const demon = q('qd-demon');
+    demon.hidden = !(s.karma > 0);
+    demon.querySelector('.qd-badge').textContent = `${Math.round(s.karma)}%`;
+
+    const count = eff => Object.values(D.ITEMS).reduce((n, i) => n + (i.cat === 'pill' && i.effect === eff ? (s.bag[i.id] || 0) : 0), 0);
+    [['qd-hp', 'heal'], ['qd-mp', 'mp']].forEach(([id, eff]) => {
+      const n = count(eff);
+      const b = q(id);
+      b.classList.toggle('is-empty', n <= 0);
+      b.querySelector('.qd-badge').textContent = n > 99 ? '99+' : String(n);
+    });
+  },
+
+  // Chấm đỏ trên thanh tab: Tu Luyện khi tu vi đã viên mãn (đột phá được), Bí Cảnh khi có nhiệm vụ hoặc thành tựu chờ nhận.
+  updateBadges(stats) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    stats = stats || TuTien.Stats.getDerived();
+    const canBreak = s.xp >= stats.realm.reqXp && s.realmIdx < D.REALMS.length - 1;
+    const claim = D.QUESTS.some(qs => (s.stats[qs.stat] || 0) >= qs.goal * ((s.questTier[qs.id] || 0) + 1))
+      || D.ACHIEVEMENTS.some(a => !s.achievements[a.id] && TuTien.Systems.achDone(a));
+    const set = (tab, on) => {
+      const b = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      if (!b) return;
+      if (on) b.dataset.dot = '1'; else delete b.dataset.dot;
+    };
+    set('cultivate', canBreak);
+    set('world', claim);
+  },
+
+  // Dùng nhanh một viên đan hồi phục (heal = Sinh Lực, mp = Linh Lực). Ưu tiên viên yếu nhất đang có để dành đan quý.
+  quickPill(effect) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const label = effect === 'heal' ? 'Sinh lực' : 'Linh lực';
+    if (effect === 'heal' ? s.hp >= stats.maxHp : s.mp >= stats.maxMp) return this.toast(`${label} đã đầy!`, 'sky');
+    const pills = Object.values(D.ITEMS)
+      .filter(i => i.cat === 'pill' && i.effect === effect && (s.bag[i.id] || 0) > 0)
+      .sort((a, b) => (a.val || 0) - (b.val || 0));
+    if (!pills.length) return this.toast(`Hết đan hồi ${label.toLowerCase()}. Vào Túi & Đan để mua hoặc luyện thêm.`, 'rose');
+    TuTien.Systems.useItem(pills[0].id);
   },
 
   renderCultivateTab() {
@@ -232,8 +303,8 @@ TuTien.UI = {
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button id="btn-tap-cultivate" class="py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-emerald-700 to-teal-600 text-white pulse-aura active:scale-95">Vận Công Tu Luyện</button>
-          <button id="btn-enlighten" class="py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-700 to-indigo-600 text-white active:scale-95">Ngộ Đạo (+Ngộ tính)</button>
+          <button id="btn-tap-cultivate" class="py-2.5 rounded-xl font-bold text-xs btn-jade-lg pulse-aura active:scale-95">Vận Công Tu Luyện</button>
+          <button id="btn-enlighten" class="py-2.5 rounded-xl font-bold text-xs btn-violet-lg active:scale-95">Ngộ Đạo (+Ngộ tính)</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
@@ -511,7 +582,8 @@ TuTien.UI = {
                 const canCast = s.mp >= sk.mpCost || s.custom.godMode;
                 return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${sk.mpCost} MP)</button>`;
               }).join('')}
-              <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
+              <button id="btn-battle-exit" class="col-start-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
+              <button id="btn-battle-auto" class="py-2 rounded-xl text-xs font-bold ${TuTien.Combat.auto ? 'bg-emerald-600 text-white pulse-aura' : 'bg-slate-800 text-emerald-300 border border-emerald-500/50'}">${TuTien.Combat.auto ? 'Đang Tự Chiến · Dừng' : 'Tự Động Chiến'}</button>
             </div>
           ` : `
             <div class="grid grid-cols-2 gap-2">
@@ -658,7 +730,7 @@ TuTien.UI = {
           <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
           <div class="flex gap-2">
             <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            <select id="cust-title" class="bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+            <select id="cust-title" class="min-w-0 max-w-[50%] bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.TITLES.map(t => `<option value="${t.id}" ${s.titleId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </div>
@@ -799,6 +871,22 @@ TuTien.UI = {
       else b.add('stage-full');
       setTimeout(() => { if (S._onResize) S._onResize(); }, 30);
     });
+    // Về sân giữa động phủ (khu rộng từ bản 1.7.0, đi xa dễ lạc)
+    on('btn-3d-home', () => {
+      S.pos.x = S.pos.z = 0;
+      S.target = null;
+      if (S.keys) S.keys.x = S.keys.y = 0;
+      if (S.triggerBurst) S.triggerBurst(0xfacc15, 1.6);
+      this.toast('Về sân giữa động phủ.', 'sky');
+    });
+    // Thanh Pháp Quyết Nhanh
+    on('qd-med', () => TuTien.Cultivation.toggleMeditate());
+    on('qd-tap', e => TuTien.Cultivation.tapCultivate(e));
+    on('qd-enl', () => TuTien.Cultivation.enlighten());
+    on('qd-brk', () => TuTien.Cultivation.breakthrough());
+    on('qd-demon', () => TuTien.Cultivation.suppressDemon());
+    on('qd-hp', () => this.quickPill('heal'));
+    on('qd-mp', () => this.quickPill('mp'));
   },
 
   bindEvents() {
@@ -848,6 +936,7 @@ TuTien.UI = {
     document.querySelectorAll('.boss-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.boss, true)));
     document.querySelectorAll('.skill-atk-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.useSkill(b.dataset.skill)));
     on('btn-battle-exit', () => TuTien.Combat.exitBattle());
+    on('btn-battle-auto', () => TuTien.Combat.toggleAuto());
     on('btn-battle-again', () => {
       const b = TuTien.State.activeBattle;
       if (b) TuTien.Combat.startDungeon(b.dungeonId, b.isBoss);
@@ -979,10 +1068,7 @@ TuTien.UI = {
 
   updateNav() {
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      const act = btn.dataset.tab === TuTien.State.currentTab;
-      btn.className = act
-        ? 'nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-amber-400 bg-amber-950/35 border border-amber-500/30'
-        : 'nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-slate-400 hover:text-slate-200';
+      btn.classList.toggle('is-active', btn.dataset.tab === TuTien.State.currentTab);
     });
   }
 };

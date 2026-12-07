@@ -91,3 +91,42 @@ Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.j
 - **Quái lang thang**: 7 con mỗi khu, lấy từ 2 bí cảnh hợp địa điểm. Thấy người trong 5,5 thì đuổi chậm hơn người chơi; chạm vào là vào trận và mở tab Bí Cảnh (nếu sinh lực dưới 15 thì quái lùi lại). Thắng hay thua đều 45 giây sau quái xuất hiện lại với loại mới. `Combat.startDungeon` có thêm tham số thứ ba để truyền sẵn quái.
 - **Hái thuốc, đào quặng**: mỗi khu 9 điểm hái và 6 điểm đào rải khắp nơi (mẫu lấy từ `WORLD_SPOTS` id `herb`, `ore`), hồi 75 và 110 giây, số lượng tăng theo bậc địa điểm. Từ Thái Cổ Linh Sơn trở lên có thêm xác suất ra nguyên liệu bậc cao (bảng `EXTRA` đầu `world.js`). Thời gian hồi vẫn lưu theo save, mục đã hết hạn được dọn khỏi save.
 - Chỉnh nhanh: `AREA` (cỡ khu), `EXTRA` (nguyên liệu thêm), số lượng điểm và quái nằm trong `populate()` của `world.js`.
+
+## Bản 1.8.0
+Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `style.css` (phần chính), `index.html`, `render.js`, `combat.js`, `sw.js` (cache v10), `package.json` (và `tu-tien-3d.html` được tạo lại).
+
+**Màu sắc: bảng "Mực · Ngọc · Kim · Chu Sa"** (thay cho bảng Tailwind mặc định, vốn chói và ít hợp truyện tiên hiệp). Nền mực đêm `#070c10` giữ nguyên; chữ chuyển sang màu giấy dó ấm; điểm nhấn là vàng cổ thay cho cam chói; xanh lục thành ngọc bích; đỏ thành chu sa.
+
+| Tên | Class Tailwind cũ được đổi | Dùng cho | Màu chính |
+|---|---|---|---|
+| Kim (vàng cổ) | `amber` | nút chính, đột phá, tiêu đề, khung quan trọng | `#cf9c34` |
+| Ngọc (ngọc bích) | `emerald`, `teal` | tu luyện, hồi phục, thành công, hệ Mộc | `#2eaf86` |
+| Chu sa | `rose` | sinh lực, chiến đấu, Tâm ma, hệ Hỏa | `#d4503f` |
+| Thanh lam | `sky`, `cyan` | linh lực, hệ Thủy, mua bằng linh thạch | `#3b92d4` |
+| Tử khí | `purple`, `indigo` | ngộ đạo, thần thông | `#8a63e0` |
+| Thổ (đất) | `yellow` | hệ Thổ | `#dba05a` |
+| Mực / giấy | `slate` | nền, viền, chữ phụ | `#1b2d36` / `#efe8d4` |
+
+- Mọi màu nằm ở `:root` đầu `style.css`. Khối "BẢNG MÀU TAILWIND" cuối `style.css` đổi các class màu của Tailwind sang bảng trên, nên code cũ như `bg-amber-500`, `text-emerald-300` vẫn ra đúng tông, code mới cứ viết như cũ. Muốn đổi tông cả game, sửa mã hex trong khối đó (tìm theo tên class, ví dụ `bg-amber-500`).
+- Quy ước nút: vàng kim = hành động chính (mua, tu, nhận, Boss) · ngọc = dùng, mặc, xác nhận · chu sa = chiến đấu · lam = mua bằng linh thạch · tử = ngộ đạo · xám = tắt hoặc phụ. Nút `<button>` dùng các class cũ tự có ánh nổi; nút lớn dùng `btn-gold-lg`, `btn-jade-lg`, `btn-violet-lg`.
+- Thanh Tu Vi chuyển từ ngọc sang vàng khi đã viên mãn (đột phá được). Tiêu đề mục có viên ngọc thoi nhỏ đứng trước. Tab đang chọn có viền vàng.
+
+**Nút mới**
+- **Thanh Pháp Quyết Nhanh** (ngay dưới khung nhân vật, tab nào cũng thấy): 坐 Bế Quan (bật/tắt, bế quan nhanh hơn tản tu), 氣 Vận Công (viền theo màu hệ của nhân vật), 悟 Ngộ Đạo, 破 Đột Phá (sáng vàng khi viên mãn, huy hiệu là tỷ lệ thành công), 鎮 Trấn Ma (chỉ hiện khi có Tâm ma, huy hiệu là % Tâm ma), 血 Hồi Huyết và 靈 Hồi Linh (tự dùng viên đan hồi phục yếu nhất đang có, huy hiệu là số đan còn; sinh lực hoặc linh lực đầy thì không tốn đan). Trong trận có thể bấm hồi huyết ngay mà không phải chuyển tab.
+- **歸 Về sân giữa**: trong cột nút bên phải sân khấu. Khu rộng từ bản 1.7.0 nên đi xa dễ lạc.
+- **Tự Động Chiến**: trong trận ở tab Bí Cảnh. Mỗi 0,9 giây dùng kỹ năng mạnh nhất còn đủ Linh lực, hết thì đánh thường. Tự dừng khi thắng, thua, thoát trận hoặc Sinh lực dưới 25%. Mã nằm ở `Combat.toggleAuto/autoStep` (không lưu vào save).
+- **Chấm đỏ trên thanh tab**: tab Tu Luyện khi tu vi đã viên mãn; tab Bí Cảnh khi có nhiệm vụ hoặc thành tựu chờ nhận.
+
+**Sửa lỗi nhỏ**: nhãn cảnh giới trên sân khấu không còn chồng lên thanh nút 4D (chế độ thu gọn thì ẩn nhãn, thông tin vẫn có ở đầu trang); ô chọn Danh hiệu ở tab Tùy Chỉnh không còn tràn ra mép phải; chiều cao khung nhân vật mặc định giảm nhẹ (42% màn hình thay vì 46%) để nhường chỗ cho thanh nút nhanh.
+
+
+## Bản 1.9.0
+Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.js` (phần chính), `scene3d.js` (hàm `stepMove`), `data.js` (bảng `HAZARDS`), `mods.js`, `sw.js` (cache v11), `package.json` (và `tu-tien-3d.html` được tạo lại).
+- **Vật cản hình tròn**: cây và đá rải trong khu nay chặn đường (đẩy ra theo mép, đi vòng được); thêm 8 đá lớn và 6 cổ thụ làm tường chắn, hiện thành chấm xám trên bản đồ nhỏ. Cổng, điểm hái/đào và sân giữa luôn có lối vào.
+- **Vùng nguy hiểm** (bảng `HAZARDS` trong `data.js`, sửa được bằng Mod): đĩa màu trên nền và vòng sáng nhấp nháy, vẽ thành vòng mờ cùng màu trên bản đồ nhỏ. Đầm Độc trừ 2% sinh lực tối đa mỗi giây, Nham Nóng trừ 3%, Băng Trơn làm nhân vật trượt (không đổi hướng và dừng ngay được). Sinh lực không xuống dưới 1; không bị trừ khi đang đánh hoặc bật God Mode. Mỗi địa điểm có số vùng riêng (`places`); đứng vào thì báo một lần mỗi 4 giây.
+- Nhẹ cho máy: sát thương tính mỗi 0,25 giây, vật cản chỉ là danh sách vòng tròn kiểm tra rẻ, đĩa màu mỗi vùng 2 mesh đơn giản.
+
+## Bản 1.10.0
+Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.js` (phần chính), `scene3d.js` (`stepMove` và độ cao nhân vật), `style.css`, `sw.js` (cache v12), `package.json` (và `tu-tien-3d.html` được tạo lại).
+- **Ngự kiếm phi hành**: từ cảnh giới Trúc Cơ hiện nút 飛 cạnh cần điều khiển (phím F trên máy tính). Bay thì nhân vật nâng lên đứng trên thanh kiếm, tốc độ ×1,8, bay xuyên vật cản, không dính Đầm Độc, Nham Nóng và không bị trượt trên Băng Trơn; quái không đuổi và không chạm được. Mỗi giây tốn 2 linh lực, cần tối thiểu 10 linh lực để cất cánh, hết linh lực thì tự hạ xuống. Bắt đầu trận ở tab Bí Cảnh hoặc bấm nút hái/đào/tiện ích cũng tự hạ xuống; vừa hạ xuống có 1,2 giây quái chưa chạm được. Bản đồ nhỏ có vòng xanh quanh mũi tên khi đang bay.
+- Chỉnh nhanh: bảng `FLY` đầu `world.js` (hệ số tốc độ, linh lực mỗi giây, linh lực tối thiểu). Cảnh giới mở khoá là cảnh giới đầu tiên có tên chứa "Trúc Cơ" (hàm `flyRealm`).

@@ -7,12 +7,76 @@
   <meta name="theme-color" content="#070c10" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
+/* ==========================================================================
+   Vạn Cổ Tu Tiên Lộ 3D: giao diện "Mực · Ngọc · Kim · Chu Sa" (bản 1.8.0)
+   - Nền mực đêm, chữ giấy dó, điểm nhấn vàng kim, ngọc bích, chu sa, thanh lam, tử khí.
+   - Màu nằm ở :root. Khối "BẢNG MÀU TAILWIND" cuối tệp đổi các class màu Tailwind
+     (slate, amber, emerald, rose, sky, cyan, purple, teal, indigo, yellow) sang bảng màu này,
+     nên mã cũ viết bg-amber-500, text-emerald-300... vẫn ra đúng tông mà không phải sửa.
+   ========================================================================== */
 :root {
-  --bg-deep: #070c10;
-  --bg-card: rgba(14, 23, 31, 0.92);
-  --border-jade: #243b4a;
-  --gold: #eab308;
-  --jade: #10b981;
+  color-scheme: dark;
+
+  /* Mực: nền */
+  --ink-950: #05090c;
+  --ink-900: #070c10;
+  --ink-850: #0a1217;
+  --ink-800: #0e181e;
+  --line: #1f3a42;
+  --line-soft: #1a2e37;
+
+  /* Giấy: chữ */
+  --paper: #efe8d4;
+  --mist: #9fb0ac;
+  --mist-dim: #7b9193;
+
+  /* Kim: vàng cổ, dùng cho nút chính, đột phá, khung quan trọng */
+  --gold-200: #f1dc97;
+  --gold-300: #ecce72;
+  --gold-400: #e0b64e;
+  --gold-500: #cf9c34;
+  --gold-600: #aa7b25;
+  --gold-700: #85601f;
+
+  /* Ngọc: tu luyện, hồi phục, thành công */
+  --jade-200: #a2e7cd;
+  --jade-300: #76dbb6;
+  --jade-400: #4cc9a0;
+  --jade-500: #2eaf86;
+  --jade-600: #1f8f6d;
+  --jade-700: #176f55;
+  --jade-900: #0d3a30;
+  --jade-950: #082520;
+
+  /* Chu sa: sinh lực, nguy hiểm, Tâm ma */
+  --cin-300: #eea198;
+  --cin-400: #e57c70;
+  --cin-500: #d4503f;
+  --cin-600: #b33a2d;
+  --cin-700: #8f2c23;
+  --cin-950: #2d0e0b;
+
+  /* Thanh lam: linh lực, hệ Thủy */
+  --azure-300: #8cc4ee;
+  --azure-400: #5eaee6;
+  --azure-500: #3b92d4;
+  --azure-600: #2b74b0;
+  --azure-700: #1f5a8c;
+  --azure-950: #0b2236;
+
+  /* Tử khí: ngộ đạo, thần thông */
+  --violet-300: #c7b2f2;
+  --violet-400: #a98af0;
+  --violet-500: #8a63e0;
+  --violet-600: #6e45c4;
+  --violet-700: #55349b;
+
+  /* Tên cũ, giữ lại để mã cũ còn dùng được */
+  --bg-deep: var(--ink-900);
+  --bg-card: rgba(14, 26, 32, 0.94);
+  --border-jade: var(--line);
+  --gold: var(--gold-400);
+  --jade: var(--jade-500);
 }
 
 * {
@@ -21,12 +85,17 @@
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #070c10;
-  color: #e2e8f0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--ink-900);
+  color: #e0dac6;
   margin: 0;
   padding: 0;
   overscroll-behavior-y: contain;
+}
+
+::selection {
+  background: rgba(207, 156, 52, 0.35);
+  color: #fff;
 }
 
 .han {
@@ -39,33 +108,102 @@ body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(180deg, #070c10 0%, #0d161d 100%);
+  background:
+    radial-gradient(130% 52% at 50% -6%, rgba(31, 143, 109, 0.17) 0%, rgba(31, 143, 109, 0) 62%),
+    linear-gradient(180deg, #070c10 0%, #0a1419 100%);
   display: flex;
   flex-direction: column;
   position: relative;
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.85);
 }
 
+/* ---------- Khung thẻ ---------- */
 .jade-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-jade);
+  background: linear-gradient(180deg, rgba(19, 36, 43, 0.95) 0%, rgba(12, 23, 29, 0.95) 100%);
+  border: 1px solid var(--line);
   border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 18px -10px rgba(0, 0, 0, 0.75);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
 .gold-border {
-  border-color: rgba(234, 179, 8, 0.45);
+  border-color: rgba(207, 156, 52, 0.42);
+  box-shadow: inset 0 1px 0 rgba(236, 206, 114, 0.1), 0 6px 18px -10px rgba(0, 0, 0, 0.75);
 }
 
+/* Tiêu đề mục: viên ngọc thoi nhỏ đứng trước, cùng màu chữ */
+.jade-card h2.han::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 2px 0;
+  background: currentColor;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px currentColor;
+  vertical-align: middle;
+}
+
+/* ---------- Đầu trang và thanh tab ---------- */
+.app-shell > header {
+  box-shadow: 0 1px 0 rgba(207, 156, 52, 0.14), 0 10px 20px -16px rgba(0, 0, 0, 0.9);
+}
+
+#hdr-hp-bar, #hdr-mp-bar, #hdr-xp-bar, #main-xp-bar {
+  transition: width 0.35s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+#hdr-hp-bar { background-image: linear-gradient(90deg, #8f2c23, #d4503f 62%, #ee7f6e); }
+#hdr-mp-bar { background-image: linear-gradient(90deg, #1f5a8c, #3b92d4 62%, #7cc1f0); }
+#hdr-xp-bar { background-image: linear-gradient(90deg, #176f55, #2eaf86 58%, #8fe9c8); }
+#main-xp-bar { background-image: linear-gradient(90deg, #176f55, #2eaf86 58%, #8fe9c8); }
+#hdr-xp-bar.is-full, #main-xp-bar.is-full { background-image: linear-gradient(90deg, #aa7b25, #e0b64e 55%, #f2d887); }
+
+nav.fixed {
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+  background-image: linear-gradient(180deg, rgba(12, 22, 28, 0.97), rgba(5, 9, 12, 0.99));
+  box-shadow: 0 -10px 24px -14px rgba(0, 0, 0, 0.9);
+}
+
+.nav-btn {
+  position: relative;
+  color: var(--mist-dim);
+  border: 1px solid transparent;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+.nav-btn.is-active {
+  color: var(--gold-300);
+  background-image: linear-gradient(180deg, rgba(207, 156, 52, 0.17), rgba(207, 156, 52, 0.04));
+  border-color: rgba(207, 156, 52, 0.38);
+}
+.nav-btn.is-active .han {
+  text-shadow: 0 0 10px rgba(236, 206, 114, 0.55);
+}
+/* Chấm đỏ: có việc chờ làm ở tab đó (đột phá được, có thưởng chờ nhận) */
+.nav-btn[data-dot="1"]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: calc(50% - 21px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cin-500);
+  border: 1.5px solid var(--ink-900);
+  box-shadow: 0 0 8px rgba(229, 124, 112, 0.85);
+}
+
+/* ---------- Sân khấu 3D ---------- */
 .stage-3d-wrap {
   position: relative;
   width: 100%;
-  height: clamp(300px, 46dvh, 460px);
+  height: clamp(280px, 42dvh, 440px);
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(234, 179, 8, 0.35);
-  background: radial-gradient(circle at 50% 40%, #102730 0%, #060b0f 85%);
+  border: 1px solid rgba(207, 156, 52, 0.4);
+  background: radial-gradient(circle at 50% 38%, #123238 0%, #0a1b21 46%, #05090c 92%);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 8px 24px -12px rgba(0, 0, 0, 0.8);
   touch-action: none;
   user-select: none;
 }
@@ -85,8 +223,32 @@ body.stage-compact #stage-controls button:not(#btn-3d-size) {
   display: block;
 }
 
-nav.fixed {
-  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+/* Nhãn cảnh giới nằm dưới thanh nút 4D (trước đây hai khối chồng lên nhau) */
+.stage-tag {
+  position: absolute;
+  top: 3.35rem;
+  left: 1.25rem;
+  max-width: calc(100% - 11rem);
+  pointer-events: none;
+}
+.stage-tag > div {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(5, 9, 12, 0.62);
+  border: 1px solid rgba(207, 156, 52, 0.32);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+/* Thu gọn: thông tin cảnh giới đã có ở đầu trang, ẩn để khỏi chồng lên nút 4D */
+body.stage-compact .stage-tag {
+  display: none;
+}
+
+#stage-controls button {
+  background: rgba(5, 9, 12, 0.62);
+  border-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .pulse-aura {
@@ -94,8 +256,8 @@ nav.fixed {
 }
 
 @keyframes auraPulse {
-  0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.25); }
-  50% { box-shadow: 0 0 24px rgba(16, 185, 129, 0.6); }
+  0%, 100% { box-shadow: 0 0 12px rgba(46, 175, 134, 0.25); }
+  50% { box-shadow: 0 0 24px rgba(46, 175, 134, 0.62); }
 }
 
 .breakthrough-glow {
@@ -103,8 +265,8 @@ nav.fixed {
 }
 
 @keyframes goldGlow {
-  0%, 100% { box-shadow: 0 0 10px rgba(234, 179, 8, 0.4); }
-  50% { box-shadow: 0 0 24px rgba(234, 179, 8, 0.9); }
+  0%, 100% { box-shadow: 0 0 10px rgba(224, 182, 78, 0.4); }
+  50% { box-shadow: 0 0 24px rgba(236, 206, 114, 0.9); }
 }
 
 .float-text {
@@ -135,7 +297,7 @@ nav.fixed {
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2d4656; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: #2c4a50; border-radius: 4px; }
 
 #main-content {
   overscroll-behavior: contain;
@@ -149,24 +311,345 @@ nav.fixed {
 
 /* 1.3.0: thanh điều khiển 4D trên sân khấu */
 .fx4d-bar { position: absolute; top: 1rem; left: 1.25rem; display: flex; gap: 6px; z-index: 5; }
-.fx4d-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(0,0,0,.6); border: 1px solid #475569; color: #cbd5e1; font-size: 10px; font-weight: 700; }
-.fx4d-btn.on { border-color: rgba(16,185,129,.7); color: #6ee7b7; }
+.fx4d-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(5, 9, 12, 0.62); border: 1px solid rgba(255, 255, 255, 0.16); color: #c3c9bd; font-size: 10px; font-weight: 700; }
+.fx4d-btn.on { border-color: rgba(76, 201, 160, 0.75); color: var(--jade-300); }
 
 /* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển */
 body.stage-full .stage-3d-wrap { height: clamp(380px, 64dvh, 640px); }
-.joy { position: absolute; left: 1.25rem; bottom: .9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(16,185,129,.16), rgba(0,0,0,.45)); border: 1px solid rgba(110,231,183,.45); }
-.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #6ee7b7, #047857); border: 1px solid #a7f3d0; box-shadow: 0 0 10px rgba(16,185,129,.6); }
+.joy { position: absolute; left: 1.25rem; bottom: 0.9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(46, 175, 134, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(118, 219, 182, 0.45); }
+.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #a2e7cd, #176f55); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(46, 175, 134, 0.62); }
 body.stage-compact .joy { display: none; }
 
 /* 1.5.0: nút hành động khi đứng gần điểm tương tác */
-.act-btn { position: absolute; right: 1.25rem; bottom: .9rem; z-index: 6; max-width: 48%; padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1c1405; background: linear-gradient(90deg, #f59e0b, #fde047); border: 1px solid #fde68a; box-shadow: 0 0 14px rgba(250,204,21,.5); }
-.act-btn.cool { background: #1e293b; color: #cbd5e1; border-color: #475569; box-shadow: none; }
+.act-btn { position: absolute; right: 1.25rem; bottom: 0.9rem; z-index: 6; max-width: 48%; padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #f2d887, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 16px rgba(224, 182, 78, 0.45); }
+.act-btn.cool { background-image: none; background-color: #1b2d36; color: #c3c9bd; border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
 .act-btn[hidden], body.stage-compact .act-btn { display: none; }
 
 /* 1.7.0: bản đồ nhỏ trong sân khấu (chạm để phóng to) */
-.minimap { position: absolute; top: 1rem; right: 3.4rem; width: 96px; height: 96px; z-index: 6; border-radius: 50%; transition: width .2s, height .2s; }
+.minimap { position: absolute; top: 1rem; right: 3.4rem; width: 96px; height: 96px; z-index: 6; border-radius: 50%; transition: width 0.2s, height 0.2s; }
 .minimap.big { width: 176px; height: 176px; }
 body.stage-compact .minimap { display: none; }
+
+/* ---------- 1.8.0: thanh Pháp Quyết Nhanh (dưới khung nhân vật, tab nào cũng thấy) ---------- */
+.quick-dock {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 3px;
+  margin: 8px 8px 0;
+  padding: 4px;
+  border-radius: 16px;
+  background-image: linear-gradient(180deg, rgba(20, 38, 45, 0.96), rgba(11, 21, 27, 0.96));
+  border: 1px solid rgba(207, 156, 52, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  position: relative;
+  z-index: 2;
+  --el: #34d399; /* màu hệ của nhân vật, JS đặt lại */
+}
+
+.qd-btn {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  padding: 0 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  color: var(--mist);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  --qd-c: var(--mist);
+}
+.qd-btn[hidden] { display: none; }
+.qd-ic {
+  font-family: 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'Noto Serif', Georgia, serif;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--qd-c);
+}
+.qd-lb {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qd-badge {
+  position: absolute;
+  top: -5px;
+  right: -2px;
+  min-width: 17px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--ink-950);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--paper);
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+}
+.qd-badge:empty { display: none; }
+
+.qd-med { --qd-c: var(--jade-300); }
+.qd-med.is-on { background-image: linear-gradient(180deg, rgba(46, 175, 134, 0.28), rgba(46, 175, 134, 0.08)); border-color: rgba(76, 201, 160, 0.55); color: var(--jade-200); }
+.qd-tap { --qd-c: var(--el); border-color: var(--el); box-shadow: 0 0 12px -4px var(--el); color: var(--paper); }
+.qd-tap.is-full { opacity: 0.55; box-shadow: none; }
+.qd-enl { --qd-c: var(--violet-300); }
+.qd-brk { --qd-c: var(--gold-300); }
+.qd-brk .qd-badge { border-color: rgba(236, 206, 114, 0.55); color: var(--gold-200); }
+.qd-brk.is-ready {
+  background-image: linear-gradient(180deg, #f2d887 0%, #d6a63c 52%, #ad7d25 100%);
+  border-color: rgba(255, 236, 170, 0.7);
+  color: #1d1405;
+  animation: goldGlow 1.5s infinite ease-in-out;
+}
+.qd-brk.is-ready .qd-ic { color: #1d1405; }
+.qd-brk.is-ready .qd-badge { background: #1d1405; border-color: #1d1405; color: var(--gold-200); }
+.qd-demon { --qd-c: var(--cin-300); border-color: rgba(229, 124, 112, 0.5); background-image: linear-gradient(180deg, rgba(212, 80, 63, 0.24), rgba(212, 80, 63, 0.06)); }
+.qd-demon .qd-badge { border-color: rgba(229, 124, 112, 0.7); color: var(--cin-300); }
+.qd-hp { --qd-c: var(--cin-400); }
+.qd-mp { --qd-c: var(--azure-400); }
+.qd-hp .qd-badge { border-color: rgba(229, 124, 112, 0.6); }
+.qd-mp .qd-badge { border-color: rgba(94, 174, 230, 0.6); }
+.qd-btn.is-empty { opacity: 0.5; }
+.qd-btn.is-empty .qd-badge { color: var(--cin-300); }
+
+/* ---------- Nút: quy ước màu ----------
+   Vàng kim = hành động chính (mua, tu, nhận, đột phá) · Ngọc = xác nhận, mặc, dùng · Chu sa = chiến đấu, nguy hiểm
+   Thanh lam / lục lam = mua bằng linh thạch · Tử khí = ngộ đạo · Xám mực = tắt hoặc phụ.
+   Class cũ (bg-amber-500, bg-emerald-600, bg-rose-600, bg-cyan-700...) trên <button> tự có ánh nổi bên dưới. */
+button:active:not(:disabled) { transform: scale(0.975); }
+button:disabled { cursor: not-allowed; }
+button { transition: filter 0.15s, transform 0.08s, box-shadow 0.2s; }
+button:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 2px; }
+
+body button.bg-amber-500, body button.bg-emerald-600, body button.bg-emerald-700,
+body button.bg-rose-600, body button.bg-cyan-600, body button.bg-cyan-700,
+body button.bg-sky-600, body button.bg-sky-700 {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.2) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+body button.bg-amber-500 {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 236, 170, 0.25), 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -6px rgba(207, 156, 52, 0.65);
+}
+body button.bg-emerald-600, body button.bg-emerald-700, body button.bg-rose-600 { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+body button.bg-slate-700, body button.bg-slate-800 { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+
+/* Nút lớn trong thẻ Tu Luyện */
+.btn-jade-lg, .btn-violet-lg, .btn-gold-lg { border: 1px solid transparent; }
+.btn-jade-lg {
+  color: #fff;
+  background-color: #1a7a5e;
+  background-image: linear-gradient(180deg, #2aa283 0%, #1a7a5e 52%, #125642 100%);
+  border-color: rgba(160, 235, 205, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px rgba(46, 175, 134, 0.75);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.btn-violet-lg {
+  color: #fff;
+  background-color: #5b46b8;
+  background-image: linear-gradient(180deg, #7a62d6 0%, #5b46b8 52%, #42338f 100%);
+  border-color: rgba(210, 196, 250, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px rgba(138, 99, 224, 0.75);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.btn-gold-lg {
+  color: #1d1405;
+  background-color: #cf9c34;
+  background-image: linear-gradient(180deg, #f2d887 0%, #d6a63c 50%, #ad7d25 100%);
+  border-color: rgba(255, 236, 170, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 14px -8px rgba(207, 156, 52, 0.8);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Ô nhập liệu */
+body input:focus, body select:focus, body textarea:focus {
+  outline: none;
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 2px rgba(207, 156, 52, 0.25);
+}
+input[type="range"] { accent-color: var(--gold-500); }
+input[type="checkbox"] { accent-color: var(--jade-500); }
+
+/* Hộp thoại hiện ra nhẹ nhàng */
+#modal-overlay.flex .jade-card { animation: modalIn 0.16s ease-out; }
+@keyframes modalIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-aura, .breakthrough-glow, .qd-brk.is-ready, #modal-overlay.flex .jade-card { animation: none; }
+  #hdr-hp-bar, #hdr-mp-bar, #hdr-xp-bar, #main-xp-bar { transition: none; }
+}
+
+/* ==========================================================================
+   BẢNG MÀU TAILWIND (tự sinh): đổi màu các class Tailwind sang bảng Mực · Ngọc · Kim · Chu Sa.
+   Tiền tố "body" nâng độ ưu tiên để luôn thắng CSS Tailwind (CDN hay bản build) dù tải trước hay sau.
+   Muốn đổi tông cả game: sửa mã hex ở đây (hoặc xem bảng đối chiếu trong README).
+   ========================================================================== */
+body .bg-amber-200{background-color:#f1dc97}
+body .bg-amber-300{background-color:#ecce72}
+body .bg-amber-400{background-color:#e0b64e}
+body .hover\:bg-amber-400:hover{background-color:#e0b64e}
+body .bg-amber-500{background-color:#cf9c34}
+body .bg-amber-500\/20{background-color:rgba(207,156,52,.2)}
+body .bg-amber-600{background-color:#aa7b25}
+body .bg-amber-950\/35{background-color:rgba(36,26,11,.35)}
+body .bg-amber-950\/60{background-color:rgba(36,26,11,.6)}
+body .bg-amber-950\/95{background-color:rgba(36,26,11,.95)}
+body .bg-cyan-300{background-color:#86dde6}
+body .bg-cyan-600{background-color:#19819a}
+body .bg-cyan-700{background-color:#146a80}
+body .bg-emerald-300{background-color:#76dbb6}
+body .bg-emerald-400{background-color:#4cc9a0}
+body .bg-emerald-500{background-color:#2eaf86}
+body .bg-emerald-600{background-color:#1f8f6d}
+body .bg-emerald-700{background-color:#176f55}
+body .bg-emerald-950{background-color:#082520}
+body .bg-emerald-950\/50{background-color:rgba(8,37,32,.5)}
+body .bg-emerald-950\/60{background-color:rgba(8,37,32,.6)}
+body .bg-emerald-950\/95{background-color:rgba(8,37,32,.95)}
+body .bg-purple-300{background-color:#c7b2f2}
+body .bg-purple-400{background-color:#a98af0}
+body .bg-purple-500{background-color:#8a63e0}
+body .bg-rose-300{background-color:#eea198}
+body .bg-rose-400{background-color:#e57c70}
+body .bg-rose-500{background-color:#d4503f}
+body .bg-rose-600{background-color:#b33a2d}
+body .bg-rose-950{background-color:#2d0e0b}
+body .bg-rose-950\/60{background-color:rgba(45,14,11,.6)}
+body .bg-rose-950\/70{background-color:rgba(45,14,11,.7)}
+body .bg-rose-950\/95{background-color:rgba(45,14,11,.95)}
+body .bg-sky-300{background-color:#8cc4ee}
+body .bg-sky-400{background-color:#5eaee6}
+body .bg-sky-500{background-color:#3b92d4}
+body .bg-sky-600{background-color:#2b74b0}
+body .bg-sky-700{background-color:#1f5a8c}
+body .bg-sky-950\/60{background-color:rgba(11,34,54,.6)}
+body .bg-sky-950\/95{background-color:rgba(11,34,54,.95)}
+body .bg-slate-300{background-color:#c3c9bd}
+body .bg-slate-400{background-color:#9fb0ac}
+body .bg-slate-500{background-color:#7b9193}
+body .bg-slate-700{background-color:#2f4650}
+body .bg-slate-800{background-color:#1b2d36}
+body .bg-slate-800\/80{background-color:rgba(27,45,54,.8)}
+body .bg-slate-900\/40{background-color:rgba(17,31,38,.4)}
+body .bg-yellow-950\/60{background-color:rgba(39,24,8,.6)}
+body .text-amber-200{color:#f1dc97}
+body .text-amber-300{color:#ecce72}
+body .text-amber-400{color:#e0b64e}
+body .text-amber-500{color:#cf9c34}
+body .text-amber-600{color:#aa7b25}
+body .text-cyan-300{color:#86dde6}
+body .text-cyan-600{color:#19819a}
+body .text-cyan-700{color:#146a80}
+body .text-emerald-200{color:#a2e7cd}
+body .text-emerald-300{color:#76dbb6}
+body .text-emerald-400{color:#4cc9a0}
+body .text-emerald-500{color:#2eaf86}
+body .text-emerald-600{color:#1f8f6d}
+body .text-emerald-700{color:#176f55}
+body .text-purple-300{color:#c7b2f2}
+body .text-purple-400{color:#a98af0}
+body .text-purple-500{color:#8a63e0}
+body .text-rose-200{color:#f4c3bd}
+body .text-rose-300{color:#eea198}
+body .text-rose-400{color:#e57c70}
+body .text-rose-500{color:#d4503f}
+body .text-rose-600{color:#b33a2d}
+body .text-sky-200{color:#b4d9f4}
+body .text-sky-300{color:#8cc4ee}
+body .text-sky-400{color:#5eaee6}
+body .text-sky-500{color:#3b92d4}
+body .text-sky-600{color:#2b74b0}
+body .text-slate-100{color:#efe8d4}
+body .text-slate-200{color:#e0dac6}
+body .hover\:text-slate-200:hover{color:#e0dac6}
+body .text-slate-300{color:#c3c9bd}
+body .text-slate-400{color:#9fb0ac}
+body .text-slate-500{color:#7b9193}
+body .text-slate-600{color:#526a6f}
+body .text-slate-700{color:#2f4650}
+body .text-slate-800{color:#1b2d36}
+body .text-slate-950{color:#1d1405}
+body .text-yellow-400{color:#dba05a}
+body .border-amber-200{border-color:#f1dc97}
+body .border-amber-300{border-color:#ecce72}
+body .border-amber-400{border-color:#e0b64e}
+body .border-amber-500{border-color:#cf9c34}
+body .border-amber-500\/30{border-color:rgba(207,156,52,.3)}
+body .border-amber-500\/40{border-color:rgba(207,156,52,.4)}
+body .border-amber-500\/50{border-color:rgba(207,156,52,.5)}
+body .border-amber-500\/60{border-color:rgba(207,156,52,.6)}
+body .border-amber-600{border-color:#aa7b25}
+body .border-cyan-300{border-color:#86dde6}
+body .border-cyan-600{border-color:#19819a}
+body .border-cyan-700{border-color:#146a80}
+body .border-emerald-300{border-color:#76dbb6}
+body .border-emerald-400{border-color:#4cc9a0}
+body .border-emerald-500{border-color:#2eaf86}
+body .border-emerald-500\/50{border-color:rgba(46,175,134,.5)}
+body .border-emerald-500\/60{border-color:rgba(46,175,134,.6)}
+body .border-emerald-500\/70{border-color:rgba(46,175,134,.7)}
+body .border-emerald-600{border-color:#1f8f6d}
+body .border-emerald-600\/50{border-color:rgba(31,143,109,.5)}
+body .border-emerald-700{border-color:#176f55}
+body .border-emerald-900\/50{border-color:rgba(13,58,48,.5)}
+body .border-purple-300{border-color:#c7b2f2}
+body .border-purple-400{border-color:#a98af0}
+body .border-purple-500{border-color:#8a63e0}
+body .border-rose-300{border-color:#eea198}
+body .border-rose-400{border-color:#e57c70}
+body .border-rose-500{border-color:#d4503f}
+body .border-rose-500\/40{border-color:rgba(212,80,63,.4)}
+body .border-rose-500\/50{border-color:rgba(212,80,63,.5)}
+body .border-rose-500\/60{border-color:rgba(212,80,63,.6)}
+body .border-rose-600{border-color:#b33a2d}
+body .border-rose-700\/50{border-color:rgba(143,44,35,.5)}
+body .border-rose-900\/50{border-color:rgba(74,24,20,.5)}
+body .border-sky-300{border-color:#8cc4ee}
+body .border-sky-400{border-color:#5eaee6}
+body .border-sky-500{border-color:#3b92d4}
+body .border-sky-500\/50{border-color:rgba(59,146,212,.5)}
+body .border-sky-500\/60{border-color:rgba(59,146,212,.6)}
+body .border-sky-600{border-color:#2b74b0}
+body .border-slate-300{border-color:#c3c9bd}
+body .border-slate-400{border-color:#9fb0ac}
+body .border-slate-500{border-color:#7b9193}
+body .border-slate-600{border-color:#526a6f}
+body .border-slate-700{border-color:#2f4650}
+body .border-slate-800{border-color:#1b2d36}
+body .border-yellow-600\/50{border-color:rgba(154,100,40,.5)}
+body .from-amber-500{--tw-gradient-from:#cf9c34 var(--tw-gradient-from-position);--tw-gradient-to:rgba(207,156,52,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .from-emerald-600{--tw-gradient-from:#1f8f6d var(--tw-gradient-from-position);--tw-gradient-to:rgba(31,143,109,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .from-emerald-700{--tw-gradient-from:#176f55 var(--tw-gradient-from-position);--tw-gradient-to:rgba(23,111,85,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .from-sky-700{--tw-gradient-from:#1f5a8c var(--tw-gradient-from-position);--tw-gradient-to:rgba(31,90,140,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .via-teal-400{--tw-gradient-to:rgba(70,203,189,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#46cbbd var(--tw-gradient-via-position),var(--tw-gradient-to)}
+body .to-cyan-300{--tw-gradient-to:#86dde6 var(--tw-gradient-to-position)}
+body .to-indigo-600{--tw-gradient-to:#5b46b8 var(--tw-gradient-to-position)}
+body .to-teal-600{--tw-gradient-to:#1b8f8a var(--tw-gradient-to-position)}
+body .to-yellow-400{--tw-gradient-to:#dba05a var(--tw-gradient-to-position)}
+body .border-\[\#1d313f\]{border-color:#1a2e37}
+body .border-\[\#243b4a\]{border-color:#1f3a42}
+
+
+/* 1.10.0: nút Ngự kiếm phi hành cạnh cần điều khiển */
+.fly-btn { position: absolute; left: calc(1.25rem + 92px + 0.6rem); bottom: 1.2rem; width: 46px; height: 46px; border-radius: 50%; z-index: 6; font-size: 1.35rem; line-height: 1; color: #bae6fd; background: rgba(8, 20, 32, 0.78); border: 1.5px solid rgba(125, 211, 252, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.35); touch-action: manipulation; }
+.fly-btn.on { color: #fff; background: rgba(14, 116, 144, 0.88); box-shadow: 0 0 16px rgba(56, 189, 248, 0.9); }
+.fly-btn.dim { opacity: 0.45; }
+body.stage-compact .fly-btn { display: none; }
 
 /* Bản một file: vừa khít màn hình điện thoại, tránh tai thỏ */
 :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -220,8 +703,8 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 
     <section id="stage-wrap" class="relative shrink-0 px-3 pt-2">
       <div id="stage-3d" class="stage-3d-wrap"></div>
-      <div class="absolute top-4 left-5 pointer-events-none">
-        <div class="px-2.5 py-1 rounded-lg bg-black/55 border border-amber-500/30 backdrop-blur-sm">
+      <div class="stage-tag">
+        <div>
           <div id="stage-realm" class="han text-xs font-bold text-amber-300">Luyện Khí Tầng 1</div>
           <div id="stage-sub" class="text-[10px] text-slate-300"></div>
         </div>
@@ -231,9 +714,20 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
         <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
         <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
         <button id="btn-3d-auto" class="w-8 h-8 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
+        <button id="btn-3d-home" title="Về sân giữa động phủ" aria-label="Về sân giữa động phủ" class="han w-8 h-8 rounded-lg bg-black/60 border border-amber-500/40 text-amber-300 text-sm font-bold">歸</button>
         <button id="btn-3d-size" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
       </div>
     </section>
+
+    <div id="quick-dock" class="quick-dock" role="toolbar" aria-label="Pháp quyết nhanh">
+      <button id="qd-med" class="qd-btn qd-med" title="Bế quan: tu vi nhanh hơn, tản tu: chậm hơn"><span class="qd-ic">坐</span><span class="qd-lb">Bế Quan</span></button>
+      <button id="qd-tap" class="qd-btn qd-tap" title="Vận công hấp thu linh khí"><span class="qd-ic">氣</span><span class="qd-lb">Vận Công</span></button>
+      <button id="qd-enl" class="qd-btn qd-enl" title="Ngộ đạo (tốn Linh lực)"><span class="qd-ic">悟</span><span class="qd-lb">Ngộ Đạo</span></button>
+      <button id="qd-brk" class="qd-btn qd-brk" title="Đột phá bình cảnh (kèm tỷ lệ thành công)"><span class="qd-ic">破</span><span class="qd-lb">Đột Phá</span><i class="qd-badge"></i></button>
+      <button id="qd-demon" class="qd-btn qd-demon" title="Trấn áp Tâm ma (20 Linh thạch)" hidden><span class="qd-ic">鎮</span><span class="qd-lb">Trấn Ma</span><i class="qd-badge"></i></button>
+      <button id="qd-hp" class="qd-btn qd-hp" title="Dùng đan hồi Sinh Lực"><span class="qd-ic">血</span><span class="qd-lb">Hồi Huyết</span><i class="qd-badge">0</i></button>
+      <button id="qd-mp" class="qd-btn qd-mp" title="Dùng đan hồi Linh Lực"><span class="qd-ic">靈</span><span class="qd-lb">Hồi Linh</span><i class="qd-badge">0</i></button>
+    </div>
 
     <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-24 space-y-3"></main>
 
@@ -632,6 +1126,15 @@ TuTien.DATA = {
     { id: 'gate',    name: 'Cổng Bí Cảnh',   hint: 'Vào Bí Cảnh',     x: 0,    z: -2.9, color: 0xa855f7, shape: 'gate',  tab: 'world' }
   ],
 
+  /* 1.9.0: vùng nguy hiểm rải trên khu rộng (world.js), vẽ thành đĩa màu trên nền và chấm trên bản đồ nhỏ.
+     places: { id địa điểm: số vùng }; r: [bán kính nhỏ nhất, lớn nhất]; dps: tỷ lệ sinh lực tối đa mất mỗi giây (0 = không gây sát thương, sinh lực không xuống dưới 1);
+     slip: độ trơn khi đứng trong vùng (0 = không trơn, gần 1 = trượt rất xa). Sửa được bằng Mod (bảng HAZARDS). */
+  HAZARDS: [
+    { id: 'poison', name: 'Đầm Độc',   color: 0x84cc16, dps: 0.02, slip: 0,   r: [2.2, 3.4], places: { thon: 1, tongmon: 2, linhson: 3, tientri: 2 } },
+    { id: 'lava',   name: 'Nham Nóng', color: 0xf97316, dps: 0.03, slip: 0,   r: [1.8, 3.0], places: { linhson: 2, hukhong: 3 } },
+    { id: 'ice',    name: 'Băng Trơn', color: 0x7dd3fc, dps: 0,    slip: 0.8, r: [2.4, 3.8], places: { tongmon: 1, tientri: 3, hukhong: 2 } }
+  ],
+
   /* Cảnh theo địa điểm (khớp id của PLACES): màu nền đá, vòng trận, trúc, đèn, màu trời (CSS, đỉnh và chân),
      màu sương và núi xa, và bộ trang trí riêng (decor: village | sect | spirit | immortal | void). */
   PLACE_THEMES: {
@@ -672,7 +1175,7 @@ TuTien.Mods = {
   KEY: 'vanco_tutien_3d_mods_v1',
   TABLES: ['REALMS', 'ARTS', 'SKILLS', 'ITEMS', 'EQUIP_TEMPLATES', 'ALCHEMY_RECIPES', 'FORMATIONS', 'PETS',
     'SECTS', 'DUNGEONS', 'QUESTS', 'ACHIEVEMENTS', 'TALENTS', 'TITLES', 'PLACES', 'ROOT_QUALITIES', 'ELEMENTS', 'DEMONS',
-    'WORLD_SPOTS', 'PLACE_THEMES', 'REBIRTH_BONUSES'],
+    'WORLD_SPOTS', 'PLACE_THEMES', 'REBIRTH_BONUSES', 'HAZARDS'],
   defaults: {},
 
   read() {
@@ -1395,18 +1898,24 @@ TuTien.Scene3D = {
       if (d < 0.06) this.target = null;
       else { const k = Math.min(1, d / 0.35); dx = (tx / d) * k; dz = (tz / d) * k; }
     }
-    const mag = Math.hypot(dx, dz), moving = mag > 0.05;
+    // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
+    const slip = this.slip || 0, kv = slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1;
+    const Wd = TuTien.World, flying = !!(Wd && Wd.fly), spd = this.SPEED * (flying ? Wd.FLY.speed : 1); // ngự kiếm: nhanh hơn, xuyên vật cản
+    this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
+    const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
     if (moving) {
-      this.pos.x += dx * this.SPEED * dt; this.pos.z += dz * this.SPEED * dt;
+      this.pos.x += this.vx * dt; this.pos.z += this.vz * dt;
+      if (!flying && Wd && Wd.collide) Wd.collide(this.pos);
       const r = Math.hypot(this.pos.x, this.pos.z);
       if (r > this.MOVE_R) { this.pos.x *= this.MOVE_R / r; this.pos.z *= this.MOVE_R / r; }
-      let d = Math.atan2(dx, dz) - this.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const fx = mag > 0.05 ? dx : this.vx, fz = mag > 0.05 ? dz : this.vz;
+      let d = Math.atan2(fx, fz) - this.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.facing += d * Math.min(1, dt * 10);
-      this.walkT += dt * 9 * Math.min(1, mag);
-    }
+      this.walkT += dt * 9 * Math.min(1, mag > 0.05 ? mag : sp / spd);
+    } else { this.vx = this.vz = 0; }
     this.moving = moving;
     const s = TuTien.State.data, P = this.parts, med = s && s.isMeditating;
-    g.position.set(this.pos.x, moving ? 0.17 + Math.abs(Math.sin(this.walkT)) * 0.06 : 0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03), this.pos.z);
+    g.position.set(this.pos.x, (moving ? 0.17 + Math.abs(Math.sin(this.walkT)) * 0.06 : 0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
     g.rotation.y = this.facing;
     if (P) {
       const sw = moving ? Math.sin(this.walkT) : 0, k = Math.min(1, dt * 12);
@@ -2222,9 +2731,11 @@ TuTien.World = {
 
   // 1.7.0: khu rộng (bán kính = base + step * thứ tự địa điểm, trước đây chỉ 3,3), cổng nối các địa điểm, bản đồ nhỏ, quái lang thang, điểm hái/đào rải khắp nơi.
   AREA: { base: 22, step: 2 },
+  // Ngự kiếm phi hành (mở từ cảnh giới Trúc Cơ): hệ số tốc độ, linh lực tốn mỗi giây, linh lực tối thiểu để cất cánh.
+  FLY: { speed: 1.8, cost: 2, minMp: 10 },
   // Nguyên liệu bậc cao hái/đào thêm được ở địa điểm cấp cao: [điểm hái, điểm đào] = [vật phẩm, xác suất]
   EXTRA: { linhson: [['moc_linh_chi', 0.06], ['bang_phach_tinh', 0.05]], tientri: [['moc_linh_chi', 0.1], ['chien_hon_tinh', 0.06]], hukhong: [['hoang_tuyen_dich', 0.08], ['thien_loi_tinh', 0.06]] },
-  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1,
+  mon: [], dyn: null, map: null, R: 0, sc: null, gnd: null, _lc: {}, _lock: 0, _mapT: 0, _pl: null, _arrive: null, _q: 1, haz: [], obs: [], _hzT: 0, _dmg: 0, _warn: 0, fly: false, lift: 0, _mp: 0, sword: null, flyBtn: null,
 
   spots() {
     const w = TuTien.DATA.WORLD_SPOTS;
@@ -2241,14 +2752,16 @@ TuTien.World = {
   build(S) {
     try {
       this.S = S; this.items = []; this.near = null; this.decorGrp = {}; this._anim = null; this.theme = null; this._place = null;
-      this.mon = []; this.dyn = null; this._lc = {}; this._lock = 0; this._mapT = 0; this._pl = null; this._arrive = null;
+      this.mon = []; this.dyn = null; this._lc = {}; this._lock = 0; this._mapT = 0; this._pl = null; this._arrive = null; this.fly = false; this.lift = 0; this._mp = 0;
       const grp = new THREE.Group(); grp.userData.noShadow = true;
       this.grp = grp; S.scene.add(grp);
       this.buildBase(S, grp);
       this.spots().forEach((sp, i) => this.addSpot(sp, i, grp));
-      this.makeBtn(); this.makeMap();
+      this.makeBtn(); this.makeMap(); this.makeFly();
       this._kd = e => {
-        if (e.code === 'KeyE' && this.near && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) this.act(this.near.sp);
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+        if (e.code === 'KeyE' && this.near) this.act(this.near.sp);
+        else if (e.code === 'KeyF') this.toggleFly();
       };
       window.addEventListener('keydown', this._kd);
       this.applyPlace();
@@ -2321,6 +2834,7 @@ TuTien.World = {
       const p = S.pos, now = Date.now(), inB = !!TuTien.State.activeBattle;
       let best = null, bd = 0.95;
       if (this._lock > 0) this._lock -= dt;
+      if (this._warn > 0) this._warn -= dt;
       for (const it of this.items) {
         const sp = it.sp, d = Math.hypot(sp.x - p.x, sp.z - p.z);
         it.d = d; it.root.visible = d < 24;
@@ -2337,10 +2851,12 @@ TuTien.World = {
         if (it.spin) it.spin.rotation.z = t * 1.2;
       }
       this._tick += dt;
-      if (best !== this.near || this._tick > 0.5) { this.near = best; this._tick = 0; this.paintBtn(); }
+      if (best !== this.near || this._tick > 0.5) { this.near = best; this._tick = 0; this.paintBtn(); this.paintFly(); }
       const s = TuTien.State.data;
       if (s && s.placeId !== this._place) this.applyPlace();
       this.monsters(S, dt, t, inB);
+      this.hazards(S, dt, t, inB);
+      this.flight(S, dt, t, inB);
       this.follow(S);
       this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); }
       if (this._anim) this._anim(t, dt);
@@ -2352,6 +2868,7 @@ TuTien.World = {
 
   act(sp) {
     const s = TuTien.State.data, U = TuTien.UI, D = TuTien.DATA;
+    if (this.fly) this.land();
     if (sp.tab) { U.openTab(sp.tab, sp.anchor); return; }
     if (!sp.item) return;
     const now = Date.now(), left = Math.ceil((this.readyAt(sp.id) - now) / 1000);
@@ -2403,7 +2920,12 @@ TuTien.World = {
     const trunk = new THREE.CylinderGeometry(0.12, 0.17, 1.2, 5); trunk.translate(0, 0.6, 0);
     const rock = new THREE.DodecahedronGeometry(0.6, 0); rock.translate(0, 0.3, 0);
     const tuft = new THREE.ConeGeometry(0.16, 0.5, 4); tuft.translate(0, 0.25, 0);
-    this.sc = { leaf: mk(cone, 0x1f7a52, 150), trunk: mk(trunk, 0x4a3826, 150), rock: mk(rock, 0x334155, 90), tuft: mk(tuft, 0x2f9e6b, 170) };
+    this.sc = { leaf: mk(cone, 0x1f7a52, 170), trunk: mk(trunk, 0x4a3826, 170), rock: mk(rock, 0x334155, 110), tuft: mk(tuft, 0x2f9e6b, 170) };
+    // Thanh kiếm dưới chân khi ngự kiếm (nhóm riêng, bám theo nhân vật trong flight())
+    const bm = (c, o) => new THREE.MeshBasicMaterial(o ? { color: c, transparent: true, opacity: o, depthWrite: false } : { color: c });
+    const sw = new THREE.Group(), hilt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.08), bm(0xfbbf24)); hilt.position.z = -0.55;
+    sw.add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 1.5), bm(0xe0f2fe)), new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 1.7), bm(0x38bdf8, 0.35)), hilt);
+    sw.visible = false; grp.add(sw); this.sword = sw;
   },
 
   // Dựng lại khu theo địa điểm đang đứng: cổng, điểm hái/đào, quái, cây đá cỏ. Chạy mỗi khi đổi địa điểm.
@@ -2413,7 +2935,7 @@ TuTien.World = {
     const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = this.AREA.base + this.AREA.step * idx;
     this.R = R; S.MOVE_R = R;
     if (this.dyn) { this.grp.remove(this.dyn); S.disposeObject3D(this.dyn); }
-    this.items = this.items.filter(it => !it.dyn); this.mon = []; this.near = null;
+    this.items = this.items.filter(it => !it.dyn); this.mon = []; this.haz = []; this.obs = []; this.near = null; S.slip = 0;
     const dyn = (this.dyn = new THREE.Group()); dyn.userData.noShadow = true; this.grp.add(dyn);
     const rnd = this.rng(101 + idx * 37), occ = [[0, 0, 8.5]];
     const free = (x, z, r) => !occ.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
@@ -2427,6 +2949,21 @@ TuTien.World = {
       const dst = D.PLACES[to]; if (!dst) return;
       const x = side * (R - 1.8); occ.push([x, 0, 4]);
       add({ id: 'gate_' + dst.id, name: 'Cổng → ' + dst.name, shape: 'gate', x, z: 0, color: 0xc084fc, gate: { to: dst.id, side, min: dst.minRealm } }, 90 + to);
+    });
+    // Vùng nguy hiểm (bảng HAZARDS): đĩa màu trên nền, đứng trong thì mất sinh lực hoặc bị trơn
+    (Array.isArray(D.HAZARDS) ? D.HAZARDS : []).forEach(h => {
+      const n = Math.min(8, Math.floor(+(h && h.places && h.places[place.id]) || 0)), lo = +(h && h.r && h.r[0]) || 2, hi = Math.max(lo, +(h && h.r && h.r[1]) || lo);
+      for (let i = 0; i < n; i++) {
+        const r = lo + rnd() * (hi - lo); if (R - 3 - r < 9 + r) continue;
+        const p = put(9 + r, R - 3 - r, r + 0.8); if (!p) continue;
+        const col = h.color != null ? h.color : 0xef4444;
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, depthWrite: false }));
+        disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.03, p.z);
+        const rim = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 36), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+        rim.rotation.x = -Math.PI / 2; rim.position.set(p.x, 0.035, p.z);
+        dyn.add(disc, rim);
+        this.haz.push({ h, x: p.x, z: p.z, r, disc, ph: rnd() * 6, css: '#' + (col >>> 0).toString(16).padStart(6, '0') });
+      }
     });
     // Điểm hái thuốc, đào quặng: lấy mẫu từ WORLD_SPOTS (herb, ore), số lượng tăng theo bậc địa điểm
     const sps = this.spots(), ex = this.EXTRA[place.id] || [], tier = Math.floor(idx / 2);
@@ -2447,15 +2984,19 @@ TuTien.World = {
     const set = (m, i, x, z, k, h, ry) => { dm.position.set(x, 0, z); dm.rotation.set(0, ry, 0); dm.scale.set(k, h, k); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); };
     const NT = Math.round(150 * f), NR = Math.round(90 * f), NG = Math.round(170 * f);
     let nt = 0, nr = 0, ng = 0;
+    // Vật cản lớn chặn đường: đá lớn và cổ thụ (dùng chung InstancedMesh, không thêm lệnh vẽ); cây đá nhỏ bên dưới cũng là vật cản hình tròn
+    for (let i = 0; i < 8; i++) { const k = 1.9 + rnd() * 0.9, p = put(10, R - 4, 0.6 * k); if (!p) continue; set(sc.rock, nr++, p.x, p.z, k, k * (0.7 + rnd() * 0.4), rnd() * 6.283); this.obs.push([p.x, p.z, 0.55 * k, 1]); }
+    for (let i = 0; i < 6; i++) { const k = 1.8 + rnd() * 0.5, p = put(10, R - 4, 0.7 * k); if (!p) continue; const ry = rnd() * 6.283; set(sc.leaf, nt, p.x, p.z, k, k, ry); set(sc.trunk, nt, p.x, p.z, k, k, ry); nt++; this.obs.push([p.x, p.z, 0.5 * k, 1]); }
     for (let i = 0; i < NT; i++) {
       const edge = i < NT * 0.5, a = rnd() * 6.283, d = edge ? R - 0.6 + rnd() * 4 : 9.5 + rnd() * (R - 11), x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (edge ? Math.abs(z) < 3.4 && Math.abs(x) > R - 5 : !free(x, z, 0.9)) continue;
       const k = 0.7 + rnd() * 0.8, h = k * (0.85 + rnd() * 0.5), ry = rnd() * 6.283;
       set(sc.leaf, nt, x, z, k, h, ry); set(sc.trunk, nt, x, z, k, h, ry); nt++;
+      if (d < R + 1) this.obs.push([x, z, 0.3 * k]);
     }
     for (let i = 0; i < NR; i++) {
       const a = rnd() * 6.283, d = 9 + rnd() * (R - 6), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.8)) continue;
-      const k = 0.5 + rnd() * 1.1; set(sc.rock, nr++, x, z, k, k * (0.6 + rnd() * 0.7), rnd() * 6.283);
+      const k = 0.5 + rnd() * 1.1; set(sc.rock, nr++, x, z, k, k * (0.6 + rnd() * 0.7), rnd() * 6.283); if (d < R + 1) this.obs.push([x, z, 0.5 * k]);
     }
     for (let i = 0; i < NG; i++) { const a = rnd() * 6.283, d = 8.8 + rnd() * (R - 7), k = 0.7 + rnd(); set(sc.tuft, ng++, Math.cos(a) * d, Math.sin(a) * d, k, k, rnd() * 6.283); }
     sc.leaf.count = sc.trunk.count = nt; sc.rock.count = nr; sc.tuft.count = ng;
@@ -2501,7 +3042,7 @@ TuTien.World = {
       if (!inB) {
         if (m.stun > 0) m.stun -= dt;
         else {
-          if (d < 5.5) { vx = dx / d; vz = dz / d; m.h = Math.atan2(vx, vz); }
+          if (d < 5.5 && !this.fly) { vx = dx / d; vz = dz / d; m.h = Math.atan2(vx, vz); }
           else {
             m.t -= dt;
             if (m.t <= 0) { m.t = 1.5 + Math.random() * 2.5; m.mv = Math.random() < 0.7; m.h = Math.hypot(m.x - m.hx, m.z - m.hz) > 6 ? Math.atan2(m.hx - m.x, m.hz - m.z) : Math.random() * 6.283; }
@@ -2509,7 +3050,7 @@ TuTien.World = {
           }
           m.x += vx * dt; m.z += vz * dt;
           const r = Math.hypot(m.x, m.z), lim = this.R - 2.5; if (r > lim) { m.x *= lim / r; m.z *= lim / r; }
-          if (d < 0.9 && this._lock <= 0) { this.encounter(m); continue; }
+          if (d < 0.9 && this._lock <= 0 && !this.fly) { this.encounter(m); continue; }
         }
       }
       m.g.position.set(m.x, vx || vz ? Math.abs(Math.sin(t * 6 + m.ph)) * 0.12 : 0, m.z);
@@ -2550,6 +3091,92 @@ TuTien.World = {
     if (F.key) { F.key.position.set(p.x + 4, 7, p.z + 5); F.key.target.position.set(p.x, 0, p.z); F.key.target.updateMatrixWorld(); }
   },
 
+  // Đứng trong vùng nguy hiểm: mất % sinh lực tối đa mỗi giây (tính mỗi 0,25 giây cho nhẹ máy, không xuống dưới 1; bỏ qua khi đang đánh hoặc God Mode); băng thì báo độ trơn cho Scene3D.
+  hazards(S, dt, t, inB) {
+    const p = S.pos, s = TuTien.State.data; let dps = 0, slip = 0, name = '';
+    for (const z of this.haz) {
+      z.disc.material.opacity = 0.42 + 0.1 * Math.sin(t * 2 + z.ph);
+      if (Math.hypot(p.x - z.x, p.z - z.z) < z.r) { if (+z.h.dps > dps) { dps = +z.h.dps; name = z.h.name; } slip = Math.max(slip, +z.h.slip || 0); }
+    }
+    S.slip = this.fly ? 0 : slip;
+    if (this.fly || !dps || inB || !s || (s.custom && s.custom.godMode)) { this._hzT = 0; return; }
+    this._hzT += dt; if (this._hzT < 0.25) return;
+    const el = this._hzT; this._hzT = 0;
+    this._dmg += TuTien.Stats.getDerived().maxHp * dps * el;
+    const hit = Math.floor(this._dmg);
+    if (hit >= 1) { this._dmg -= hit; s.hp = Math.max(1, s.hp - hit); TuTien.UI.updateHUD(); }
+    if (this._warn <= 0) { this._warn = 4; TuTien.UI.toast(`${name}: mất ${Math.round(dps * 100)}% sinh lực mỗi giây, mau rời đi!`, 'rose'); }
+  },
+
+  // Đẩy nhân vật ra khỏi vật cản hình tròn [x, z, bán kính] (gọi từ Scene3D.stepMove).
+  collide(p) {
+    for (const o of this.obs) {
+      const dx = p.x - o[0], dz = p.z - o[1], rr = o[2] + 0.3;
+      if (dx > rr || dx < -rr || dz > rr || dz < -rr) continue;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr) { const d = Math.sqrt(d2) || 0.001; p.x = o[0] + (dx / d) * rr; p.z = o[1] + (dz / d) * rr; }
+    }
+  },
+
+  // ---------- Ngự kiếm phi hành: nút 飛 cạnh cần điều khiển (hoặc phím F) ----------
+  flyRealm() { const i = TuTien.DATA.REALMS.findIndex(r => /Trúc Cơ/.test(r.name)); return i < 0 ? 9 : i; },
+
+  toggleFly() {
+    const s = TuTien.State.data, U = TuTien.UI, god = s.custom && s.custom.godMode;
+    if (!this.grp) return;
+    if (this.fly) { this.land(); return; }
+    if (s.realmIdx < this.flyRealm()) { U.toast(`Đạt ${TuTien.DATA.REALMS[this.flyRealm()].name} mới ngự kiếm được.`, 'rose'); return; }
+    if (TuTien.State.activeBattle) return;
+    if (!god && s.mp < this.FLY.minMp) { U.toast(`Cần ít nhất ${this.FLY.minMp} linh lực để ngự kiếm.`, 'rose'); return; }
+    this.fly = true; this._mp = 0; this.paintFly();
+    U.toast('Ngự kiếm phi hành: bay qua vật cản, quái không chạm được.');
+  },
+
+  // Hạ xuống: đẩy ra khỏi vật cản (nếu đáp trúng) và khoá chạm quái 1,2 giây.
+  land() {
+    if (!this.fly) return;
+    this.fly = false; this._lock = Math.max(this._lock, 1.2);
+    if (this.S) this.collide(this.S.pos);
+    this.paintFly();
+  },
+
+  // Tốn linh lực mỗi giây (God Mode thì miễn); hết linh lực tự hạ xuống.
+  drain(dt) {
+    const s = TuTien.State.data;
+    if (s.custom && s.custom.godMode) return;
+    this._mp += this.FLY.cost * dt;
+    const n = Math.floor(this._mp);
+    if (n >= 1) { this._mp -= n; s.mp = Math.max(0, s.mp - n); TuTien.UI.updateHUD(); }
+    if (s.mp <= 0) { this.land(); TuTien.UI.toast('Hết linh lực, ngự kiếm hạ xuống.', 'rose'); }
+  },
+
+  flight(S, dt, t, inB) {
+    if (this.fly && inB) this.land();
+    if (this.fly) this.drain(dt);
+    this.lift += ((this.fly ? 0.85 : 0) - this.lift) * Math.min(1, dt * 6);
+    const sw = this.sword; if (!sw) return;
+    sw.visible = this.lift > 0.05;
+    if (sw.visible) { sw.position.set(S.pos.x, this.lift + 0.2 + Math.sin(t * 3) * 0.02, S.pos.z); sw.rotation.y = S.facing; }
+  },
+
+  makeFly() {
+    const wrap = document.getElementById('stage-wrap');
+    if (!wrap) return;
+    const old = document.getElementById('fly-btn'); if (old) old.remove();
+    const b = document.createElement('button');
+    b.id = 'fly-btn'; b.className = 'han fly-btn'; b.textContent = '飛'; b.title = 'Ngự kiếm phi hành (phím F)'; b.setAttribute('aria-label', 'Ngự kiếm phi hành');
+    b.addEventListener('click', () => this.toggleFly());
+    wrap.appendChild(b); this.flyBtn = b; this.paintFly();
+  },
+
+  paintFly() {
+    const b = this.flyBtn, s = TuTien.State.data;
+    if (!b || !s) return;
+    b.style.display = s.realmIdx >= this.flyRealm() ? '' : 'none';
+    b.classList.toggle('on', this.fly);
+    b.classList.toggle('dim', !this.fly && s.mp < this.FLY.minMp && !(s.custom && s.custom.godMode));
+  },
+
   makeMap() {
     const wrap = document.getElementById('stage-wrap');
     if (!wrap) return;
@@ -2569,13 +3196,18 @@ TuTien.World = {
     x.strokeStyle = 'rgba(250,204,21,.55)'; x.lineWidth = 2; x.stroke();
     x.fillStyle = 'rgba(250,204,21,.12)'; x.beginPath(); x.arc(h, h, 8.5 * k, 0, 6.283); x.fill();
     const dot = (px, pz, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(h + px * k, h + pz * k, r, 0, 6.283); x.fill(); };
+    this.haz.forEach(z => { x.globalAlpha = 0.5; x.fillStyle = z.css; x.beginPath(); x.arc(h + z.x * k, h + z.z * k, z.r * k, 0, 6.283); x.fill(); });
+    x.globalAlpha = 1;
+    this.obs.forEach(o => { if (o[3]) dot(o[0], o[1], 2.5, '#64748b'); });
     for (const it of this.items) {
       const sp = it.sp, cool = sp.item && this.readyAt(sp.id) > now;
       dot(sp.x, sp.z, sp.gate ? 6 : 4, sp.gate ? (s && s.realmIdx < sp.gate.min ? '#64748b' : '#c084fc') : cool ? '#475569' : sp.shape === 'bush' ? '#4ade80' : sp.shape === 'rock' ? '#93c5fd' : '#fbbf24');
     }
     for (const m of this.mon) if (m.off <= 0) dot(m.x, m.z, 3.5, '#f87171');
     x.save(); x.translate(h + S.pos.x * k, h + S.pos.z * k); x.rotate(Math.PI - S.facing);
-    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 5); x.lineTo(0, 2); x.lineTo(-5, 5); x.closePath(); x.fill(); x.restore();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 5); x.lineTo(0, 2); x.lineTo(-5, 5); x.closePath(); x.fill();
+    if (this.fly) { x.strokeStyle = '#38bdf8'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 10, 0, 6.283); x.stroke(); }
+    x.restore();
     const pl = TuTien.DATA.PLACES.find(p => p.id === (s && s.placeId));
     x.font = 'bold 11px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.fillText(pl ? pl.name : '', h, 24);
   },
@@ -2801,12 +3433,12 @@ TuTien.World = {
 
   dispose() {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
-    ['act-btn', 'minimap'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+    ['act-btn', 'minimap', 'fly-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
     Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
     if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';
     this.grp = null; this.items = []; this.near = null; this.btn = null; this.map = null; this.S = null; this._place = null;
-    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null;
+    this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null; this.haz = []; this.obs = []; this.fly = false; this.lift = 0; this.sword = null; this.flyBtn = null;
   }
 };
 
@@ -3072,6 +3704,9 @@ TuTien.Cultivation = {
 window.TuTien = window.TuTien || {};
 
 TuTien.Combat = {
+  auto: false,   // đang tự động chiến (không lưu vào save)
+  _autoT: null,
+
   getAdvantage(atkEl, defEl) {
     const D = TuTien.DATA;
     if (!D.ELEMENTS[atkEl] || !D.ELEMENTS[defEl]) return { mult: 1.0, label: 'Bình hòa' };
@@ -3085,6 +3720,7 @@ TuTien.Combat = {
     const s = TuTien.State.data;
     const dg = D.DUNGEONS.find(x => x.id === dungeonId);
     if (!dg) return;
+    this.stopAuto('', true);
     if (s.hp < 15 && !s.custom.godMode) {
       TuTien.UI.toast('Sinh lực quá thấp, hãy hồi phục trước!', 'rose');
       return;
@@ -3199,7 +3835,50 @@ TuTien.Combat = {
     TuTien.UI.renderAll();
   },
 
+  // Tự động chiến: mỗi 0,9 giây dùng kỹ năng mạnh nhất còn đủ Linh lực, hết Linh lực thì đánh thường (hồi MP).
+  // Tự dừng khi trận kết thúc hoặc Sinh lực dưới 25% để không tự đưa mình vào chỗ chết.
+  toggleAuto() {
+    if (this.auto) { this.stopAuto('Đã dừng tự động chiến.'); return; }
+    const b = TuTien.State.activeBattle;
+    if (!b || b.finished) return;
+    this.auto = true;
+    this._autoT = setInterval(() => this.autoStep(), 900);
+    TuTien.UI.renderCurrentTab();
+    this.autoStep();
+  },
+
+  stopAuto(msg, quiet) {
+    const was = this.auto;
+    this.auto = false;
+    if (this._autoT) { clearInterval(this._autoT); this._autoT = null; }
+    if (!was) return;
+    if (msg) TuTien.UI.toast(msg, 'amber');
+    if (!quiet && TuTien.State.currentTab === 'world') TuTien.UI.renderCurrentTab();
+  },
+
+  autoStep() {
+    try {
+      const b = TuTien.State.activeBattle;
+      const s = TuTien.State.data;
+      if (!b || b.finished) { this.stopAuto('', true); return; }
+      const stats = TuTien.Stats.getDerived();
+      if (!s.custom.godMode && s.hp < stats.maxHp * 0.25) {
+        this.stopAuto('Sinh lực dưới 25%, đã dừng tự động chiến. Hãy dùng đan hồi phục!');
+        return;
+      }
+      const usable = sk => sk.cat !== 'bi_dong'
+        && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)
+        && (s.mp >= sk.mpCost || s.custom.godMode);
+      const best = TuTien.DATA.SKILLS.filter(usable).sort((a, c) => (c.mult || 0) - (a.mult || 0))[0];
+      this.useSkill(best ? best.id : 'normal');
+    } catch (e) {
+      console.error(e);
+      this.stopAuto('', true);
+    }
+  },
+
   exitBattle() {
+    this.stopAuto('', true);
     TuTien.State.activeBattle = null;
     TuTien.UI.renderCurrentTab();
   }
@@ -3758,17 +4437,19 @@ TuTien.UI = {
     const xpPct = Math.min(100, Math.floor((s.xp / stats.realm.reqXp) * 100));
     document.getElementById('hdr-xp-text').textContent = `${xpPct}%`;
     document.getElementById('hdr-xp-bar').style.width = `${xpPct}%`;
+    document.getElementById('hdr-xp-bar').classList.toggle('is-full', s.xp >= stats.realm.reqXp);
 
     const mainXp = document.getElementById('main-xp-val');
     if (mainXp) {
       mainXp.textContent = `${Math.floor(s.xp).toLocaleString('vi-VN')} / ${stats.realm.reqXp.toLocaleString('vi-VN')}`;
       document.getElementById('main-xp-bar').style.width = `${xpPct}%`;
+      document.getElementById('main-xp-bar').classList.toggle('is-full', s.xp >= stats.realm.reqXp);
       const btnBrk = document.getElementById('btn-breakthrough');
       if (btnBrk) {
         const ready = (s.xp >= stats.realm.reqXp || s.custom.godMode) && s.realmIdx < D.REALMS.length - 1;
         btnBrk.disabled = !ready;
         btnBrk.className = ready
-          ? 'w-full py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 breakthrough-glow transition active:scale-95'
+          ? 'w-full py-2.5 rounded-xl font-bold text-xs btn-gold-lg breakthrough-glow transition active:scale-95'
           : 'w-full py-2.5 rounded-xl font-semibold text-xs bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
         const tribTxt = (D.REALMS[s.realmIdx + 1]?.tribulation || 0) > 0 ? ` · Độ Kiếp ${D.REALMS[s.realmIdx + 1].tribulation} Lôi` : '';
         btnBrk.textContent = s.realmIdx >= D.REALMS.length - 1
@@ -3776,6 +4457,75 @@ TuTien.UI = {
           : ready ? `Đột Phá Bình Cảnh (${stats.breakRate}%${tribTxt})` : `Tu Luyện Chưa Viên Mãn (${stats.breakRate}%)`;
       }
     }
+    try { this.updateDock(stats); this.updateBadges(stats); } catch (e) { console.error(e); }
+  },
+
+  // Thanh Pháp Quyết Nhanh (dưới khung nhân vật): bế quan, vận công, ngộ đạo, đột phá, trấn Tâm ma, dùng đan hồi phục.
+  updateDock(stats) {
+    const dock = document.getElementById('quick-dock');
+    if (!dock) return;
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    stats = stats || TuTien.Stats.getDerived();
+    const q = id => document.getElementById(id);
+    const el = D.ELEMENTS[s.element];
+    if (el) dock.style.setProperty('--el', el.css);
+
+    const med = q('qd-med');
+    med.classList.toggle('is-on', !!s.isMeditating);
+    med.querySelector('.qd-lb').textContent = s.isMeditating ? 'Bế Quan' : 'Tản Tu';
+
+    const full = s.xp >= stats.realm.reqXp;
+    q('qd-tap').classList.toggle('is-full', full);
+
+    const top = s.realmIdx >= D.REALMS.length - 1;
+    const ready = (full || !!s.custom.godMode) && !top;
+    const brk = q('qd-brk');
+    brk.classList.toggle('is-ready', ready);
+    brk.querySelector('.qd-badge').textContent = top ? '' : `${stats.breakRate}%`;
+
+    const demon = q('qd-demon');
+    demon.hidden = !(s.karma > 0);
+    demon.querySelector('.qd-badge').textContent = `${Math.round(s.karma)}%`;
+
+    const count = eff => Object.values(D.ITEMS).reduce((n, i) => n + (i.cat === 'pill' && i.effect === eff ? (s.bag[i.id] || 0) : 0), 0);
+    [['qd-hp', 'heal'], ['qd-mp', 'mp']].forEach(([id, eff]) => {
+      const n = count(eff);
+      const b = q(id);
+      b.classList.toggle('is-empty', n <= 0);
+      b.querySelector('.qd-badge').textContent = n > 99 ? '99+' : String(n);
+    });
+  },
+
+  // Chấm đỏ trên thanh tab: Tu Luyện khi tu vi đã viên mãn (đột phá được), Bí Cảnh khi có nhiệm vụ hoặc thành tựu chờ nhận.
+  updateBadges(stats) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    stats = stats || TuTien.Stats.getDerived();
+    const canBreak = s.xp >= stats.realm.reqXp && s.realmIdx < D.REALMS.length - 1;
+    const claim = D.QUESTS.some(qs => (s.stats[qs.stat] || 0) >= qs.goal * ((s.questTier[qs.id] || 0) + 1))
+      || D.ACHIEVEMENTS.some(a => !s.achievements[a.id] && TuTien.Systems.achDone(a));
+    const set = (tab, on) => {
+      const b = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      if (!b) return;
+      if (on) b.dataset.dot = '1'; else delete b.dataset.dot;
+    };
+    set('cultivate', canBreak);
+    set('world', claim);
+  },
+
+  // Dùng nhanh một viên đan hồi phục (heal = Sinh Lực, mp = Linh Lực). Ưu tiên viên yếu nhất đang có để dành đan quý.
+  quickPill(effect) {
+    const D = TuTien.DATA;
+    const s = TuTien.State.data;
+    const stats = TuTien.Stats.getDerived();
+    const label = effect === 'heal' ? 'Sinh lực' : 'Linh lực';
+    if (effect === 'heal' ? s.hp >= stats.maxHp : s.mp >= stats.maxMp) return this.toast(`${label} đã đầy!`, 'sky');
+    const pills = Object.values(D.ITEMS)
+      .filter(i => i.cat === 'pill' && i.effect === effect && (s.bag[i.id] || 0) > 0)
+      .sort((a, b) => (a.val || 0) - (b.val || 0));
+    if (!pills.length) return this.toast(`Hết đan hồi ${label.toLowerCase()}. Vào Túi & Đan để mua hoặc luyện thêm.`, 'rose');
+    TuTien.Systems.useItem(pills[0].id);
   },
 
   renderCultivateTab() {
@@ -3809,8 +4559,8 @@ TuTien.UI = {
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button id="btn-tap-cultivate" class="py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-emerald-700 to-teal-600 text-white pulse-aura active:scale-95">Vận Công Tu Luyện</button>
-          <button id="btn-enlighten" class="py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-700 to-indigo-600 text-white active:scale-95">Ngộ Đạo (+Ngộ tính)</button>
+          <button id="btn-tap-cultivate" class="py-2.5 rounded-xl font-bold text-xs btn-jade-lg pulse-aura active:scale-95">Vận Công Tu Luyện</button>
+          <button id="btn-enlighten" class="py-2.5 rounded-xl font-bold text-xs btn-violet-lg active:scale-95">Ngộ Đạo (+Ngộ tính)</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
@@ -4088,7 +4838,8 @@ TuTien.UI = {
                 const canCast = s.mp >= sk.mpCost || s.custom.godMode;
                 return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${sk.mpCost} MP)</button>`;
               }).join('')}
-              <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
+              <button id="btn-battle-exit" class="col-start-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
+              <button id="btn-battle-auto" class="py-2 rounded-xl text-xs font-bold ${TuTien.Combat.auto ? 'bg-emerald-600 text-white pulse-aura' : 'bg-slate-800 text-emerald-300 border border-emerald-500/50'}">${TuTien.Combat.auto ? 'Đang Tự Chiến · Dừng' : 'Tự Động Chiến'}</button>
             </div>
           ` : `
             <div class="grid grid-cols-2 gap-2">
@@ -4235,7 +4986,7 @@ TuTien.UI = {
           <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
           <div class="flex gap-2">
             <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            <select id="cust-title" class="bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+            <select id="cust-title" class="min-w-0 max-w-[50%] bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.TITLES.map(t => `<option value="${t.id}" ${s.titleId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </div>
@@ -4376,6 +5127,22 @@ TuTien.UI = {
       else b.add('stage-full');
       setTimeout(() => { if (S._onResize) S._onResize(); }, 30);
     });
+    // Về sân giữa động phủ (khu rộng từ bản 1.7.0, đi xa dễ lạc)
+    on('btn-3d-home', () => {
+      S.pos.x = S.pos.z = 0;
+      S.target = null;
+      if (S.keys) S.keys.x = S.keys.y = 0;
+      if (S.triggerBurst) S.triggerBurst(0xfacc15, 1.6);
+      this.toast('Về sân giữa động phủ.', 'sky');
+    });
+    // Thanh Pháp Quyết Nhanh
+    on('qd-med', () => TuTien.Cultivation.toggleMeditate());
+    on('qd-tap', e => TuTien.Cultivation.tapCultivate(e));
+    on('qd-enl', () => TuTien.Cultivation.enlighten());
+    on('qd-brk', () => TuTien.Cultivation.breakthrough());
+    on('qd-demon', () => TuTien.Cultivation.suppressDemon());
+    on('qd-hp', () => this.quickPill('heal'));
+    on('qd-mp', () => this.quickPill('mp'));
   },
 
   bindEvents() {
@@ -4425,6 +5192,7 @@ TuTien.UI = {
     document.querySelectorAll('.boss-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.boss, true)));
     document.querySelectorAll('.skill-atk-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.useSkill(b.dataset.skill)));
     on('btn-battle-exit', () => TuTien.Combat.exitBattle());
+    on('btn-battle-auto', () => TuTien.Combat.toggleAuto());
     on('btn-battle-again', () => {
       const b = TuTien.State.activeBattle;
       if (b) TuTien.Combat.startDungeon(b.dungeonId, b.isBoss);
@@ -4556,10 +5324,7 @@ TuTien.UI = {
 
   updateNav() {
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      const act = btn.dataset.tab === TuTien.State.currentTab;
-      btn.className = act
-        ? 'nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-amber-400 bg-amber-950/35 border border-amber-500/30'
-        : 'nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-slate-400 hover:text-slate-200';
+      btn.classList.toggle('is-active', btn.dataset.tab === TuTien.State.currentTab);
     });
   }
 };
