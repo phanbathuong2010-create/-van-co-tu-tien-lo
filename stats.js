@@ -59,7 +59,8 @@ TuTien.Stats = {
       }
     }
 
-    // Trang bị
+    // Trang bị + Ngọc khảm + Bộ trang bị
+    const setCounts = {};
     for (const slot of Object.keys(D.EQUIP_SLOTS)) {
       const eqId = s.equipped[slot];
       if (!eqId) continue;
@@ -72,18 +73,66 @@ TuTien.Stats = {
         spd += Math.round(tpl.spd * upMult);
         maxHp += Math.round(tpl.hp * upMult);
         maxMp += Math.round(tpl.mp * upMult);
+        if (tpl.setId) setCounts[tpl.setId] = (setCounts[tpl.setId] || 0) + 1;
+        (Array.isArray(owned.sockets) ? owned.sockets : []).forEach(gid => {
+          const g = D.ITEMS[gid];
+          if (!g) return;
+          atk += g.atk || 0; def += g.def || 0; spd += g.spd || 0; maxHp += g.hp || 0; maxMp += g.mp || 0;
+        });
+      }
+    }
+    let setAtkPct = 0, setDefPct = 0, setHpPct = 0, setMpPct = 0;
+    Object.keys(setCounts).forEach(sid => {
+      const stDef = D.EQUIP_SETS && D.EQUIP_SETS[sid];
+      const cnt = setCounts[sid];
+      if (!stDef) return;
+      [cnt >= 2 ? stDef.b2 : null, cnt >= 4 ? stDef.b4 : null].forEach(b => {
+        if (!b) return;
+        setAtkPct += b.atkPct || 0; setDefPct += b.defPct || 0; setHpPct += b.hpPct || 0; setMpPct += b.mpPct || 0;
+        artXpMult += b.xpPct || 0;
+      });
+    });
+
+    // Linh thú (gồm cả thú thu phục ngoài hoang dã)
+    if (s.activePet) {
+      const pet = D.PETS.find(p => p.id === s.activePet) || (s.capturedPets && s.capturedPets[s.activePet]);
+      if (pet) {
+        atk += pet.atk || 0;
+        def += pet.def || 0;
+        artXpMult += pet.xpPct || 0;
       }
     }
 
-    // Linh thú
-    if (s.activePet) {
-      const pet = D.PETS.find(p => p.id === s.activePet);
-      if (pet) {
-        atk += pet.atk;
-        def += pet.def;
-        artXpMult += pet.xpPct;
+    // Bản Mệnh Pháp Bảo
+    let natalSkill = null;
+    if (s.natalTreasure && s.natalTreasure.id) {
+      const nt = (D.NATAL_TREASURES || []).find(x => x.id === s.natalTreasure.id);
+      if (nt) {
+        const lv = Math.max(1, Math.min(10, s.natalTreasure.lv || 1));
+        maxHp += (nt.hp || 0) * lv;
+        maxMp += (nt.mp || 0) * lv;
+        atk += (nt.atk || 0) * lv;
+        def += (nt.def || 0) * lv;
+        if (nt.id === 'cuu_pham_lien') artXpMult += 0.08 * (1 + (lv - 1) * 0.15);
+        natalSkill = nt;
       }
     }
+
+    // Đạo Lữ đồng hành
+    if (s.companions && s.companions.active) {
+      const cp = (D.COMPANIONS || []).find(x => x.id === s.companions.active);
+      const aff = (s.companions.affinity && s.companions.affinity[s.companions.active]) || 0;
+      if (cp) {
+        const tier = Math.floor(aff / 25) + 1;
+        if (cp.id === 'to_thanh_tuyet') artXpMult += 0.05 * tier;
+        else if (cp.id === 'luc_vo_song') atk = Math.round(atk * (1 + 0.04 * tier));
+        else if (cp.id === 'mac_ly') def = Math.round(def * (1 + 0.04 * tier));
+      }
+    }
+
+    // Động Phủ (Tụ Linh Trận)
+    const abode = s.caveAbode || {};
+    if (abode.spirit > 0) artXpMult += abode.spirit * 0.05;
 
     // Thiên phú
     if (talent.atkPct) atk = Math.round(atk * (1 + talent.atkPct));
@@ -120,11 +169,20 @@ TuTien.Stats = {
     if (dao.hpPct) maxHp = Math.round(maxHp * (1 + dao.hpPct));
     if (dao.mpPct) maxMp = Math.round(maxMp * (1 + dao.mpPct));
 
+    if (setAtkPct) atk = Math.round(atk * (1 + setAtkPct));
+    if (setDefPct) def = Math.round(def * (1 + setDefPct));
+    if (setHpPct) maxHp = Math.round(maxHp * (1 + setHpPct));
+    if (setMpPct) maxMp = Math.round(maxMp * (1 + setMpPct));
+
+    const timeXp = TuTien.Time ? (TuTien.Time.getCanhGio().xpMult + TuTien.Time.getMoonPhase().xpMult) : 0;
+    artXpMult += timeXp;
+
     const basePerSec = 2.5 * (1 + s.realmIdx * 0.5);
     const compMult = 1 + s.comprehension * 0.015;
     const medMult = s.isMeditating ? 1.5 : 0.7;
+    const veinMult = (TuTien.World && TuTien.World.inVein) ? (D.PLACES.findIndex(p => p.id === s.placeId) >= 2 ? 3.0 : 2.0) : 1.0;
     const customMult = s.custom.xpMult || 1.0;
-    const xpPerSec = basePerSec * root.mult * place.mult * artXpMult * compMult * medMult * customMult;
+    const xpPerSec = basePerSec * root.mult * place.mult * artXpMult * compMult * medMult * veinMult * customMult;
 
     // Tỷ lệ đột phá tính theo độ khó của cảnh giới SẮP VÀO (khớp với Độ Kiếp của cảnh giới đó)
     const nxt = D.REALMS[s.realmIdx + 1] || realm;
@@ -132,7 +190,7 @@ TuTien.Stats = {
     const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
 
     return {
-      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate,
+      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate, veinMult, natalSkill,
       nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
     };
   }

@@ -1,9 +1,9 @@
 window.TuTien = window.TuTien || {};
 
 TuTien.Combat = {
-  auto: false,   // đang tự động chiến (không lưu vào save)
+  auto: false,
   _autoT: null,
-  farm: false,   // đang tự cày: thắng xong tự nghỉ hồi sức rồi vào trận kế (không lưu vào save)
+  farm: false,
   _farmT: null,
   _farmDg: null,
   _farmWait: 0,
@@ -15,6 +15,16 @@ TuTien.Combat = {
     if (D.ELEMENTS[atkEl].beats === defEl) return { mult: 1.35, label: 'Tương khắc (+35%)' };
     if (D.ELEMENTS[atkEl].weakTo === defEl) return { mult: 0.8, label: 'Bị khắc (-20%)' };
     return { mult: 1.0, label: 'Bình hòa' };
+  },
+
+  bestiaryMult(name) {
+    const s = TuTien.State.data;
+    const cnt = (s && s.stats && s.stats.bestiary && s.stats.bestiary[name]) || 0;
+    let bonus = 0;
+    if (cnt >= 10) bonus += 0.05;
+    if (cnt >= 50) bonus += 0.05;
+    if (cnt >= 200) bonus += 0.05;
+    return 1 + bonus;
   },
 
   startDungeon(dungeonId, isBoss = false, tpl = null, meta = null) {
@@ -36,14 +46,71 @@ TuTien.Combat = {
       dungeonId: dg.id,
       dungeonName: dg.name + (isBoss ? ' (Thủ Lĩnh)' : ''),
       isBoss,
-      src: meta && meta.src, // 1.12.0: nguồn trận từ khu rộng (wander, boss, tide)
+      src: meta && meta.src,
+      towerFloor: meta && meta.towerFloor,
       enemy: { ...template, maxHp: template.hp },
+      playerStatus: { poison: 0, burn: 0, freeze: 0, stun: 0 },
+      enemyStatus: { poison: 0, burn: 0, freeze: 0, stun: 0 },
       turn: 1,
       finished: false,
       victory: false,
       logs: [`Chạm trán <b>${template.name}</b> (Hệ ${D.ELEMENTS[template.element].name})!`]
     };
     TuTien.UI.renderCurrentTab();
+  },
+
+  // 16. Thí Luyện Tháp 50 tầng (tối đa 10 tầng/ngày)
+  startTower() {
+    const D = TuTien.DATA, s = TuTien.State.data, U = TuTien.UI;
+    const floor = Math.max(1, Math.min(50, s.towerFloor || 1));
+    const today = TuTien.Time ? TuTien.Time.todayKey() : 'today';
+    if (!s.towerDaily || s.towerDaily.date !== today) s.towerDaily = { date: today, count: 0 };
+    if (s.towerDaily.count >= 10 && !(s.custom && s.custom.godMode)) {
+      U.toast('Hôm nay đã leo đủ 10 tầng Thí Luyện Tháp! Mai quay lại nhé.', 'rose');
+      return;
+    }
+    const isBoss = floor % 10 === 0;
+    const els = Object.keys(D.ELEMENTS);
+    const el = els[floor % els.length];
+    const scale = Math.pow(1.22, floor - 1) * (isBoss ? 1.75 : 1);
+    const tpl = {
+      name: (isBoss ? 'Tháp Chủ Tầng ' : 'Khôi Lỗi Tầng ') + floor,
+      element: el,
+      hp: Math.round(120 * scale),
+      atk: Math.round(16 * Math.pow(1.17, floor - 1) * (isBoss ? 1.35 : 1)),
+      def: Math.round(6 * Math.pow(1.16, floor - 1) * (isBoss ? 1.3 : 1)),
+      rewardStone: [Math.round(35 * floor * 0.5), Math.round(55 * floor * 0.6)],
+      rewardXp: Math.round(80 * scale * 0.35),
+      drop: floor >= 25 ? 'ngoc_tuy' : floor >= 10 ? 'huyet_sam' : 'linh_thao',
+      dropRate: isBoss ? 1 : 0.65,
+      drop2: isBoss ? 'linh_tinh' : null,
+      dropRate2: isBoss ? 0.9 : 0
+    };
+    s.towerDaily.count += 1;
+    TuTien.State.save();
+    this.startDungeon(D.DUNGEONS[0].id, isBoss, tpl, { src: 'tower', towerFloor: floor });
+    if (TuTien.State.activeBattle) {
+      TuTien.State.activeBattle.dungeonName = `Thí Luyện Tháp · Tầng ${floor}/50`;
+      TuTien.UI.renderCurrentTab();
+    }
+  },
+
+  cureStatus() {
+    const s = TuTien.State.data, b = TuTien.State.activeBattle, U = TuTien.UI;
+    if (!b || b.finished) return;
+    if ((s.bag.giai_doc_dan || 0) <= 0) { U.toast('Hết Giải Độc Đan!', 'rose'); return; }
+    s.bag.giai_doc_dan -= 1;
+    b.playerStatus = { poison: 0, burn: 0, freeze: 0, stun: 0 };
+    b.logs.unshift('<span class="text-emerald-300">Dùng Giải Độc Đan, giải trừ mọi trạng thái xấu!</span>');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  applyElStatus(el, targetStatus, targetName, logs) {
+    if (Math.random() > 0.24) return;
+    if (el === 'moc' && !targetStatus.poison) { targetStatus.poison = 3; logs.unshift(`${targetName} bị <b>Trúng Độc</b> (3 lượt)!`); }
+    else if (el === 'hoa' && !targetStatus.burn) { targetStatus.burn = 3; logs.unshift(`${targetName} bị <b>Bỏng</b> (3 lượt)!`); }
+    else if (el === 'thuy' && !targetStatus.freeze) { targetStatus.freeze = 1; logs.unshift(`${targetName} bị <b>Đóng Băng</b> (mất 1 lượt)!`); }
+    else if ((el === 'kim' || el === 'tho') && !targetStatus.stun) { targetStatus.stun = 1; logs.unshift(`${targetName} bị <b>Choáng</b> (mất 1 lượt)!`); }
   },
 
   useSkill(skillId) {
@@ -54,78 +121,103 @@ TuTien.Combat = {
 
     const stats = TuTien.Stats.getDerived();
     const enemy = b.enemy;
+    const ps = b.playerStatus || (b.playerStatus = { poison: 0, burn: 0, freeze: 0, stun: 0 });
+    const es = b.enemyStatus || (b.enemyStatus = { poison: 0, burn: 0, freeze: 0, stun: 0 });
 
-    let mult = 1.0;
-    let skillName = 'Công Kích Thường';
-    let skillEl = s.element;
-    let fxColor = D.ELEMENTS[s.element].hex;
-    let fx = 'burst';
-
-    if (skillId !== 'normal') {
-      const sk = D.SKILLS.find(x => x.id === skillId);
-      if (!sk || sk.cat === 'bi_dong') return;
-      if (s.mp < sk.mpCost && !s.custom.godMode) {
-        TuTien.UI.toast(`Không đủ Linh lực (cần ${sk.mpCost})!`, 'rose');
-        return;
-      }
-      if (!s.custom.godMode) s.mp -= sk.mpCost;
-      mult = sk.mult;
-      skillName = sk.name;
-      skillEl = sk.el;
-      fxColor = sk.fxColor;
-      fx = sk.fx || 'burst';
-    } else {
-      s.mp = Math.min(stats.maxMp, s.mp + Math.round(stats.maxMp * 0.08));
+    // Trạng thái đầu lượt của người chơi
+    if (ps.poison > 0) {
+      const pd = Math.max(1, Math.round(stats.maxHp * 0.03));
+      if (!s.custom.godMode) s.hp = Math.max(1, s.hp - pd);
+      ps.poison--; b.logs.unshift(`Lượt ${b.turn}: Trúng độc mất <span class="text-emerald-400">${pd}</span> Sinh lực.`);
+    }
+    if (ps.burn > 0) {
+      const bd = Math.max(1, Math.round(stats.maxHp * 0.03));
+      if (!s.custom.godMode) s.hp = Math.max(1, s.hp - bd);
+      ps.burn--; b.logs.unshift(`Lượt ${b.turn}: Bỏng mất <span class="text-rose-400">${bd}</span> Sinh lực.`);
     }
 
-    const adv = this.getAdvantage(skillEl, enemy.element);
-    const critChance = 0.1 + s.luck * 0.003 + (stats.talent.critBonus || 0);
-    const isCrit = Math.random() < critChance;
-    const rawDmg = Math.max(4, stats.atk * mult - enemy.def * 0.5);
-    const finalDmg = Math.round(rawDmg * adv.mult * (isCrit ? 1.55 : 1.0));
+    let playerSkipped = false;
+    if (ps.freeze > 0) { ps.freeze--; playerSkipped = true; b.logs.unshift(`Lượt ${b.turn}: Bị <b>Đóng Băng</b>, mất lượt!`); }
+    else if (ps.stun > 0) { ps.stun--; playerSkipped = true; b.logs.unshift(`Lượt ${b.turn}: Bị <b>Choáng</b>, mất lượt!`); }
 
-    enemy.hp = Math.max(0, enemy.hp - finalDmg);
-    TuTien.Audio.playTone(skillId === 'normal' ? 320 : 620, 0.14, 'sawtooth', 0.07);
-    TuTien.Scene3D.skillFx(fx, fxColor);
+    if (!playerSkipped) {
+      let mult = 1.0, skillName = 'Công Kích Thường', skillEl = s.element, fxColor = D.ELEMENTS[s.element].hex, fx = 'burst';
+      if (skillId !== 'normal') {
+        const sk = D.SKILLS.find(x => x.id === skillId);
+        if (!sk || sk.cat === 'bi_dong') return;
+        if (s.mp < sk.mpCost && !s.custom.godMode) { TuTien.UI.toast(`Không đủ Linh lực (cần ${sk.mpCost})!`, 'rose'); return; }
+        if (!s.custom.godMode) s.mp -= sk.mpCost;
+        mult = sk.mult; skillName = sk.name; skillEl = sk.el; fxColor = sk.fxColor; fx = sk.fx || 'burst';
+      } else {
+        s.mp = Math.min(stats.maxMp, s.mp + Math.round(stats.maxMp * 0.08));
+      }
 
-    b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
+      const adv = this.getAdvantage(skillEl, enemy.element);
+      const bestMult = this.bestiaryMult(enemy.name);
+      const natalSkillMult = (stats.natalSkill && stats.natalSkill.id === 'tru_tien_kiem_bp' && skillId !== 'normal') ? 1.12 : 1.0;
+      const isCrit = Math.random() < (0.1 + s.luck * 0.003 + (stats.talent.critBonus || 0));
+      const rawDmg = Math.max(4, stats.atk * mult - enemy.def * 0.5);
+      const finalDmg = Math.round(rawDmg * adv.mult * bestMult * natalSkillMult * (isCrit ? 1.55 : 1.0));
+
+      enemy.hp = Math.max(0, enemy.hp - finalDmg);
+      TuTien.Audio.playTone(skillId === 'normal' ? 320 : 620, 0.14, 'sawtooth', 0.07);
+      TuTien.Scene3D.skillFx(fx, fxColor);
+      b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
+      this.applyElStatus(skillEl, es, enemy.name, b.logs);
+
+      // 24. Đạo lữ hỗ trợ
+      if (s.companions && s.companions.active && Math.random() < 0.35 && enemy.hp > 0) {
+        const cp = (D.COMPANIONS || []).find(c => c.id === s.companions.active);
+        if (cp) {
+          if (cp.skillType === 'heal') {
+            const h = Math.round(stats.maxHp * cp.val); s.hp = Math.min(stats.maxHp, s.hp + h);
+            b.logs.unshift(`<span class="text-sky-300">${cp.name} thi triển ${cp.skillName}: hồi +${h} Sinh lực!</span>`);
+          } else if (cp.skillType === 'atk') {
+            const ed = Math.round(finalDmg * cp.val); enemy.hp = Math.max(0, enemy.hp - ed);
+            b.logs.unshift(`<span class="text-rose-300">${cp.name} thi triển ${cp.skillName}: đánh thêm ${ed} sát thương!</span>`);
+          } else if (cp.skillType === 'mp') {
+            const m = Math.round(stats.maxMp * cp.val); s.mp = Math.min(stats.maxMp, s.mp + m);
+            b.logs.unshift(`<span class="text-emerald-300">${cp.name} thi triển ${cp.skillName}: hồi +${m} Linh lực!</span>`);
+          }
+        }
+      }
+    }
+
+    // Độc/bỏng trên quái
+    if (enemy.hp > 0 && es.poison > 0) {
+      const epd = Math.max(1, Math.round(enemy.maxHp * 0.03));
+      enemy.hp = Math.max(0, enemy.hp - epd); es.poison--;
+      b.logs.unshift(`${enemy.name} trúng độc mất ${epd} Sinh lực.`);
+    }
+    if (enemy.hp > 0 && es.burn > 0) {
+      const ebd = Math.max(1, Math.round(enemy.maxHp * 0.03));
+      enemy.hp = Math.max(0, enemy.hp - ebd); es.burn--;
+      b.logs.unshift(`${enemy.name} bị bỏng mất ${ebd} Sinh lực.`);
+    }
+
     if (b.logs.length > 40) b.logs.length = 40;
 
     if (enemy.hp <= 0) {
-      b.finished = true;
-      b.victory = true;
-      const multDrop = s.custom.dropMult || 1.0;
-      const stonesWon = Math.round((enemy.rewardStone[0] + Math.floor(Math.random() * (enemy.rewardStone[1] - enemy.rewardStone[0] + 1))) * multDrop * (b.src === 'tide' ? 2 : 1)); // Thú Triều: linh thạch gấp đôi
-      s.stones += stonesWon;
-      s.xp = Math.min(stats.realm.reqXp, s.xp + enemy.rewardXp);
-      s.stats.kills = (s.stats.kills || 0) + 1;
-      if (TuTien.World && TuTien.World.onWin) TuTien.World.onWin(b);
-      if (s.sect) s.sectContribution += b.isBoss ? 30 : 8;
-
-      // Mỗi quái rơi tối đa hai món: drop/dropRate và (bí cảnh cảnh giới cao) drop2/dropRate2.
-      let dropMsg = '';
-      [[enemy.drop, enemy.dropRate], [enemy.drop2, enemy.dropRate2]].forEach(([id, rate]) => {
-        if (!id || !(Math.random() <= rate + s.luck * 0.004)) return;
-        s.bag[id] = (s.bag[id] || 0) + 1;
-        dropMsg += ` + 1 ${(D.ITEMS[id] || {}).name || id}`;
-      });
-      b.logs.unshift(`<span class="text-emerald-300 font-bold">Chiến thắng! +${stonesWon} Linh thạch, +${enemy.rewardXp} Tu vi${dropMsg}.</span>`);
-      TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');
-      TuTien.State.save();
-      TuTien.UI.renderAll();
-      if (this.farm) this.scheduleFarm();
+      this.handleVictory(b, s, stats, D);
       return;
     }
 
-    // Quái phản công (có tính kỹ năng bị động Hộ Thể Linh Quang)
-    const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0 || s.custom.godMode;
-    const dmgReduce = passiveUnlocked ? 0.85 : 1.0;
-    const advEnemy = this.getAdvantage(enemy.element, s.element);
-    // Tốc độ quyết định khả năng né đòn (tối đa 40%)
-    const dodged = !s.custom.godMode && Math.random() < Math.min(0.4, stats.spd / (stats.spd + 250));
-    const eDmg = (s.custom.godMode || dodged) ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
-    s.hp = Math.max(0, s.hp - eDmg);
-    b.logs.unshift(dodged ? `Lượt ${b.turn}: Thân pháp phiêu dật, né được đòn của ${enemy.name}!` : `Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
+    // Quái phản công (nếu không bị đóng băng/choáng)
+    let enemySkipped = false;
+    if (es.freeze > 0) { es.freeze--; enemySkipped = true; b.logs.unshift(`${enemy.name} bị Đóng Băng, không thể phản công!`); }
+    else if (es.stun > 0) { es.stun--; enemySkipped = true; b.logs.unshift(`${enemy.name} bị Choáng, bỏ qua lượt!`); }
+
+    if (!enemySkipped) {
+      const passiveUnlocked = (s.arts.bat_diet_than || 0) > 0 || s.custom.godMode;
+      let dmgReduce = passiveUnlocked ? 0.85 : 1.0;
+      if (stats.natalSkill && stats.natalSkill.id === 'hon_don_chung') dmgReduce *= 0.85;
+      const advEnemy = this.getAdvantage(enemy.element, s.element);
+      const dodged = !s.custom.godMode && Math.random() < Math.min(0.4, stats.spd / (stats.spd + 250));
+      const eDmg = (s.custom.godMode || dodged) ? 0 : Math.max(1, Math.round((enemy.atk - stats.def * 0.48) * advEnemy.mult * dmgReduce));
+      s.hp = Math.max(0, s.hp - eDmg);
+      b.logs.unshift(dodged ? `Lượt ${b.turn}: Thân pháp phiêu dật, né được đòn của ${enemy.name}!` : `Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
+      if (!dodged && eDmg > 0) this.applyElStatus(enemy.element, ps, 'Bạn', b.logs);
+    }
 
     if (s.hp <= 0) {
       s.hp = Math.max(16, Math.round(stats.maxHp * 0.15));
@@ -141,8 +233,81 @@ TuTien.Combat = {
     TuTien.UI.renderAll();
   },
 
-  // Tự động chiến: mỗi 0,9 giây dùng kỹ năng mạnh nhất còn đủ Linh lực, hết Linh lực thì đánh thường (hồi MP).
-  // Tự dừng khi trận kết thúc hoặc Sinh lực dưới 25% để không tự đưa mình vào chỗ chết.
+  handleVictory(b, s, stats, D) {
+    const enemy = b.enemy;
+    b.finished = true; b.victory = true;
+    const multDrop = s.custom.dropMult || 1.0;
+    const stonesWon = Math.round((enemy.rewardStone[0] + Math.floor(Math.random() * (enemy.rewardStone[1] - enemy.rewardStone[0] + 1))) * multDrop * (b.src === 'tide' ? 2 : 1));
+    s.stones += stonesWon;
+    s.xp = Math.min(stats.realm.reqXp, s.xp + enemy.rewardXp);
+    s.stats.kills = (s.stats.kills || 0) + 1;
+
+    // 13. Yêu Thú Phổ (bestiary)
+    if (!s.stats.bestiary) s.stats.bestiary = {};
+    if (!s.bestiaryClaimed) s.bestiaryClaimed = {};
+    const bCnt = (s.stats.bestiary[enemy.name] = (s.stats.bestiary[enemy.name] || 0) + 1);
+    const claimed = s.bestiaryClaimed[enemy.name] || (s.bestiaryClaimed[enemy.name] = []);
+    [10, 50, 200].forEach(m => {
+      if (bCnt >= m && !claimed.includes(m)) {
+        claimed.push(m);
+        const rew = m * 8;
+        s.stones += rew;
+        TuTien.UI.toast(`Yêu Thú Phổ [${enemy.name}] đạt ${m} con: +5% sát thương & +${rew} Đá!`, 'amber');
+        if (m === 200) TuTien.State.addLog(`Yêu Thú Phổ: Hạ 200 ${enemy.name}, mở danh hiệu Săn Yêu!`, 'good');
+      }
+    });
+
+    // 17. Bản Mệnh Pháp Bảo ôn dưỡng
+    if (s.natalTreasure && s.natalTreasure.lv < 10) {
+      s.natalTreasure.xp = (s.natalTreasure.xp || 0) + (b.isBoss ? 35 : 12);
+      const req = s.natalTreasure.lv * 100;
+      if (s.natalTreasure.xp >= req) {
+        s.natalTreasure.xp -= req;
+        s.natalTreasure.lv += 1;
+        TuTien.UI.toast(`Bản Mệnh Pháp Bảo thăng cấp ${s.natalTreasure.lv}!`, 'amber');
+      }
+    }
+
+    // 16. Thí Luyện Tháp
+    if (b.src === 'tower' && b.towerFloor) {
+      s.stats.towerBest = Math.max(s.stats.towerBest || 0, b.towerFloor);
+      if ((s.towerFloor || 1) === b.towerFloor && b.towerFloor < 50) s.towerFloor = b.towerFloor + 1;
+    }
+
+    // 12. Bắt quái lang thang thành linh thú (8%)
+    if (b.src === 'wander' && Math.random() < 0.08) {
+      if (!s.capturedPets) s.capturedPets = {};
+      const pid = 'cap_' + enemy.name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      if (!s.capturedPets[pid]) {
+        const elHex = (D.ELEMENTS[enemy.element] || {}).hex || 0x38bdf8;
+        s.capturedPets[pid] = {
+          id: pid, name: enemy.name + ' (Thu Phục)', el: enemy.element, color: elHex,
+          atk: Math.max(15, Math.round(enemy.atk * 0.45)),
+          def: Math.max(10, Math.round(enemy.def * 0.45)),
+          xpPct: 0.14, desc: `Linh thú thu phục từ hoang dã (Hệ ${D.ELEMENTS[enemy.element].name}).`
+        };
+        s.ownedPets[pid] = true;
+        TuTien.UI.toast(`Thu phục thành công ${enemy.name} làm Linh Thú!`, 'emerald');
+        TuTien.State.addLog(`Thu phục ${enemy.name} thành Linh Thú đồng hành!`, 'good');
+      }
+    }
+
+    if (TuTien.World && TuTien.World.onWin) TuTien.World.onWin(b);
+    if (s.sect) s.sectContribution += b.isBoss ? 30 : 8;
+
+    let dropMsg = '';
+    [[enemy.drop, enemy.dropRate], [enemy.drop2, enemy.dropRate2]].forEach(([id, rate]) => {
+      if (!id || !(Math.random() <= rate + s.luck * 0.004)) return;
+      s.bag[id] = (s.bag[id] || 0) + 1;
+      dropMsg += ` + 1 ${(D.ITEMS[id] || {}).name || id}`;
+    });
+    b.logs.unshift(`<span class="text-emerald-300 font-bold">Chiến thắng! +${stonesWon} Linh thạch, +${enemy.rewardXp} Tu vi${dropMsg}.</span>`);
+    TuTien.State.addLog(`Chiến thắng ${enemy.name}, nhận +${stonesWon} Linh thạch${dropMsg}.`, 'good');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+    if (this.farm) this.scheduleFarm();
+  },
+
   toggleAuto() {
     if (this.auto) { this.stopAuto('Đã dừng tự động chiến.'); return; }
     const b = TuTien.State.activeBattle;
@@ -178,14 +343,9 @@ TuTien.Combat = {
         && (s.mp >= sk.mpCost || s.custom.godMode);
       const best = TuTien.DATA.SKILLS.filter(usable).sort((a, c) => (c.mult || 0) - (a.mult || 0))[0];
       this.useSkill(best ? best.id : 'normal');
-    } catch (e) {
-      console.error(e);
-      this.stopAuto('', true);
-    }
+    } catch (e) { console.error(e); this.stopAuto('', true); }
   },
 
-  // Tự cày: đang trong trận thì bật tự chiến; thắng xong nghỉ cho sinh lực hồi tự nhiên (>= 70%) rồi vào trận kế ở cùng bí cảnh.
-  // Tự dừng khi thua, sinh lực xuống dưới 25% giữa trận, rút lui, Luân Hồi, hoặc chờ hồi sức quá 90 giây.
   toggleFarm() {
     if (this.farm) { this.stopFarm('Đã dừng tự cày.'); return; }
     const b = TuTien.State.activeBattle;
@@ -219,7 +379,7 @@ TuTien.Combat = {
     try {
       const s = TuTien.State.data, g = this._farmDg, b = TuTien.State.activeBattle;
       if (!g || (TuTien.Main && TuTien.Main.rebirthing)) { this.stopFarm('', true); return; }
-      if (b && !b.finished) { if (!this.auto) this.toggleAuto(); return; } // người chơi đã tự vào trận mới thì tiếp tục tự chiến
+      if (b && !b.finished) { if (!this.auto) this.toggleAuto(); return; }
       const st = TuTien.Stats.getDerived();
       if (!s.custom.godMode && s.hp < st.maxHp * 0.7) {
         if (++this._farmWait > 90) { this.stopFarm('Chờ hồi sức quá lâu, đã dừng tự cày.'); return; }
@@ -232,10 +392,7 @@ TuTien.Combat = {
       if (!nb || nb.finished) { this.stopFarm('', true); return; }
       this.farmN += 1;
       this.toggleAuto();
-    } catch (e) {
-      console.error(e);
-      this.stopFarm('', true);
-    }
+    } catch (e) { console.error(e); this.stopFarm('', true); }
   },
 
   exitBattle() {

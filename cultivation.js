@@ -147,6 +147,18 @@ TuTien.Cultivation = {
     const next = D.REALMS[s.realmIdx + 1];
     if (!skipTrial && this.needsDemonTrial(next)) return this.demonTrial(next);
 
+    // 2.0: Thiên Kiếp đại cảnh giới từ Kim Đan: 9 đợt sét vòng đỏ trong 15 giây
+    if (next.major && s.realmIdx >= 11 && !s.custom.godMode && TuTien.World && TuTien.World.startTribulation) {
+      this.busy = true;
+      TuTien.World.startTribulation(next, bonus => {
+        this.busy = false;
+        if (bonus > 0) s.breakBonus = Math.min(60, (s.breakBonus || 0) + bonus);
+        const per = next.tribulation > 0 ? Math.max(10, Math.round(next.atk * 0.48 - stats.def * 0.38)) : 0;
+        this.resolve(next, per * (next.tribulation || 0), next.tribulation || 0);
+      });
+      return;
+    }
+
     // Độ Kiếp: từng đạo Thiên Lôi giáng xuống nhân vật 3D, rồi mới tính kết quả.
     if (next.tribulation > 0 && !s.custom.godMode) {
       const per = Math.max(10, Math.round(next.atk * 0.48 - stats.def * 0.38));

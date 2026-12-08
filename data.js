@@ -119,7 +119,12 @@ TuTien.DATA = {
     { id: 'hoang_tuyen_hon', cat: 'bi_thuat',  name: 'Hoàng Tuyền Phệ Hồn Thuật', grade: 'Tiên Giai Thượng Phẩm', el: 'thuy', minRealm: 19, minComp: 40, baseCost: 20000, maxLv: 8,  xpMult: 0.16, hp: 2000, mp: 1200, atk: 900,  def: 260,  spd: 60,  pre: { id: 'huyen_hoa_bi', lv: 6 }, desc: 'Bí thuật mượn lực Hoàng Tuyền nuốt hồn địch thủ, bùng nổ công kích kinh người.' },
     { id: 'bi_ngan_tam',     cat: 'tam_phap',  name: 'Bỉ Ngạn Tĩnh Tâm Kinh',     grade: 'Tiên Giai Thượng Phẩm', el: 'moc',  minRealm: 20, minComp: 42, baseCost: 26000, maxLv: 10, xpMult: 0.30, hp: 3200, mp: 3000, atk: 560,  def: 520,  spd: 48,  karmaCut: 0.08, pre: { id: 'tu_linh_tam', lv: 8 }, desc: 'Tâm pháp của người đã qua bờ bên kia, Tâm ma khó xâm nhập, Linh lực mênh mông.' },
     { id: 'loi_de_quyet',    cat: 'than_thong',name: 'Cửu Thiên Lôi Đế Quyết',    grade: 'Hỗn Độn Thánh Giai',    el: 'kim',  minRealm: 21, minComp: 46, baseCost: 70000, maxLv: 8,  xpMult: 0.20, hp: 6000, mp: 3500, atk: 2000, def: 800,  spd: 90,  pre: { id: 'cuu_tieu_loi', lv: 6 }, desc: 'Thần thông tối thượng, gọi Lôi Đế giáng thế, một đòn phá núi diệt thành.' },
-    { id: 'hon_don_kinh',    cat: 'chu_tu',    name: 'Hỗn Độn Vô Thượng Kinh',    grade: 'Hỗn Độn Thánh Giai',    el: 'tho',  minRealm: 21, minComp: 48, baseCost: 90000, maxLv: 10, xpMult: 1.10, hp: 9000, mp: 5200, atk: 1500, def: 1200, spd: 120, pre: { id: 'bang_phach_kinh', lv: 6 }, desc: 'Chủ tu đỉnh cao, hóa Hỗn Độn thành đạo, tu vi tăng vọt.' }
+    { id: 'hon_don_kinh',    cat: 'chu_tu',    name: 'Hỗn Độn Vô Thượng Kinh',    grade: 'Hỗn Độn Thánh Giai',    el: 'tho',  minRealm: 21, minComp: 48, baseCost: 90000, maxLv: 10, xpMult: 1.10, hp: 9000, mp: 5200, atk: 1500, def: 1200, spd: 120, pre: { id: 'bang_phach_kinh', lv: 6 }, desc: 'Chủ tu đỉnh cao, hóa Hỗn Độn thành đạo, tu vi tăng vọt.' },
+    { id: 'tong_kim_kiem_y', cat: 'bi_thuat',  name: 'Thiên Kiếm Vô Song Quyết',  grade: 'Địa Giai Thượng Phẩm',  el: 'kim',  minRealm: 3,  minComp: 14, baseCost: 120,   maxLv: 10, xpMult: 0.15, hp: 60,   mp: 40,   atk: 42,   def: 12,   spd: 14,  sectReq: 'kim',  minRank: 1, desc: 'Công pháp bí truyền của Thiên Kiếm Tông (mở ở bậc Nội Môn).' },
+    { id: 'tong_moc_truong', cat: 'phu_tu',    name: 'Thanh Mộc Trường Xuân Kinh', grade: 'Địa Giai Thượng Phẩm',  el: 'moc',  minRealm: 3,  minComp: 14, baseCost: 120,   maxLv: 10, xpMult: 0.28, hp: 140,  mp: 80,   atk: 16,   def: 18,   spd: 8,   regen: 0.14, sectReq: 'moc',  minRank: 1, desc: 'Công pháp bí truyền của Thanh Mộc Cốc (mở ở bậc Nội Môn).' },
+    { id: 'tong_thuy_ngoc',  cat: 'tam_phap',  name: 'Huyền Thủy Ngưng Tâm Quyết', grade: 'Địa Giai Thượng Phẩm',  el: 'thuy', minRealm: 3,  minComp: 14, baseCost: 120,   maxLv: 10, xpMult: 0.20, hp: 80,   mp: 180,  atk: 22,   def: 20,   spd: 10,  karmaCut: 0.06, sectReq: 'thuy', minRank: 1, desc: 'Công pháp bí truyền của Huyền Thủy Cung (mở ở bậc Nội Môn).' },
+    { id: 'tong_hoa_viem',   cat: 'bi_thuat',  name: 'Xích Viêm Phần Thiên Quyết', grade: 'Địa Giai Thượng Phẩm',  el: 'hoa',  minRealm: 3,  minComp: 14, baseCost: 120,   maxLv: 10, xpMult: 0.16, hp: 70,   mp: 60,   atk: 48,   def: 10,   spd: 12,  sectReq: 'hoa',  minRank: 1, desc: 'Công pháp bí truyền của Xích Viêm Môn (mở ở bậc Nội Môn).' },
+    { id: 'tong_tho_son',    cat: 'luyen_the', name: 'Hậu Thổ Bất Động Thân',     grade: 'Địa Giai Thượng Phẩm',  el: 'tho',  minRealm: 3,  minComp: 14, baseCost: 120,   maxLv: 10, xpMult: 0.14, hp: 220,  mp: 50,   atk: 18,   def: 46,   spd: 4,   sectReq: 'tho',  minRank: 1, desc: 'Công pháp bí truyền của Hậu Thổ Điện (mở ở bậc Nội Môn).' }
   ],
 
   SKILLS: [
@@ -145,28 +150,28 @@ TuTien.DATA = {
   },
 
   EQUIP_TEMPLATES: [
-    { id: 'thanh_phong_kiem', slot: 'weapon',    name: 'Thanh Phong Kiếm',    el: 'moc',  style: 'sword', color: 0x34d399, price: 80,  atk: 22,  def: 4,   spd: 5,  hp: 20,  mp: 10 },
-    { id: 'xich_viem_dao',    slot: 'weapon',    name: 'Xích Viêm Trọng Đao', el: 'hoa',  style: 'blade', color: 0xf43f5e, price: 240, atk: 68,  def: 10,  spd: 4,  hp: 60,  mp: 20 },
-    { id: 'thai_hu_tien_kiem',slot: 'weapon',    name: 'Thái Hư Tiên Kiếm',   el: 'kim',  style: 'sword', color: 0xfacc15, price: 820, atk: 220, def: 30,  spd: 22, hp: 180, mp: 90 },
-    { id: 'thanh_moc_giap',   slot: 'armor',     name: 'Thanh Mộc Đạo Bào',   el: 'moc',  style: 'robe',  color: 0x065f46, price: 85,  atk: 4,   def: 20,  spd: 3,  hp: 110, mp: 20 },
-    { id: 'huyen_quy_giap',   slot: 'armor',     name: 'Huyền Quy Huyền Giáp',el: 'tho',  style: 'robe',  color: 0x78350f, price: 290, atk: 12,  def: 75,  spd: 0,  hp: 360, mp: 50 },
-    { id: 'tu_kim_tien_y',    slot: 'armor',     name: 'Tử Kim Tiên Y',       el: 'kim',  style: 'robe',  color: 0x5b21b6, price: 850, atk: 45,  def: 210, spd: 18, hp: 980, mp: 180 },
-    { id: 'bat_quai_kinh',    slot: 'treasure',  name: 'Bát Quái Hộ Tâm Kính',el: 'kim',  style: 'halo',  color: 0xfbbf24, price: 150, atk: 15,  def: 22,  spd: 6,  hp: 90,  mp: 40 },
-    { id: 'hon_nguyen_chau',  slot: 'treasure',  name: 'Hỗn Nguyên Linh Châu',el: 'thuy', style: 'orb',   color: 0x38bdf8, price: 540, atk: 75,  def: 75,  spd: 18, hp: 320, mp: 160 },
-    { id: 'tu_linh_ngoc_boi', slot: 'accessory', name: 'Tụ Linh Ngọc Bội',    el: 'thuy', style: 'jade',  color: 0x2dd4bf, price: 110, atk: 8,   def: 8,   spd: 10, hp: 60,  mp: 55 },
-    { id: 'phung_hoang_nhan', slot: 'accessory', name: 'Phượng Hoàng Linh Giới',el:'hoa',  style: 'ring',  color: 0xfb7185, price: 420, atk: 58,  def: 25,  spd: 24, hp: 180, mp: 110 },
+    { id: 'thanh_phong_kiem', setId: 'bo_thanh_moc', sockets: 1, slot: 'weapon',    name: 'Thanh Phong Kiếm',    el: 'moc',  style: 'sword', color: 0x34d399, price: 80,  atk: 22,  def: 4,   spd: 5,  hp: 20,  mp: 10 },
+    { id: 'xich_viem_dao', setId: 'bo_xich_viem', sockets: 1,    slot: 'weapon',    name: 'Xích Viêm Trọng Đao', el: 'hoa',  style: 'blade', color: 0xf43f5e, price: 240, atk: 68,  def: 10,  spd: 4,  hp: 60,  mp: 20 },
+    { id: 'thai_hu_tien_kiem', setId: 'bo_thanh_moc', sockets: 2,slot: 'weapon',    name: 'Thái Hư Tiên Kiếm',   el: 'kim',  style: 'sword', color: 0xfacc15, price: 820, atk: 220, def: 30,  spd: 22, hp: 180, mp: 90 },
+    { id: 'thanh_moc_giap', setId: 'bo_thanh_moc', sockets: 1,   slot: 'armor',     name: 'Thanh Mộc Đạo Bào',   el: 'moc',  style: 'robe',  color: 0x065f46, price: 85,  atk: 4,   def: 20,  spd: 3,  hp: 110, mp: 20 },
+    { id: 'huyen_quy_giap', setId: 'bo_xich_viem', sockets: 1,   slot: 'armor',     name: 'Huyền Quy Huyền Giáp',el: 'tho',  style: 'robe',  color: 0x78350f, price: 290, atk: 12,  def: 75,  spd: 0,  hp: 360, mp: 50 },
+    { id: 'tu_kim_tien_y', setId: 'bo_xich_viem', sockets: 2,    slot: 'armor',     name: 'Tử Kim Tiên Y',       el: 'kim',  style: 'robe',  color: 0x5b21b6, price: 850, atk: 45,  def: 210, spd: 18, hp: 980, mp: 180 },
+    { id: 'bat_quai_kinh', setId: 'bo_thanh_moc', sockets: 1,    slot: 'treasure',  name: 'Bát Quái Hộ Tâm Kính',el: 'kim',  style: 'halo',  color: 0xfbbf24, price: 150, atk: 15,  def: 22,  spd: 6,  hp: 90,  mp: 40 },
+    { id: 'hon_nguyen_chau', setId: 'bo_xich_viem', sockets: 2,  slot: 'treasure',  name: 'Hỗn Nguyên Linh Châu',el: 'thuy', style: 'orb',   color: 0x38bdf8, price: 540, atk: 75,  def: 75,  spd: 18, hp: 320, mp: 160 },
+    { id: 'tu_linh_ngoc_boi', setId: 'bo_thanh_moc', sockets: 1, slot: 'accessory', name: 'Tụ Linh Ngọc Bội',    el: 'thuy', style: 'jade',  color: 0x2dd4bf, price: 110, atk: 8,   def: 8,   spd: 10, hp: 60,  mp: 55 },
+    { id: 'phung_hoang_nhan', setId: 'bo_xich_viem', sockets: 1, slot: 'accessory', name: 'Phượng Hoàng Linh Giới',el:'hoa',  style: 'ring',  color: 0xfb7185, price: 420, atk: 58,  def: 25,  spd: 24, hp: 180, mp: 110 },
 
     /* 1.6.0: trang bị cảnh giới cao */
-    { id: 'han_bang_kiem',    slot: 'weapon',    name: 'Huyền Băng Hàn Phách Kiếm', el: 'thuy', style: 'sword', color: 0x7dd3fc, price: 2600,   atk: 380,  def: 40,   spd: 30,  hp: 260,   mp: 140 },
-    { id: 'bang_tinh_giap',   slot: 'armor',     name: 'Băng Tinh Huyền Giáp',      el: 'thuy', style: 'robe',  color: 0x0e7490, price: 2700,   atk: 60,   def: 330,  spd: 20,  hp: 1500,  mp: 260 },
-    { id: 'moc_linh_chau',    slot: 'treasure',  name: 'Vạn Mộc Sinh Mệnh Châu',    el: 'moc',  style: 'orb',   color: 0x4ade80, price: 7200,   atk: 380,  def: 340,  spd: 40,  hp: 2800,  mp: 700 },
-    { id: 'thanh_dang_boi',   slot: 'accessory', name: 'Thanh Đằng Hộ Mệnh Bội',    el: 'moc',  style: 'jade',  color: 0x22c55e, price: 6800,   atk: 460,  def: 220,  spd: 70,  hp: 2200,  mp: 600 },
-    { id: 'chien_than_kich',  slot: 'weapon',    name: 'Chiến Thần Phá Thiên Kích', el: 'hoa',  style: 'blade', color: 0xef4444, price: 16000,  atk: 1100, def: 120,  spd: 90,  hp: 1800,  mp: 500 },
-    { id: 'than_ma_giap',     slot: 'armor',     name: 'Thần Ma Chiến Giáp',        el: 'tho',  style: 'robe',  color: 0x7c2d12, price: 16500,  atk: 160,  def: 900,  spd: 60,  hp: 6500,  mp: 800 },
-    { id: 'hoang_tuyen_kinh', slot: 'treasure',  name: 'Hoàng Tuyền Luân Hồi Kính', el: 'thuy', style: 'halo',  color: 0x6366f1, price: 42000,  atk: 1900, def: 1800, spd: 150, hp: 14000, mp: 3500 },
-    { id: 'bi_ngan_nhan',     slot: 'accessory', name: 'Bỉ Ngạn Dẫn Hồn Giới',      el: 'moc',  style: 'ring',  color: 0xe879f9, price: 40000,  atk: 2100, def: 1300, spd: 200, hp: 11000, mp: 3000 },
-    { id: 'thien_loi_kiem',   slot: 'weapon',    name: 'Cửu Thiên Lôi Đế Kiếm',     el: 'kim',  style: 'sword', color: 0xc084fc, price: 110000, atk: 6200, def: 700,  spd: 300, hp: 26000, mp: 8000 },
-    { id: 'thien_dao_y',      slot: 'armor',     name: 'Thiên Đạo Vô Cấu Pháp Y',   el: 'kim',  style: 'robe',  color: 0xfde047, price: 115000, atk: 1000, def: 3800, spd: 220, hp: 52000, mp: 9000 }
+    { id: 'han_bang_kiem', setId: 'bo_huyen_bang', sockets: 2,    slot: 'weapon',    name: 'Huyền Băng Hàn Phách Kiếm', el: 'thuy', style: 'sword', color: 0x7dd3fc, price: 2600,   atk: 380,  def: 40,   spd: 30,  hp: 260,   mp: 140 },
+    { id: 'bang_tinh_giap', setId: 'bo_huyen_bang', sockets: 2,   slot: 'armor',     name: 'Băng Tinh Huyền Giáp',      el: 'thuy', style: 'robe',  color: 0x0e7490, price: 2700,   atk: 60,   def: 330,  spd: 20,  hp: 1500,  mp: 260 },
+    { id: 'moc_linh_chau', setId: 'bo_huyen_bang', sockets: 2,    slot: 'treasure',  name: 'Vạn Mộc Sinh Mệnh Châu',    el: 'moc',  style: 'orb',   color: 0x4ade80, price: 7200,   atk: 380,  def: 340,  spd: 40,  hp: 2800,  mp: 700 },
+    { id: 'thanh_dang_boi', setId: 'bo_huyen_bang', sockets: 2,   slot: 'accessory', name: 'Thanh Đằng Hộ Mệnh Bội',    el: 'moc',  style: 'jade',  color: 0x22c55e, price: 6800,   atk: 460,  def: 220,  spd: 70,  hp: 2200,  mp: 600 },
+    { id: 'chien_than_kich', setId: 'bo_huyen_bang', sockets: 2,  slot: 'weapon',    name: 'Chiến Thần Phá Thiên Kích', el: 'hoa',  style: 'blade', color: 0xef4444, price: 16000,  atk: 1100, def: 120,  spd: 90,  hp: 1800,  mp: 500 },
+    { id: 'than_ma_giap', setId: 'bo_huyen_bang', sockets: 2,     slot: 'armor',     name: 'Thần Ma Chiến Giáp',        el: 'tho',  style: 'robe',  color: 0x7c2d12, price: 16500,  atk: 160,  def: 900,  spd: 60,  hp: 6500,  mp: 800 },
+    { id: 'hoang_tuyen_kinh', setId: 'bo_thien_dao', sockets: 2, slot: 'treasure',  name: 'Hoàng Tuyền Luân Hồi Kính', el: 'thuy', style: 'halo',  color: 0x6366f1, price: 42000,  atk: 1900, def: 1800, spd: 150, hp: 14000, mp: 3500 },
+    { id: 'bi_ngan_nhan', setId: 'bo_thien_dao', sockets: 2,     slot: 'accessory', name: 'Bỉ Ngạn Dẫn Hồn Giới',      el: 'moc',  style: 'ring',  color: 0xe879f9, price: 40000,  atk: 2100, def: 1300, spd: 200, hp: 11000, mp: 3000 },
+    { id: 'thien_loi_kiem', setId: 'bo_thien_dao', sockets: 2,   slot: 'weapon',    name: 'Cửu Thiên Lôi Đế Kiếm',     el: 'kim',  style: 'sword', color: 0xc084fc, price: 110000, atk: 6200, def: 700,  spd: 300, hp: 26000, mp: 8000 },
+    { id: 'thien_dao_y', setId: 'bo_thien_dao', sockets: 2,      slot: 'armor',     name: 'Thiên Đạo Vô Cấu Pháp Y',   el: 'kim',  style: 'robe',  color: 0xfde047, price: 115000, atk: 1000, def: 3800, spd: 220, hp: 52000, mp: 9000 }
   ],
 
   ITEMS: {
@@ -202,7 +207,13 @@ TuTien.DATA = {
     moc_linh_chi:     { id: 'moc_linh_chi',     name: 'Vạn Niên Mộc Linh Chi',   cat: 'material', price: 700,   desc: 'Linh chi mọc trong Thiên Mộc Cổ Lâm, dược liệu luyện đan Nguyên Anh đến Hợp Thể.' },
     chien_hon_tinh:   { id: 'chien_hon_tinh',   name: 'Chiến Hồn Tinh Phách',    cat: 'material', price: 1500,  desc: 'Tàn hồn kết tinh của chiến thần thượng cổ, luyện đan Hóa Thần đến Độ Kiếp.' },
     hoang_tuyen_dich: { id: 'hoang_tuyen_dich', name: 'Hoàng Tuyền Linh Dịch',   cat: 'material', price: 3200,  desc: 'Linh dịch của dòng Hoàng Tuyền, luyện đan Đại Thừa và Độ Kiếp.' },
-    thien_loi_tinh:   { id: 'thien_loi_tinh',   name: 'Thiên Lôi Tinh Hoa',      cat: 'material', price: 7000,  desc: 'Tinh hoa lôi kiếp ngưng tụ trong Cửu Thiên Lôi Trì, luyện đan cực phẩm.' }
+    thien_loi_tinh:   { id: 'thien_loi_tinh',   name: 'Thiên Lôi Tinh Hoa',      cat: 'material', price: 7000,  desc: 'Tinh hoa lôi kiếp ngưng tụ trong Cửu Thiên Lôi Trì, luyện đan cực phẩm.' },
+    giai_doc_dan:     { id: 'giai_doc_dan',     name: 'Giải Độc Đan',            cat: 'pill',     price: 40,    effect: 'cure', val: 1, desc: 'Giải trừ toàn bộ hiệu ứng Trúng Độc, Bỏng, Đóng Băng, Choáng trong trận.' },
+    ngoc_kim:         { id: 'ngoc_kim',         name: 'Kim Linh Ngọc',           cat: 'gem',      el: 'kim',  price: 180,  atk: 28,  spd: 6,   desc: 'Khảm trang bị: +28 Công kích, +6 Tốc độ.' },
+    ngoc_moc:         { id: 'ngoc_moc',         name: 'Mộc Linh Ngọc',           cat: 'gem',      el: 'moc',  price: 180,  hp: 160,  mp: 40,  desc: 'Khảm trang bị: +160 Sinh lực, +40 Linh lực.' },
+    ngoc_thuy:        { id: 'ngoc_thuy',        name: 'Thủy Linh Ngọc',          cat: 'gem',      el: 'thuy', price: 180,  mp: 110,  def: 15,  desc: 'Khảm trang bị: +110 Linh lực, +15 Phòng ngự.' },
+    ngoc_hoa:         { id: 'ngoc_hoa',         name: 'Hỏa Linh Ngọc',           cat: 'gem',      el: 'hoa',  price: 180,  atk: 34,   hp: 60,  desc: 'Khảm trang bị: +34 Công kích, +60 Sinh lực.' },
+    ngoc_tho:         { id: 'ngoc_tho',         name: 'Thổ Linh Ngọc',           cat: 'gem',      el: 'tho',  price: 180,  def: 26,   hp: 140, desc: 'Khảm trang bị: +26 Phòng ngự, +140 Sinh lực.' }
   },
 
   ALCHEMY_RECIPES: [
@@ -239,11 +250,11 @@ TuTien.DATA = {
   ],
 
   SECTS: [
-    { id: 'kim',  name: 'Thiên Kiếm Tông', bonusType: 'atk', desc: 'Tông môn kiếm tu, tăng Công kích theo chức vị.' },
-    { id: 'moc',  name: 'Thanh Mộc Cốc',   bonusType: 'xp',  desc: 'Thánh địa đan dược, tăng tốc độ tu luyện.' },
-    { id: 'thuy', name: 'Huyền Thủy Cung', bonusType: 'mp',  desc: 'Tinh thông thủy pháp, tăng Linh lực & Tu vi.' },
-    { id: 'hoa',  name: 'Xích Viêm Môn',   bonusType: 'atk', desc: 'Luyện khí & Hỏa công bá đạo.' },
-    { id: 'tho',  name: 'Hậu Thổ Điện',    bonusType: 'def', desc: 'Chú trọng nhục thân & trận pháp phòng ngự.' }
+    { id: 'kim',  name: 'Thiên Kiếm Tông', sectArt: 'tong_kim_kiem_y', bonusType: 'atk', desc: 'Tông môn kiếm tu, tăng Công kích theo chức vị.' },
+    { id: 'moc',  name: 'Thanh Mộc Cốc', sectArt: 'tong_moc_truong',   bonusType: 'xp',  desc: 'Thánh địa đan dược, tăng tốc độ tu luyện.' },
+    { id: 'thuy', name: 'Huyền Thủy Cung', sectArt: 'tong_thuy_ngoc', bonusType: 'mp',  desc: 'Tinh thông thủy pháp, tăng Linh lực & Tu vi.' },
+    { id: 'hoa',  name: 'Xích Viêm Môn', sectArt: 'tong_hoa_viem',   bonusType: 'atk', desc: 'Luyện khí & Hỏa công bá đạo.' },
+    { id: 'tho',  name: 'Hậu Thổ Điện', sectArt: 'tong_tho_son',    bonusType: 'def', desc: 'Chú trọng nhục thân & trận pháp phòng ngự.' }
   ],
 
   DUNGEONS: [
@@ -356,6 +367,7 @@ TuTien.DATA = {
     { id: 'ach_boss10', name: 'Bá Chủ Vạn Yêu', desc: 'Hạ 10 thủ lĩnh lang thang.', cond: { type: 'stat', key: 'bossKills', value: 10 }, rewardStone: 3000 },
     { id: 'ach_tide1', name: 'Phá Thú Triều', desc: 'Hạ cả 12 quái trong một Thú Triều.', cond: { type: 'stat', key: 'tideClears', value: 1 }, rewardStone: 800 },
     { id: 'ach_tide100', name: 'Trấn Thủ Biên Cương', desc: 'Hạ 100 quái trong Thú Triều.', cond: { type: 'stat', key: 'tideKills', value: 100 }, rewardStone: 2000 },
+    { id: 'ach_explore', name: 'Đạp Phá Sơn Hà', desc: 'Khám phá đủ 90% bản đồ một khu.', cond: { type: 'explore', value: 1 }, rewardStone: 800, title: 'Khám Phá Tiên Đồ' },
   ],
 
   /* 1.6.0: điểm tương tác trong cảnh 3D. Có `item` thì hái/đào (min-max, hồi sau `cd` giây, `bonus` rơi thêm theo xác suất),
@@ -393,11 +405,11 @@ TuTien.DATA = {
   /* Cảnh theo địa điểm (khớp id của PLACES): màu nền đá, vòng trận, trúc, đèn, màu trời (CSS, đỉnh và chân),
      màu sương và núi xa, và bộ trang trí riêng (decor: village | sect | spirit | immortal | void). */
   PLACE_THEMES: {
-    thon:    { floor: 0x0b1820, rings: [0xeab308, 0x10b981], leaf: 0x1f7a52, glow: 0xfbbf24, sky: ['#102730', '#060b0f'], fog: 0x0a1c20, mtn: [0x0b1a23, 0x102733], decor: 'village' },
-    tongmon: { floor: 0x0d1a2e, rings: [0x60a5fa, 0x38bdf8], leaf: 0x2f7a99, glow: 0x93c5fd, sky: ['#14284a', '#070d1a'], fog: 0x0c1830, mtn: [0x0c1a30, 0x122a4a], decor: 'sect' },
-    linhson: { floor: 0x12201a, rings: [0x84cc16, 0x22c55e], leaf: 0x3f9a3a, glow: 0xbef264, sky: ['#17331f', '#08130c'], fog: 0x0d2012, mtn: [0x0c2014, 0x143824], decor: 'spirit' },
-    tientri: { floor: 0x1d1428, rings: [0xf472b6, 0xc084fc], leaf: 0xb06ab8, glow: 0xf9a8d4, sky: ['#3a1c47', '#12091a'], fog: 0x24102c, mtn: [0x241032, 0x3a1c4c], decor: 'immortal' },
-    hukhong: { floor: 0x090a1c, rings: [0xa855f7, 0x6366f1], leaf: 0x4f46e5, glow: 0xc4b5fd, sky: ['#241a5c', '#04030e'], fog: 0x0a0820, mtn: [0x0a0820, 0x1a1546], decor: 'void' }
+    thon:    { preset: 'green_day',     floor: 0x1e3a2f, rings: [0x10b981, 0x2dd4bf], leaf: 0x10b981, petal: 0xf472b6, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xfbbf24, sky: ['#38bdf8', '#e0f2fe'], fog: 0xbae6fd, fogD: 0.022, hemi: [0xe0f2fe, 0x10b981, 1.15], sun: [0xfffbeb, 1.55], mtn: [0x7dd3fc, 0x38bdf8], decor: 'village' },
+    tongmon: { preset: 'sunset_temple', floor: 0x1e293b, rings: [0xfde047, 0xe11d48], leaf: 0xe11d48, petal: 0xe11d48, stream: 0x94a3b8, bridge: 0x1e293b, moss: 0x78350f, glow: 0xfde047, sky: ['#c2410c', '#fde047'], fog: 0x94a3b8, fogD: 0.026, hemi: [0xfde047, 0x1e293b, 1.1],  sun: [0xfde047, 1.65], mtn: [0x78350f, 0x92400e], decor: 'sect' },
+    linhson: { preset: 'green_day',     floor: 0x1b3b2b, rings: [0x84cc16, 0x2dd4bf], leaf: 0x10b981, petal: 0xf472b6, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xfde047, sky: ['#38bdf8', '#e0f2fe'], fog: 0xbae6fd, fogD: 0.022, hemi: [0xe0f2fe, 0x10b981, 1.2],  sun: [0xfffbeb, 1.6],  mtn: [0x7dd3fc, 0x38bdf8], decor: 'spirit' },
+    tientri: { preset: 'sunset_temple', floor: 0x1e293b, rings: [0xfde047, 0xe11d48], leaf: 0xe11d48, petal: 0xe11d48, stream: 0x94a3b8, bridge: 0x1e293b, moss: 0x78350f, glow: 0xfde047, sky: ['#c2410c', '#fde047'], fog: 0x94a3b8, fogD: 0.026, hemi: [0xfde047, 0x1e293b, 1.15], sun: [0xfde047, 1.7],  mtn: [0x78350f, 0x92400e], decor: 'immortal' },
+    hukhong: { preset: 'void',          floor: 0x151332, rings: [0xa855f7, 0x38bdf8], leaf: 0x6366f1, petal: 0xc4b5fd, stream: 0x4f46e5, bridge: 0x312e81, moss: 0x8b5cf6, glow: 0xc4b5fd, sky: ['#312e81', '#0f172a'], fog: 0x312e81, fogD: 0.025, hemi: [0xc4b5fd, 0x1e1b4b, 1.05], sun: [0xe0e7ff, 1.4],  mtn: [0x312e81, 0x4338ca], decor: 'void' }
   },
 
   /* 1.6.0: Luân Hồi. Hết thọ nguyên: nhận Đạo Vận = (cảnh giới đạt được + 1) ^ gainPow, giữ lại baseKeep công pháp (+ bonus dv_keep). */
@@ -418,5 +430,49 @@ TuTien.DATA = {
     { id: 'dv_regen', name: 'Sinh Cơ Bất Tuyệt',     stat: 'regen',     per: 0.10, fmt: 'pct', maxLv: 5,  cost: [3, 2],   desc: 'Mỗi cấp +10% tốc độ hồi Sinh lực.' },
     { id: 'dv_life',  name: 'Trường Sinh Đạo Quả',   stat: 'lifeStart', per: 15,   fmt: 'yr',  maxLv: 10, cost: [3, 2],   desc: 'Mỗi cấp +15 năm thọ nguyên khởi đầu mỗi kiếp.' },
     { id: 'dv_keep',  name: 'Đạo Pháp Truyền Thừa',  stat: 'keepArts',  per: 1,    fmt: 'n',   maxLv: 2,  cost: [12, 10], desc: 'Mỗi cấp giữ thêm 1 công pháp khi Luân Hồi.' }
+  ]
+,
+
+  WORLD_NPCS: [
+    { id: 'npc_merchant', role: 'merchant', name: 'Thương Nhân Du Hành', hint: 'Chợ Lưu Động', x: -3.4, z: -2.8, color: 0xfbbf24, robe: 0x92400e, desc: 'Bán 5 vật phẩm đặc biệt đổi mới mỗi ngày.' },
+    { id: 'npc_elder',    role: 'elder',    name: 'Trưởng Lão Thủ Hộ', hint: 'Nhận Nhiệm Vụ', x: 3.4,  z: -2.8, color: 0x38bdf8, robe: 0x1e3a8a, desc: 'Giao nhiệm vụ ngắn tại khu vực (hái thuốc, diệt yêu).' }
+  ],
+
+  EQUIP_SETS: {
+    bo_thanh_moc:  { name: 'Bộ Thanh Mộc',  b2: { hpPct: 0.10 }, b4: { atkPct: 0.18, xpPct: 0.15 }, desc2: '+10% Sinh lực', desc4: '+18% Công kích, +15% Tu luyện' },
+    bo_xich_viem:  { name: 'Bộ Xích Viêm',  b2: { atkPct: 0.12 }, b4: { atkPct: 0.22, defPct: 0.20 }, desc2: '+12% Công kích', desc4: '+22% Công kích, +20% Phòng ngự' },
+    bo_huyen_bang: { name: 'Bộ Huyền Băng', b2: { defPct: 0.15 }, b4: { atkPct: 0.28, hpPct: 0.25 }, desc2: '+15% Phòng ngự', desc4: '+28% Công kích, +25% Sinh lực' },
+    bo_thien_dao:  { name: 'Bộ Thiên Đạo',  b2: { hpPct: 0.20, mpPct: 0.20 }, b4: { atkPct: 0.35, defPct: 0.35, hpPct: 0.35, xpPct: 0.30 }, desc2: '+20% Sinh/Linh lực', desc4: '+35% Công/Thủ/Máu, +30% Tu luyện' }
+  },
+
+  SECT_RANKS: [
+    { id: 0, name: 'Ngoại Môn Đệ Tử',   minContrib: 0,    minRealm: 0,  salary: 35 },
+    { id: 1, name: 'Nội Môn Đệ Tử',     minContrib: 120,  minRealm: 3,  salary: 90 },
+    { id: 2, name: 'Chân Truyền Đệ Tử', minContrib: 450,  minRealm: 9,  salary: 240 },
+    { id: 3, name: 'Tông Môn Trưởng Lão',minContrib: 1200, minRealm: 12, salary: 650 }
+  ],
+
+  COMPANIONS: [
+    { id: 'to_thanh_tuyet', name: 'Tô Thanh Tuyết', el: 'thuy', color: 0x7dd3fc, skillName: 'Thanh Liên Trị Liệu', skillType: 'heal', val: 0.14, desc: 'Trong trận có 35% hồi 14% Sinh lực; hảo cảm tăng +Tu luyện.' },
+    { id: 'luc_vo_song',    name: 'Lục Vô Song',    el: 'hoa',  color: 0xf43f5e, skillName: 'Kiếm Khí Trợ Chiến',  skillType: 'atk',  val: 0.35, desc: 'Trong trận có 35% đánh bồi thêm 35% sát thương; hảo cảm tăng +Công kích.' },
+    { id: 'mac_ly',         name: 'Mạc Ly',         el: 'moc',  color: 0x34d399, skillName: 'Linh Mộc Hộ Thuẫn',   skillType: 'mp',   val: 0.12, desc: 'Trong trận có 35% hồi 12% Linh lực; hảo cảm tăng +Phòng ngự.' }
+  ],
+
+  NATAL_TREASURES: [
+    { id: 'hon_don_chung',    name: 'Hỗn Độn Chung',    el: 'tho', color: 0xfbbf24, skill: 'Chấn Hồn Chung (giảm 15% sát thương nhận + phản chấn)', hp: 80, def: 14, atk: 8,  mp: 40, desc: 'Phòng ngự kiên cố, bảo vệ đạo tâm.' },
+    { id: 'tru_tien_kiem_bp', name: 'Tru Tiên Kiếm Phôi',el: 'kim', color: 0x38bdf8, skill: 'Tru Tiên Kiếm Ý (+12% sát thương kỹ năng)',             hp: 40, def: 6,  atk: 20, mp: 30, desc: 'Kiếm khí sắc bén, công kích vô song.' },
+    { id: 'cuu_pham_lien',    name: 'Cửu Phẩm Liên Đài',el: 'moc', color: 0x10b981, skill: 'Thanh Liên Tụ Khí (+8% tốc độ tu luyện & hồi linh)',    hp: 60, def: 10, atk: 10, mp: 70, desc: 'Sinh cơ dồi dào, tu luyện thần tốc.' }
+  ],
+
+  DAILY_QUEST_POOL: [
+    { id: 'dq_gather', name: 'Hái Thuốc Đào Quặng', stat: 'gathers', goal: 20, stone: 120, desc: 'Hái thuốc hoặc đào quặng 20 điểm.' },
+    { id: 'dq_kill',   name: 'Trừ Yêu Diệt Ma',     stat: 'kills',   goal: 15, stone: 150, desc: 'Hạ 15 yêu thú bất kỳ.' },
+    { id: 'dq_fly',    name: 'Ngự Kiếm Du Ngoạn',   stat: 'flyTime', goal: 180, stone: 140, desc: 'Ngự kiếm phi hành tổng cộng 3 phút (180 giây).' },
+    { id: 'dq_gate',   name: 'Xuyên Qua Linh Giới', stat: 'gates',   goal: 5,  stone: 110, desc: 'Đi qua cổng chuyển khu 5 lần.' }
+  ],
+
+  WEEKLY_QUEST_POOL: [
+    { id: 'wq_wander', name: 'Tuần Săn Yêu Diệt Ma', stat: 'wanderKills', goal: 60, stone: 650, desc: 'Hạ 60 quái lang thang trong tuần.' },
+    { id: 'wq_gather', name: 'Tuần Thu Thập Linh Vật', stat: 'gathers',   goal: 80, stone: 600, desc: 'Hái thuốc/đào quặng 80 lần trong tuần.' }
   ]
 };

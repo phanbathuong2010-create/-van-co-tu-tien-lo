@@ -17,6 +17,10 @@ TuTien.Systems = {
         TuTien.UI.toast(`Cần cảnh giới ${D.REALMS[art.minRealm].name}!`, 'rose');
         return;
       }
+      if (art.sectReq) {
+        if (s.sect !== art.sectReq) { TuTien.UI.toast('Chỉ đệ tử bổn tông mới tu luyện được công pháp này!', 'rose'); return; }
+        if ((s.sectRank || 0) < (art.minRank || 0)) { TuTien.UI.toast('Chức vụ tông môn chưa đủ để tu luyện!', 'rose'); return; }
+      }
       if (s.comprehension < art.minComp) {
         TuTien.UI.toast(`Cần Ngộ tính đạt ${art.minComp}!`, 'rose');
         return;
@@ -162,6 +166,10 @@ TuTien.Systems = {
       s.bag[itemId] -= 1;
       s.comprehension += item.val;
       TuTien.UI.toast(`Ngộ tính tăng +${item.val}!`, 'sky');
+    } else if (item.effect === 'cure') {
+      if (TuTien.State.activeBattle && !TuTien.State.activeBattle.finished) { TuTien.Combat.cureStatus(); return; }
+      TuTien.UI.toast('Dùng trong trận để giải trừ Độc, Bỏng, Băng, Choáng!', 'sky');
+      return;
     } else if (item.effect === 'life') {
       // Diên Thọ Đan: cộng val x thọ nguyên của cảnh giới (ít nhất 30 năm), tối đa gấp đôi thọ nguyên cảnh giới.
       const life = stats.realm.lifespan || 0;
@@ -181,18 +189,47 @@ TuTien.Systems = {
     TuTien.UI.renderAll();
   },
 
+  getMarketMult(itemId) {
+    const item = TuTien.DATA.ITEMS[itemId];
+    if (!item || item.cat !== 'material') return 1;
+    const today = TuTien.Time ? TuTien.Time.todayKey() : '2026-01-01';
+    let h = 7;
+    for (const ch of (today + itemId)) h = (h * 31 + ch.charCodeAt(0)) % 100000;
+    return 0.8 + (h % 41) / 100;
+  },
+
+  getMarketPrice(itemId) {
+    const item = TuTien.DATA.ITEMS[itemId];
+    if (!item || item.price <= 0) return 0;
+    return Math.max(1, Math.round(item.price * this.getMarketMult(itemId)));
+  },
+
   buyItem(itemId) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const item = D.ITEMS[itemId];
     if (!item || item.price <= 0) return;
-    if (s.stones < item.price && !s.custom.godMode) {
-      TuTien.UI.toast(`Cần ${item.price} Linh thạch!`, 'rose');
+    const price = this.getMarketPrice(itemId);
+    if (s.stones < price && !s.custom.godMode) {
+      TuTien.UI.toast(`Cần ${price} Linh thạch!`, 'rose');
       return;
     }
-    if (!s.custom.godMode) s.stones -= item.price;
+    if (!s.custom.godMode) s.stones -= price;
     s.bag[itemId] = (s.bag[itemId] || 0) + 1;
-    TuTien.UI.toast(`Đã mua 1 ${item.name}!`, 'sky');
+    TuTien.UI.toast(`Đã mua 1 ${item.name} (${price} Đá)!`, 'sky');
+    TuTien.State.save();
+    TuTien.UI.renderAll();
+  },
+
+  sellItem(itemId, qty = 1) {
+    const D = TuTien.DATA, s = TuTien.State.data, item = D.ITEMS[itemId];
+    const have = s.bag[itemId] || 0;
+    if (!item || item.price <= 0 || have <= 0) return;
+    const n = Math.min(have, Math.max(1, qty));
+    const unit = Math.max(1, Math.floor(item.price * 0.4));
+    s.bag[itemId] -= n;
+    s.stones += unit * n;
+    TuTien.UI.toast(`Đã bán ${n} ${item.name} (+${(unit * n).toLocaleString('vi-VN')} Đá)!`, 'amber');
     TuTien.State.save();
     TuTien.UI.renderAll();
   },
@@ -223,7 +260,8 @@ TuTien.Systems = {
       for (const [mat, qty] of Object.entries(rec.req)) s.bag[mat] -= qty;
     }
 
-    const rate = Math.min(99, rec.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0));
+    const abodeAlch = ((s.caveAbode && s.caveAbode.alchemy) || 0) * 3;
+    const rate = Math.min(99, rec.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0) + abodeAlch);
     if (s.custom.godMode || Math.random() * 100 <= rate) {
       s.bag[rec.output] = (s.bag[rec.output] || 0) + 1;
       s.stats.crafts = (s.stats.crafts || 0) + 1;
@@ -261,7 +299,7 @@ TuTien.Systems = {
   adoptPet(petId) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
-    const pet = D.PETS.find(p => p.id === petId);
+    const pet = D.PETS.find(p => p.id === petId) || (s.capturedPets && s.capturedPets[petId]);
     if (!pet) return;
     if (!s.ownedPets[petId]) {
       if (s.stones < pet.cost && !s.custom.godMode) {
@@ -348,6 +386,7 @@ TuTien.Systems = {
     if (c.type === 'realm') return s.realmIdx >= c.value;
     if (c.type === 'stat') return (s.stats[c.key] || 0) >= c.value;
     if (c.type === 'stats_sum') return (c.keys || []).reduce((n, k) => n + (s.stats[k] || 0), 0) >= c.value;
+    if (c.type === 'explore') return Object.keys(s.fogRewarded || {}).length >= c.value;
     return false;
   },
 
@@ -361,5 +400,164 @@ TuTien.Systems = {
     TuTien.UI.toast(`Đạt thành tựu ${ach.name}: +${ach.rewardStone} Linh thạch!`, 'amber');
     TuTien.State.save();
     TuTien.UI.renderAll();
+  }
+
+  ,
+  socketGem(eqId, gemId) {
+    const D = TuTien.DATA, s = TuTien.State.data, U = TuTien.UI;
+    const tpl = D.EQUIP_TEMPLATES.find(e => e.id === eqId), owned = s.ownedEquip[eqId], gem = D.ITEMS[gemId];
+    if (!tpl || !owned || !gem || gem.cat !== 'gem' || (s.bag[gemId] || 0) <= 0) return;
+    if (!Array.isArray(owned.sockets)) owned.sockets = [];
+    const maxS = tpl.sockets || 0;
+    if (owned.sockets.length >= maxS) { U.toast(`Trang bị chỉ có ${maxS} ô khảm!`, 'rose'); return; }
+    s.bag[gemId] -= 1;
+    owned.sockets.push(gemId);
+    U.toast(`Đã khảm ${gem.name} vào ${tpl.name}!`, 'emerald');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  unsocketGem(eqId, idx) {
+    const s = TuTien.State.data, owned = s.ownedEquip[eqId];
+    if (!owned || !Array.isArray(owned.sockets) || !owned.sockets[idx]) return;
+    const gid = owned.sockets.splice(idx, 1)[0];
+    s.bag[gid] = (s.bag[gid] || 0) + 1;
+    TuTien.UI.toast(`Đã tháo ${(TuTien.DATA.ITEMS[gid] || {}).name || gid}.`, 'sky');
+    TuTien.State.save(); TuTien.UI.renderAll();
+  },
+
+  promoteSectRank() {
+    const D = TuTien.DATA, s = TuTien.State.data, U = TuTien.UI;
+    if (!s.sect) return;
+    const cur = s.sectRank || 0, nxt = D.SECT_RANKS[cur + 1];
+    if (!nxt) { U.toast('Đã đạt chức vụ cao nhất!', 'amber'); return; }
+    if ((s.sectContribution || 0) < nxt.minContrib && !s.custom.godMode) { U.toast(`Cần ${nxt.minContrib} điểm cống hiến!`, 'rose'); return; }
+    if (s.realmIdx < nxt.minRealm && !s.custom.godMode) { U.toast(`Cần đạt ${D.REALMS[nxt.minRealm].name}!`, 'rose'); return; }
+    s.sectRank = cur + 1;
+    TuTien.State.addLog(`Thăng chức ${nxt.name} trong tông môn!`, 'good');
+    U.toast(`Thăng chức thành ${nxt.name}!`, 'amber');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  claimSectSalary() {
+    const D = TuTien.DATA, s = TuTien.State.data, U = TuTien.UI;
+    if (!s.sect) return;
+    const today = TuTien.Time.todayKey();
+    if (s.sectSalaryDate === today) { U.toast('Hôm nay đã nhận bổng lộc tông môn rồi!', 'amber'); return; }
+    const rk = D.SECT_RANKS[s.sectRank || 0] || D.SECT_RANKS[0];
+    s.sectSalaryDate = today;
+    s.stones += rk.salary;
+    U.toast(`Nhận lương ${rk.name}: +${rk.salary} Linh thạch!`, 'emerald');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  selectCompanion(id) {
+    const s = TuTien.State.data;
+    if (!s.companions) s.companions = { active: null, affinity: {} };
+    s.companions.active = s.companions.active === id ? null : id;
+    TuTien.Scene3D.rebuildCharacter();
+    TuTien.State.save(); TuTien.UI.renderAll();
+  },
+
+  giftCompanion(id) {
+    const s = TuTien.State.data, U = TuTien.UI;
+    if (!s.companions) s.companions = { active: null, affinity: {} };
+    const cost = 60;
+    if (s.stones < cost && !s.custom.godMode) { U.toast(`Cần ${cost} Linh thạch để tặng quà Đạo lữ!`, 'rose'); return; }
+    if (!s.custom.godMode) s.stones -= cost;
+    s.companions.affinity[id] = (s.companions.affinity[id] || 0) + 10;
+    U.toast('Tặng quà thành công! Hảo cảm +10.', 'emerald');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  chooseNatal(id) {
+    const D = TuTien.DATA, s = TuTien.State.data;
+    const nt = (D.NATAL_TREASURES || []).find(x => x.id === id);
+    if (!nt) return;
+    if (!s.natalTreasure) s.natalTreasure = { id, lv: 1, xp: 0 };
+    else s.natalTreasure.id = id;
+    TuTien.UI.toast(`Đã chọn Bản Mệnh Pháp Bảo: ${nt.name}!`, 'amber');
+    TuTien.State.save(); TuTien.UI.renderAll();
+  },
+
+  claimCheckin() {
+    const s = TuTien.State.data, U = TuTien.UI;
+    const today = TuTien.Time.todayKey();
+    const yest = TuTien.Time.todayKey(new Date(Date.now() - 86400000));
+    if (!s.checkin) s.checkin = { lastDate: null, streak: 0 };
+    if (s.checkin.lastDate === today) { U.toast('Hôm nay đã điểm danh rồi!', 'amber'); return; }
+    if (s.checkin.lastDate !== yest) s.checkin.streak = 0;
+    s.checkin.streak = (s.checkin.streak % 7) + 1;
+    s.checkin.lastDate = today;
+    const st = 50 + s.checkin.streak * 30;
+    s.stones += st;
+    if (s.checkin.streak === 7) {
+      s.bag.ngoc_tuy = (s.bag.ngoc_tuy || 0) + 2;
+      s.bag.linh_tinh = (s.bag.linh_tinh || 0) + 2;
+      U.toast(`Điểm danh ngày 7 (Rương Lớn): +${st} Đá, +2 Ngọc Tủy, +2 Linh Tinh!`, 'amber');
+    } else {
+      s.bag.linh_thao = (s.bag.linh_thao || 0) + 3;
+      U.toast(`Điểm danh ngày ${s.checkin.streak}/7: +${st} Đá, +3 Linh Thảo!`, 'emerald');
+    }
+    TuTien.State.save(); U.renderAll();
+  },
+
+  ensureDailyWeekly() {
+    const D = TuTien.DATA, s = TuTien.State.data;
+    if (!s || !TuTien.Time) return;
+    const today = TuTien.Time.todayKey(), wk = TuTien.Time.weekKey();
+    if (!s.dailyQuests || s.dailyQuests.date !== today || !Array.isArray(s.dailyQuests.list) || !s.dailyQuests.list.length) {
+      const pool = (D.DAILY_QUEST_POOL || []).slice();
+      const list = [];
+      for (let i = 0; i < 3 && pool.length; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const q = pool.splice(idx, 1)[0];
+        list.push({ id: q.id, name: q.name, stat: q.stat, goal: q.goal, stone: q.stone, startVal: s.stats[q.stat] || 0, claimed: false });
+      }
+      s.dailyQuests = { date: today, list, chestClaimed: false };
+    }
+    if (!s.weeklyQuest || s.weeklyQuest.weekKey !== wk || !s.weeklyQuest.quest) {
+      const wpool = D.WEEKLY_QUEST_POOL || [];
+      const wq = wpool[Math.floor(Math.random() * wpool.length)];
+      if (wq) s.weeklyQuest = { weekKey: wk, quest: { ...wq, startVal: s.stats[wq.stat] || 0 }, claimed: false };
+    }
+  },
+
+  claimDaily(qid) {
+    const s = TuTien.State.data, U = TuTien.UI;
+    this.ensureDailyWeekly();
+    const dq = (s.dailyQuests.list || []).find(x => x.id === qid);
+    if (!dq || dq.claimed) return;
+    const prog = (s.stats[dq.stat] || 0) - (dq.startVal || 0);
+    if (prog < dq.goal) return;
+    dq.claimed = true;
+    s.stones += dq.stone;
+    U.toast(`Nhiệm vụ ngày [${dq.name}]: +${dq.stone} Linh thạch!`, 'amber');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  claimDailyChest() {
+    const s = TuTien.State.data, U = TuTien.UI;
+    this.ensureDailyWeekly();
+    if (s.dailyQuests.chestClaimed) return;
+    if (!(s.dailyQuests.list || []).every(x => x.claimed)) return;
+    s.dailyQuests.chestClaimed = true;
+    s.stones += 300;
+    s.bag.linh_tinh = (s.bag.linh_tinh || 0) + 1;
+    U.toast('Rương Nhiệm Vụ Ngày: +300 Linh thạch, +1 Ngũ Hành Linh Tinh!', 'amber');
+    TuTien.State.save(); U.renderAll();
+  },
+
+  claimWeekly() {
+    const s = TuTien.State.data, U = TuTien.UI;
+    this.ensureDailyWeekly();
+    const w = s.weeklyQuest;
+    if (!w || w.claimed || !w.quest) return;
+    const prog = (s.stats[w.quest.stat] || 0) - (w.quest.startVal || 0);
+    if (prog < w.quest.goal) return;
+    w.claimed = true;
+    s.stones += w.quest.stone;
+    s.bag.ngoc_tuy = (s.bag.ngoc_tuy || 0) + 2;
+    U.toast(`Nhiệm vụ tuần: +${w.quest.stone} Đá, +2 Ngọc Tủy!`, 'amber');
+    TuTien.State.save(); U.renderAll();
   }
 };

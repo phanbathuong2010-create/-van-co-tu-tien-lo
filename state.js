@@ -70,9 +70,34 @@ TuTien.State = {
         tinh_thiet: 3,
         linh_tinh: 1,
         lenh_bai_tong: 1,
-        yeu_dan_co: 0
+        yeu_dan_co: 0,
+        giai_doc_dan: 1,
+        ngoc_kim: 0,
+        ngoc_moc: 0,
+        ngoc_thuy: 0,
+        ngoc_hoa: 0,
+        ngoc_tho: 0
       },
-      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0, gathers: 0, rebirths: 0, herbs: 0, mines: 0, wanderKills: 0, gates: 0, flyTime: 0, poisonBest: 0, poiUsed: 0, bossKills: 0, tideClears: 0, tideKills: 0 },
+      stats: { kills: 0, taps: 0, crafts: 0, forges: 0, enlightens: 0, breaks: 0, gathers: 0, rebirths: 0, herbs: 0, mines: 0, wanderKills: 0, gates: 0, flyTime: 0, poisonBest: 0, poiUsed: 0, bossKills: 0, tideClears: 0, tideKills: 0, towerBest: 0, bestiary: {} },
+      bestiaryClaimed: {},
+      fogMap: {},
+      fogRewarded: {},
+      dungeonDaily: { date: '', counts: {} },
+      npcShop: { date: '', items: [] },
+      elderQuest: null,
+      farmPlots: [{ seed: null, plantedAt: 0, readyAt: 0 }, { seed: null, plantedAt: 0, readyAt: 0 }, { seed: null, plantedAt: 0, readyAt: 0 }, { seed: null, plantedAt: 0, readyAt: 0 }],
+      farmPlotCount: 4,
+      towerFloor: 1,
+      towerDaily: { date: '', count: 0 },
+      natalTreasure: { id: 'hon_don_chung', lv: 1, xp: 0 },
+      capturedPets: {},
+      companions: { active: null, affinity: { to_thanh_tuyet: 0, luc_vo_song: 0, mac_ly: 0 } },
+      sectRank: 0,
+      sectSalaryDate: null,
+      caveAbode: { spirit: 0, storage: 0, alchemy: 0 },
+      checkin: { lastDate: null, streak: 0 },
+      dailyQuests: { date: '', list: [], chestClaimed: false },
+      weeklyQuest: { weekKey: '', quest: null, claimed: false },
       // 1.6.0: Luân Hồi. Đạo Vận hiện có / tổng đã nhận, cấp từng bonus vĩnh viễn, cảnh giới cao nhất từng đạt, thời điểm điểm tương tác 3D mọc lại
       daoVan: 0,
       daoVanTotal: 0,
@@ -87,7 +112,10 @@ TuTien.State = {
         godMode: false,
         autoBreakthrough: false,
         muted: false,
-        quality: 'mid'
+        quality: 'mid',
+        bgmVol: 0.35,
+        autoQuality: true,
+        ctrl: { leftHand: false, scale: 100, sens: 100, opacity: 85 }
       },
       logs: [
         { t: 'Khởi Nguyên', msg: 'Đạo hữu bước vào Vạn Cổ Tiên Đồ, chân khí sơ khai.', type: 'good' }
@@ -109,11 +137,25 @@ TuTien.State = {
       ownedFormations: { ...base.ownedFormations, ...(parsed.ownedFormations || {}) },
       ownedPets: { ...base.ownedPets, ...(parsed.ownedPets || {}) },
       bag: { ...base.bag, ...(parsed.bag || {}) },
-      stats: { ...base.stats, ...(parsed.stats || {}) },
+      stats: { ...base.stats, ...(parsed.stats || {}), bestiary: { ...((parsed.stats && parsed.stats.bestiary) || {}) } },
+      bestiaryClaimed: { ...(parsed.bestiaryClaimed || {}) },
+      fogMap: { ...(parsed.fogMap || {}) },
+      fogRewarded: { ...(parsed.fogRewarded || {}) },
+      dungeonDaily: { ...base.dungeonDaily, ...(parsed.dungeonDaily || {}), counts: { ...((parsed.dungeonDaily && parsed.dungeonDaily.counts) || {}) } },
+      npcShop: { ...base.npcShop, ...(parsed.npcShop || {}) },
+      farmPlots: Array.isArray(parsed.farmPlots) && parsed.farmPlots.length ? parsed.farmPlots : base.farmPlots,
+      towerDaily: { ...base.towerDaily, ...(parsed.towerDaily || {}) },
+      natalTreasure: { ...base.natalTreasure, ...(parsed.natalTreasure || {}) },
+      capturedPets: { ...(parsed.capturedPets || {}) },
+      companions: { ...base.companions, ...(parsed.companions || {}), affinity: { ...base.companions.affinity, ...((parsed.companions && parsed.companions.affinity) || {}) } },
+      caveAbode: { ...base.caveAbode, ...(parsed.caveAbode || {}) },
+      checkin: { ...base.checkin, ...(parsed.checkin || {}) },
+      dailyQuests: { ...base.dailyQuests, ...(parsed.dailyQuests || {}) },
+      weeklyQuest: { ...base.weeklyQuest, ...(parsed.weeklyQuest || {}) },
       questTier: { ...base.questTier, ...(parsed.questTier || {}) },
       achievements: { ...base.achievements, ...(parsed.achievements || {}) },
-      custom: { ...base.custom, ...(parsed.custom || {}) },
-      logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.slice(0, 30) : base.logs
+      custom: { ...base.custom, ...(parsed.custom || {}), ctrl: { ...base.custom.ctrl, ...((parsed.custom && parsed.custom.ctrl) || {}) } },
+      logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.slice(0, 200) : base.logs
     };
     // 1.6.0: bản save cũ chưa có các trường Luân Hồi nên lấy mặc định; giá trị hỏng thì sửa lại.
     const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -146,6 +188,13 @@ TuTien.State = {
     ['daoVan', 'daoVanTotal', 'bestRealm'].forEach(k => { s[k] = Math.max(0, Math.floor(Number(prev[k])) || 0); });
     s.daoVanLv = { ...(prev.daoVanLv || {}) };
     s.stats.rebirths = (prev.stats && prev.stats.rebirths) || 0;
+    s.capturedPets = { ...(prev.capturedPets || {}) };
+    s.companions = prev.companions || s.companions;
+    s.caveAbode = prev.caveAbode || s.caveAbode;
+    s.natalTreasure = prev.natalTreasure || s.natalTreasure;
+    s.fogMap = prev.fogMap || {};
+    s.fogRewarded = prev.fogRewarded || {};
+    s.checkin = prev.checkin || s.checkin;
     const st = TuTien.Stats.getDerived();
     s.maxAge += st.dao.lifeStart;
     s.hp = st.maxHp;
@@ -177,8 +226,55 @@ TuTien.State = {
   },
 
   addLog(msg, type = 'normal') {
-    const t = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const d = new Date();
+    const t = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     this.data.logs.unshift({ t, msg, type });
-    if (this.data.logs.length > 30) this.data.logs.pop();
+    if (this.data.logs.length > 200) this.data.logs.length = 200;
+  }
+};
+
+TuTien.Time = {
+  CANH_GIO: [
+    { name: 'Giờ Tý',  range: '23:00–01:00', xpMult: 0.20, extraHerb: 0, desc: 'Tu luyện +20%' },
+    { name: 'Giờ Sửu', range: '01:00–03:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Dần', range: '03:00–05:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Mão', range: '05:00–07:00', xpMult: 0,    extraHerb: 1, desc: 'Hái thuốc +1' },
+    { name: 'Giờ Thìn',range: '07:00–09:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Tỵ',  range: '09:00–11:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Ngọ', range: '11:00–13:00', xpMult: 0.20, extraHerb: 0, desc: 'Tu luyện +20%' },
+    { name: 'Giờ Mùi', range: '13:00–15:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Thân',range: '15:00–17:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Dậu', range: '17:00–19:00', xpMult: 0,    extraHerb: 1, desc: 'Hái thuốc +1' },
+    { name: 'Giờ Tuất',range: '19:00–21:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' },
+    { name: 'Giờ Hợi', range: '21:00–23:00', xpMult: 0,    extraHerb: 0, desc: 'Bình hòa' }
+  ],
+  getCanhGio(d = new Date()) {
+    const h = d.getHours();
+    const idx = Math.floor(((h + 1) % 24) / 2);
+    return this.CANH_GIO[idx];
+  },
+  getMoonPhase(d = new Date()) {
+    const synodic = 29.53058867;
+    const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const days = (d.getTime() - knownNew) / 86400000;
+    const age = ((days % synodic) + synodic) % synodic;
+    const isFull = age >= 13.5 && age <= 16.0;
+    let label = 'Trăng Khuyết';
+    if (age < 1.8 || age > 27.7) label = 'Trăng Non';
+    else if (isFull) label = 'Trăng Tròn (+10% Tu vi)';
+    else if (age < 13.5) label = 'Trăng Lưỡi Liềm Đầu Tháng';
+    else label = 'Trăng Hạ Huyền';
+    return { age, isFull, label, xpMult: isFull ? 0.10 : 0 };
+  },
+  todayKey(d = new Date()) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  },
+  weekKey(d = new Date()) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    const wk = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
   }
 };

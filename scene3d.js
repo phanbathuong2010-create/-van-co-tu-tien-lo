@@ -124,9 +124,9 @@ TuTien.Scene3D = {
       const h = containerEl.clientHeight || 300;
 
       this.scene = new THREE.Scene();
-      this.scene.fog = new THREE.FogExp2(0x070e14, 0.065);
+      this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.024);
 
-      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 60);
+      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 75);
       this.updateCameraPos();
 
       this.renderer = new THREE.WebGLRenderer({ antialias: this.pixelCap() > 1, alpha: true, powerPreference: 'high-performance' });
@@ -135,20 +135,25 @@ TuTien.Scene3D = {
       containerEl.innerHTML = '';
       containerEl.appendChild(this.renderer.domElement);
 
-      // Ánh sáng tiên hiệp
-      const ambient = new THREE.AmbientLight(0x94a3b8, 0.9);
-      this.scene.add(ambient);
+      // Ánh sáng tiên hiệp nâng cấp: HemisphereLight + DirectionalLight cân bằng theo từng theme
+      this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x10b981, 1.15);
+      this.scene.add(this.hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.35);
-      keyLight.position.set(4, 7, 5);
+      this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+      this.scene.add(this.ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.55);
+      keyLight.position.set(5, 9, 6);
+      this.keyLight = keyLight;
       this.scene.add(keyLight);
 
-      const rimLight = new THREE.PointLight(0x10b981, 1.6, 12);
+      const rimLight = new THREE.PointLight(0xfde047, 1.35, 14);
       rimLight.position.set(-2.5, 2.5, -2.5);
       this.scene.add(rimLight);
 
-      const underLight = new THREE.PointLight(0x38bdf8, 1.1, 8);
-      underLight.position.set(0, 0.2, 1.5);
+      const underLight = new THREE.PointLight(0x38bdf8, 1.0, 10);
+      underLight.position.set(0, 0.4, 1.5);
+      this.playerLight = underLight;
       this.scene.add(underLight);
 
       this.buildStage();
@@ -172,11 +177,45 @@ TuTien.Scene3D = {
       }
 
       const clock = new THREE.Clock();
-      const animate = () => {
+      this._fpsCnt = 0; this._fpsT = 0; this._lowStreak = 0; this._lastRender = 0;
+      if (navigator.getBattery && !this._batHooked) {
+        this._batHooked = true;
+        navigator.getBattery().then(b => {
+          const upd = () => { this._lowBat = !b.charging && b.level < 0.20; };
+          upd(); b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd);
+        }).catch(() => {});
+      }
+      const animate = (nowMs) => {
         if (!this.renderer || !this.scene || !this.camera) return;
         this.animId = requestAnimationFrame(animate);
+        const s0 = TuTien.State.data;
+        const lowPower = !!(document.hidden || this._lowBat);
+        if (lowPower && nowMs - this._lastRender < 33) return; // hạ xuống 30 FPS khi pin < 20% hoặc tab ẩn
+        this._lastRender = nowMs || 0;
+        if (this._lowBat && TuTien.Fx4D && TuTien.Fx4D.on) { TuTien.Fx4D.on = false; TuTien.Fx4D.applyOn(); }
+
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.getElapsedTime();
+
+        // Đo FPS mỗi 5 giây: dưới 40 FPS liên tục thì tự hạ một bậc đồ họa
+        this._fpsCnt++; this._fpsT += dt;
+        if (this._fpsT >= 5) {
+          const fps = this._fpsCnt / this._fpsT;
+          this._fpsCnt = 0; this._fpsT = 0;
+          if (s0 && s0.custom && s0.custom.autoQuality !== false && !lowPower) {
+            if (fps < 40) {
+              this._lowStreak++;
+              if (this._lowStreak >= 1 && s0.custom.quality !== 'low') {
+                this._lowStreak = 0;
+                s0.custom.quality = s0.custom.quality === 'high' ? 'mid' : 'low';
+                this.setQuality();
+                if (TuTien.Fx4D && s0.custom.quality === 'low') { TuTien.Fx4D.shadowOn = false; if (this.renderer) this.renderer.shadowMap.enabled = false; }
+                if (TuTien.World) TuTien.World.applyAutoQuality && TuTien.World.applyAutoQuality(s0.custom.quality);
+                if (TuTien.UI && TuTien.UI.toast) TuTien.UI.toast(`FPS thấp (${Math.round(fps)}), tự hạ đồ họa xuống ${s0.custom.quality === 'mid' ? 'Trung' : 'Thấp'}.`, 'amber');
+              }
+            } else { this._lowStreak = 0; }
+          }
+        }
 
         this.idle = this.stepMove(dt, t) ? 0 : this.idle + dt;
         if (TuTien.World) TuTien.World.update(this, dt, t);
@@ -290,7 +329,8 @@ TuTien.Scene3D = {
     }
     // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
     const slip = this.slip || 0, kv = slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1;
-    const Wd = TuTien.World, flying = !!(Wd && Wd.fly), spd = this.SPEED * (flying ? Wd.FLY.speed : 1); // ngự kiếm: nhanh hơn, xuyên vật cản
+    const Wd = TuTien.World, flying = !!(Wd && Wd.fly), snowSlow = (!flying && TuTien.Fx4D && TuTien.Fx4D.on && TuTien.Fx4D.weather === 'snow') ? 0.9 : 1;
+    const spd = this.SPEED * (flying ? Wd.FLY.speed : 1) * snowSlow;
     this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
     const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
     if (moving) {
@@ -317,6 +357,7 @@ TuTien.Scene3D = {
     const at = o => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; } };
     at(this.auraGroup); at(this.formationGroup); at(this.auraRing); at(this.auraRing2); at(this.particles);
     if (this.petGroup) { const k = Math.min(1, dt * 3), p = this.petGroup.position; p.x += (this.pos.x - 1.15 - p.x) * k; p.z += (this.pos.z + 0.3 - p.z) * k; }
+    if (this.companionGroup) { const k = Math.min(1, dt * 3), p = this.companionGroup.position; p.x += (this.pos.x + 1.1 - p.x) * k; p.z += (this.pos.z + 0.45 - p.z) * k; p.y = 0.2 + Math.sin(t * 2.4) * 0.06 + ((Wd && Wd.lift) || 0); }
     return moving;
   },
 
@@ -344,7 +385,9 @@ TuTien.Scene3D = {
     pad.id = 'joy'; pad.className = 'joy'; knob.className = 'joy-knob'; pad.appendChild(knob);
     const upd = e => {
       const r = pad.getBoundingClientRect();
-      let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+      const ctrl = (TuTien.State.data && TuTien.State.data.custom && TuTien.State.data.custom.ctrl) || {};
+      const sens = Math.max(0.5, Math.min(1.8, (ctrl.sens || 100) / 100));
+      let x = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * sens, y = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * sens;
       const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
       this.joy.x = x; this.joy.y = -y; knob.style.transform = `translate(${x * 30}px,${y * 30}px)`;
     };
@@ -353,6 +396,7 @@ TuTien.Scene3D = {
     pad.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') upd(e); });
     pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
     wrap.appendChild(pad);
+    this.applyControlPrefs();
   },
 
   // Chi tiết cảnh: nền đá, vòng trận, đá lát, trúc, đá núi, đèn đá
@@ -756,9 +800,27 @@ TuTien.Scene3D = {
       }
     }
 
-    // Linh thú 3D đồng hành
+    if (this.companionGroup) { this.scene.remove(this.companionGroup); this.disposeObject3D(this.companionGroup); this.companionGroup = null; }
+    if (s.companions && s.companions.active) {
+      const cp = (D.COMPANIONS || []).find(c => c.id === s.companions.active);
+      if (cp) {
+        const cg = new THREE.Group();
+        const robe = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.78, 10), new THREE.MeshStandardMaterial({ color: cp.color, roughness: 0.65 }));
+        robe.position.y = 0.42;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 }));
+        head.position.y = 0.94;
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 6, 20), new THREE.MeshBasicMaterial({ color: cp.color }));
+        halo.position.set(0, 0.95, -0.14);
+        cg.add(robe, head, halo);
+        cg.position.set(this.pos.x + 1.1, 0.2, this.pos.z + 0.45);
+        this.companionGroup = cg;
+        this.scene.add(cg);
+      }
+    }
+
+    // Linh thú 3D đồng hành (gồm cả thú bắt được)
     if (s.activePet) {
-      const pet = D.PETS.find(p => p.id === s.activePet);
+      const pet = D.PETS.find(p => p.id === s.activePet) || (s.capturedPets && s.capturedPets[s.activePet]);
       if (pet) {
         const pg = new THREE.Group();
         const body = new THREE.Mesh(
@@ -775,6 +837,56 @@ TuTien.Scene3D = {
         this.scene.add(this.petGroup);
       }
     }
+  },
+
+  applyControlPrefs() {
+    const s = TuTien.State.data;
+    const c = (s && s.custom && s.custom.ctrl) || { leftHand: false, scale: 100, sens: 100, opacity: 85 };
+    document.body.classList.toggle('ctrl-left', !!c.leftHand);
+    document.documentElement.style.setProperty('--ctrl-scale', (Math.max(80, Math.min(120, c.scale || 100)) / 100).toFixed(2));
+    document.documentElement.style.setProperty('--ctrl-opacity', (Math.max(30, Math.min(100, c.opacity || 85)) / 100).toFixed(2));
+  },
+
+  enterPhotoMode() {
+    if (document.body.classList.contains('photo-mode')) return;
+    document.body.classList.add('photo-mode');
+    const bar = document.createElement('div');
+    bar.id = 'photo-bar';
+    bar.className = 'photo-bar';
+    bar.innerHTML = '<button id="photo-snap" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">Chụp PNG (1280px)</button><button id="photo-exit" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs border border-slate-600">Thoát</button>';
+    document.getElementById('stage-wrap').appendChild(bar);
+    document.getElementById('photo-snap').onclick = () => this.capturePhoto();
+    document.getElementById('photo-exit').onclick = () => this.exitPhotoMode();
+    if (this._onResize) this._onResize();
+  },
+
+  exitPhotoMode() {
+    document.body.classList.remove('photo-mode');
+    const b = document.getElementById('photo-bar');
+    if (b) b.remove();
+    if (this._onResize) this._onResize();
+  },
+
+  capturePhoto() {
+    if (!this.renderer || !this.scene || !this.camera || !this.container) return;
+    const w = this.container.clientWidth || 360, h = this.container.clientHeight || 300;
+    const targetW = 1280, targetH = Math.max(320, Math.round(1280 * (h / w)));
+    const prevPR = this.renderer.getPixelRatio();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(targetW, targetH, false);
+    this.camera.aspect = targetW / targetH;
+    this.camera.updateProjectionMatrix();
+    this.renderer.render(this.scene, this.camera);
+    const dataUrl = this.renderer.domElement.toDataURL('image/png');
+    this.renderer.setPixelRatio(prevPR);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'van-co-tu-tien-' + Date.now() + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    if (TuTien.UI) TuTien.UI.toast('Đã lưu ảnh PNG 1280px!', 'emerald');
   },
 
   pixelCap() {
@@ -1005,11 +1117,11 @@ TuTien.Fx4D = {
     const h = this.hour(), k = Math.max(0, Math.min(1, (Math.sin((h - 6) * Math.PI / 12) + 0.25) / 1.25));
     const dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18), Math.abs(h - 6)) / 1.8);
     const W = this.W[this.weather] || this.W.clear, c = this._c || (this._c = { a: new THREE.Color(), b: new THREE.Color() });
-    c.a.setHex(0x070e14).lerp(c.b.setHex(0x16303c), k).lerp(c.b.setHex(0x3a2418), dusk * 0.5);
-    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.075 - 0.02 * k + W.fog;
-    if (this.key) { this.key.intensity = this.keyI * (0.45 + 0.7 * k); this.key.color.setHex(0x9db4ff).lerp(c.b.setHex(0xfef3c7), k).lerp(c.b.setHex(0xffb070), dusk * 0.7); }
-    if (this.amb) this.amb.intensity = this.ambI * (0.75 + 0.35 * k);
-    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x102733 : 0x0b1a23).lerp(c.b.setHex(i ? 0x35606e : 0x28505e), k * 0.8).lerp(c.b.setHex(0x5a3a30), dusk * 0.35));
+    c.a.setHex(0x1e293b).lerp(c.b.setHex(0x7dd3fc), k).lerp(c.b.setHex(0xc2410c), dusk * 0.45);
+    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.024 + W.fog;
+    if (this.key) { this.key.intensity = this.keyI * (0.75 + 0.35 * k); this.key.color.setHex(0xcfe3ff).lerp(c.b.setHex(0xfffbeb), k).lerp(c.b.setHex(0xfde047), dusk * 0.65); }
+    if (this.amb) this.amb.intensity = this.ambI * (0.85 + 0.25 * k);
+    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x38bdf8 : 0x7dd3fc).lerp(c.b.setHex(0x78350f), dusk * 0.5));
     this.stars.material.opacity = (1 - k) * 0.9;
     const day = h >= 6 && h < 18, a = ((day ? h - 6 : h >= 18 ? h - 18 : h + 6) / 12) * Math.PI;
     this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5, -16); this.orb.scale.setScalar(day ? 8 : 5);

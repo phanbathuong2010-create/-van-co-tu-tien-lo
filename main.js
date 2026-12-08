@@ -150,10 +150,12 @@ TuTien.Main = {
       const a = D.ARTS.find(x => x.id === id);
       return `<button data-keep="${id}" class="rb-art w-full text-left px-2.5 py-2 rounded-lg border text-xs"><span class="font-bold">${U.escapeHtml(a.name)}</span> <span class="opacity-70">· Tầng ${s.arts[id]}/${a.maxLv}</span></button>`;
     }).join('');
+    const nats = (D.NATAL_TREASURES || []).map(nt => `<option value="${nt.id}" ${(s.natalTreasure && s.natalTreasure.id === nt.id) ? 'selected' : ''}>${U.escapeHtml(nt.name)}</option>`).join('');
     U.openModal(this.RB_TITLE, `
       <div class="space-y-2">
         <p class="text-xs text-rose-300">Thọ nguyên đã cạn, đạo hữu bước vào Luân Hồi.</p>
         <p class="text-[11px] text-slate-300">Cảnh giới đạt được: <b class="text-amber-300">${U.escapeHtml(realm.name)}</b>, nhận <b class="text-amber-300">+${gain} Đạo Vận</b>.</p>
+        <div><label class="text-[11px] text-amber-300">Chọn Bản Mệnh Pháp Bảo kiếp mới:</label><select id="rb-natal" class="w-full mt-1 bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1 text-xs">${nats}</select></div>
         <p class="text-[11px] text-slate-400">Chọn <b class="text-amber-300">${keepN}</b> công pháp để giữ lại, các công pháp còn lại phải tu lại từ đầu. Đã chọn: <b id="rb-count" class="text-amber-300">0</b>/${keepN}</p>
         <div class="space-y-1.5">${rows}</div>
       </div>
@@ -193,6 +195,11 @@ TuTien.Main = {
     if (this.rbPick.length !== need) {
       TuTien.UI.toast(`Hãy chọn đủ ${need} công pháp để giữ lại.`, 'amber');
       return;
+    }
+    const natSel = document.getElementById('rb-natal');
+    if (natSel && natSel.value) {
+      const s = TuTien.State.data;
+      s.natalTreasure = { id: natSel.value, lv: 1, xp: 0 };
     }
     this.finishRebirth(this.rbPick.slice());
   },
