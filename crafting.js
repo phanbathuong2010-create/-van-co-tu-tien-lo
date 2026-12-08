@@ -221,12 +221,27 @@ TuTien.Systems = {
     TuTien.UI.renderAll();
   },
 
-  sellItem(itemId, qty = 1) {
+  priceTrend(id) {
+    const it = TuTien.DATA.ITEMS[id], mp = this.getMarketPrice ? this.getMarketPrice(id) : (it && it.price);
+    if (!it || !it.price || !mp) return '';
+    const p = Math.round((mp / it.price - 1) * 100);
+    if (Math.abs(p) < 3) return '';
+    return p < 0 ? ` <span class="text-emerald-200">▼${-p}% Rẻ</span>` : ` <span class="text-rose-200">▲${p}% Cao</span>`;
+  },
+
+  sellItem(itemId, qty = 1, ok = false) {
     const D = TuTien.DATA, s = TuTien.State.data, item = D.ITEMS[itemId];
     const have = s.bag[itemId] || 0;
     if (!item || item.price <= 0 || have <= 0) return;
     const n = Math.min(have, Math.max(1, qty));
     const unit = Math.max(1, Math.floor(item.price * 0.4));
+    if (!ok && (/ngoc_tuy|thien_loi_tinh|dot_?pha/i.test(itemId) || /Đột Phá|Ngọc Tủy|Thiên Lôi/i.test(item.name))) {
+      TuTien.UI.openModal('Xác nhận bán', `<div class="text-xs text-slate-200">Bán ${n} ${item.name} lấy ${(unit * n).toLocaleString('vi-VN')} Đá? Đây là vật phẩm quý, khó kiếm lại.</div>`, [
+        { label: 'Bán', cls: 'bg-rose-600 text-white', onClick: () => { TuTien.UI.closeModal(); this.sellItem(itemId, n, true); } },
+        { label: 'Hủy', cls: 'bg-slate-700 text-white', onClick: () => TuTien.UI.closeModal() }
+      ]);
+      return;
+    }
     s.bag[itemId] -= n;
     s.stones += unit * n;
     TuTien.UI.toast(`Đã bán ${n} ${item.name} (+${(unit * n).toLocaleString('vi-VN')} Đá)!`, 'amber');

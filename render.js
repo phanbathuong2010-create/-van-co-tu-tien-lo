@@ -594,8 +594,8 @@ TuTien.UI = {
                 </div>
                 <div class="flex flex-wrap gap-1 shrink-0 justify-end">
                   ${it.effect ? `<button data-use="${it.id}" ${qty > 0 ? '' : 'disabled'} class="use-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${qty > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">Dùng</button>` : ''}
-                  ${it.price > 0 ? `<button data-buy-item="${it.id}" class="buy-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-cyan-700 text-white">Mua (${TuTien.Systems.getMarketPrice ? TuTien.Systems.getMarketPrice(it.id) : it.price})</button>` : ''}
-                  ${it.price > 0 && qty > 0 ? `<button data-sell-item="${it.id}" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-600 text-white">Bán (${Math.max(1, Math.floor(it.price * 0.4))})</button>` : ''}
+                  ${it.price > 0 ? `<button data-buy-item="${it.id}" class="buy-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-cyan-700 text-white">Mua (${TuTien.Systems.getMarketPrice ? TuTien.Systems.getMarketPrice(it.id) : it.price})${TuTien.Systems.priceTrend(it.id)}</button>` : ''}
+                  ${it.price > 0 && qty > 0 ? `<button data-sell-item="${it.id}" data-n="1" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-600 text-white">Bán (${Math.max(1, Math.floor(it.price * 0.4))})</button>${qty >= 10 ? `<button data-sell-item="${it.id}" data-n="10" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-700 text-white">×10</button>` : ''}${qty > 1 ? `<button data-sell-item="${it.id}" data-n="all" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-orange-700 text-white">Hết</button>` : ''}` : ''}
                 </div>
               </div>
             `;
@@ -1219,6 +1219,14 @@ TuTien.UI = {
     on('btn-export-save', () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(TuTien.State.data))));
       this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
+        { label: 'Tải .json', cls: 'bg-sky-600 text-white', onClick: () => {
+          const blob = new Blob([JSON.stringify(TuTien.State.data)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = 'van-co-tu-tien-save-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          this.toast('Đã tải file .json!', 'emerald');
+        }},
         { label: 'Sao Chép', cls: 'bg-emerald-600 text-white', onClick: () => {
           const box = document.getElementById('exp-txt');
           box.select();
@@ -1241,7 +1249,7 @@ TuTien.UI = {
       document.body.appendChild(a); a.click(); a.remove();
       this.toast('Đã xuất nhật ký ra file TXT!', 'emerald');
     });
-    document.querySelectorAll('.sell-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.sellItem(b.dataset.sellItem, 1)));
+    document.querySelectorAll('.sell-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.sellItem(b.dataset.sellItem, b.dataset.n === 'all' ? Infinity : (parseInt(b.dataset.n, 10) || 1))));
     document.querySelectorAll('[data-sock]').forEach(b => b.addEventListener('click', () => { const [eq, g] = b.dataset.sock.split(':'); TuTien.Systems.socketGem(eq, g); }));
     document.querySelectorAll('[data-unsock]').forEach(b => b.addEventListener('click', () => { const [eq, i] = b.dataset.unsock.split(':'); TuTien.Systems.unsocketGem(eq, +i); }));
     document.querySelectorAll('.natal-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.chooseNatal(b.dataset.natal)));
@@ -1280,11 +1288,11 @@ TuTien.UI = {
     });
 
     on('btn-import-save', () => {
-      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã vào đây..."></textarea>`, [
+      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã Base64 hoặc nội dung .json..."></textarea><input type="file" accept=".json,application/json" class="mt-2 text-[10px] text-slate-300" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>{document.getElementById('imp-txt').value=r.result};r.readAsText(f)}">`, [
         { label: 'Khôi Phục', cls: 'bg-amber-500 text-slate-950', onClick: () => {
           try {
             const raw = document.getElementById('imp-txt').value.trim();
-            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            const parsed = raw.charAt(0) === '{' ? JSON.parse(raw) : JSON.parse(decodeURIComponent(escape(atob(raw))));
             if (parsed && typeof parsed.realmIdx === 'number') {
               TuTien.State.data = TuTien.State.mergeWithInitial(parsed);
               TuTien.State.save();

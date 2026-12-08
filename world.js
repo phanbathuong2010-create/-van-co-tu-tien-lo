@@ -241,15 +241,13 @@ TuTien.World = {
       this.flight(S, dt, t, inB);
       this.tribulationTick(S, dt);
       this.follow(S);
-      this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); }
+      this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); this.dgTick(); }
       if (this._anim) this._anim(t, dt);
       this.animateAmbient(t, dt);
 
-      const F = TuTien.Fx4D, T = this.theme;
-      if (T && S.scene && S.scene.fog && (!F || !F.on || !F.ready)) {
-        S.scene.fog.color.copy(T.fog);
-        S.scene.fog.density = this.instance && this.instance.type === 'cave' ? 0.085 : (T.fogD || 0.024);
-      }
+      this._k = 1 - Math.exp(-dt * 3.2); this._skyStep(dt); this.islandHint(S);
+      const F = TuTien.Fx4D;
+      if (!F || !F.on || !F.ready) this._fadeLights(S, this._k);
     } catch (e) { console.error(e); }
   },
 
@@ -1245,6 +1243,10 @@ TuTien.World = {
     const old = document.getElementById('tide-banner'); if (old) old.remove();
     const b = document.createElement('div'); b.id = 'tide-banner'; b.className = 'tide-banner'; b.hidden = true;
     wrap.appendChild(b); this.banner = b;
+    const old2 = document.getElementById('dg-banner'); if (old2) old2.remove();
+    const g = document.createElement('div'); g.id = 'dg-banner'; g.className = 'tide-banner'; g.hidden = true;
+    g.style.cssText = 'top:2.2rem;background:rgba(30,58,138,.88);border-color:rgba(125,211,252,.85);color:#e0f2fe;box-shadow:0 0 12px rgba(56,189,248,.5)';
+    wrap.appendChild(g); this.dgBanner = g;
   },
 
   makeMap() {
@@ -1311,6 +1313,10 @@ TuTien.World = {
     x.strokeStyle = 'rgba(250,204,21,.65)'; x.lineWidth = 2; x.beginPath(); x.arc(h, h, h - 1, 0, 6.283); x.stroke();
     const pl = this.instance ? { name: this.instance.type === 'cave' ? 'Hang Động' : this.instance.dg.name } : TuTien.DATA.PLACES.find(p => p.id === (s && s.placeId));
     x.font = 'bold 10px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.fillText(pl ? pl.name : '', h, 20);
+    if (!this.instance && s && s.fogMap && s.fogMap[s.placeId]) {
+      const g = s.fogMap[s.placeId]; let seenN = 0; for (let i = 0; i < 576; i++) if (g[i] === '1') seenN++;
+      x.font = 'bold 9px sans-serif'; x.fillStyle = '#a7f3d0'; x.fillText('Khám phá: ' + Math.round(seenN / 576 * 100) + '%', h, W - 10);
+    }
     const zn = this.zone;
     if (!this.instance && zn) { x.font = '9px sans-serif'; x.fillStyle = '#fca5a5'; x.fillText(zn.up ? 'Thủ lĩnh đã ra' : `Thủ lĩnh: ${zn.kills}/10`, h, 32); }
   },
@@ -1335,9 +1341,10 @@ TuTien.World = {
       mtn: [C(mtn[0]), C(mtn[1] != null ? mtn[1] : mtn[0])]
     };
 
-    if (S.hemiLight) { S.hemiLight.color.setHex(this.theme.hemi[0]); S.hemiLight.groundColor.setHex(this.theme.hemi[1]); S.hemiLight.intensity = this.theme.hemi[2]; }
-    if (S.keyLight) { S.keyLight.color.setHex(this.theme.sun[0]); S.keyLight.intensity = this.theme.sun[1]; }
-    if (S.scene && S.scene.fog) { S.scene.fog.color.copy(this.theme.fog); S.scene.fog.density = this.theme.fogD; }
+    const first = !this._themeInit; this._themeInit = true;
+    if (first && S.hemiLight) { S.hemiLight.color.setHex(this.theme.hemi[0]); S.hemiLight.groundColor.setHex(this.theme.hemi[1]); S.hemiLight.intensity = this.theme.hemi[2]; }
+    if (first && S.keyLight) { S.keyLight.color.setHex(this.theme.sun[0]); S.keyLight.intensity = this.theme.sun[1]; }
+    if (first && S.scene && S.scene.fog) { S.scene.fog.color.copy(this.theme.fog); S.scene.fog.density = this.theme.fogD; }
     if (this._mistLayer) this._mistLayer.mat.color.setHex(T.preset === 'sunset_temple' ? 0x94a3b8 : 0xe0f2fe);
     if (this._petals) this._petals.mat.color.setHex(T.petal || T.leaf);
 
@@ -1349,18 +1356,46 @@ TuTien.World = {
       d.lamps.concat(d.glows).forEach(m => m.color.setHex(T.glow));
     }
     const sky = Array.isArray(T.sky) ? T.sky : this.FALLBACK.sky;
-    if (S.container) S.container.style.background = `linear-gradient(180deg, ${sky[0]} 0%, ${sky[1] || sky[0]} 90%)`;
+    this._skyFrom = this._skyCur || sky; this._skyTo = sky; this._skyT = first ? 1 : 0; if (first) this._setSky(sky);
     this.showDecor(T.decor || s.placeId);
     this.populate();
+  },
+
+  _setSky(c) { const S = this.S; this._skyCur = c; if (S && S.container) S.container.style.background = `linear-gradient(180deg, ${c[0]} 0%, ${c[1] || c[0]} 90%)`; },
+  _skyStep(dt) {
+    if (this._skyT == null || this._skyT >= 1 || !this._skyTo) return;
+    this._skyT = Math.min(1, this._skyT + dt / 1.1);
+    const f = this._skyFrom, t = this._skyTo, u = this._skyT, k = u * u * (3 - 2 * u);
+    const mix = (a, b) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+    this._setSky([mix(f[0], t[0]), mix(f[1] || f[0], t[1] || t[0])]);
+  },
+  _fadeLights(S, k) {
+    const T = this.theme; if (!T || !S) return;
+    const cave = this.instance && this.instance.type === 'cave', c = this._tmpC || (this._tmpC = new THREE.Color());
+    if (S.scene && S.scene.fog) { S.scene.fog.color.lerp(T.fog, k); S.scene.fog.density += ((cave ? 0.085 : (T.fogD || 0.024)) - S.scene.fog.density) * k; }
+    if (S.hemiLight) { S.hemiLight.color.lerp(c.setHex(T.hemi[0]), k); S.hemiLight.groundColor.lerp(c.setHex(T.hemi[1]), k); S.hemiLight.intensity += (T.hemi[2] - S.hemiLight.intensity) * k; }
+    if (S.keyLight) { S.keyLight.color.lerp(c.setHex(T.sun[0]), k); S.keyLight.intensity += (T.sun[1] - S.keyLight.intensity) * k; }
+  },
+  islandHint(S) {
+    if (this.fly || !this.islands.length) return;
+    const now = Date.now(); if (now < (this._isleT || 0)) return;
+    for (const isl of this.islands) {
+      if (Math.hypot(S.pos.x - isl.x, S.pos.z - isl.z) < isl.r + 1.6) { this._isleT = now + 7000; TuTien.UI.toast('Cần Ngự Kiếm (phím F / nút 飛) để bay lên đảo nổi', 'amber'); return; }
+    }
+  },
+  dgTick() {
+    const b = this.dgBanner, i = this.instance; if (!b) return;
+    if (!i || i.type !== 'dungeon' || i.cleared) { if (!b.hidden) b.hidden = true; return; }
+    const n = this.mon.filter(m => !m.dead && m.off <= 0).length;
+    const txt = i.bossSpawned ? `Bí Cảnh · Thủ Lĩnh · Còn ${n} quái` : `Bí Cảnh · Đợt ${i.wave}/${i.maxWaves} · Còn ${n} quái`;
+    if (b.textContent !== txt) b.textContent = txt;
+    b.hidden = false;
   },
 
   tint(S) {
     const T = this.theme, F = TuTien.Fx4D;
     if (!T || !S || !S.scene || !S.scene.fog) return;
-    S.scene.fog.color.lerp(T.fog, 0.72);
-    S.scene.fog.density = this.instance && this.instance.type === 'cave' ? 0.085 : T.fogD;
-    if (S.hemiLight) { S.hemiLight.color.setHex(T.hemi[0]); S.hemiLight.groundColor.setHex(T.hemi[1]); S.hemiLight.intensity = T.hemi[2]; }
-    if (S.keyLight) { S.keyLight.color.lerp(new THREE.Color(T.sun[0]), 0.75); S.keyLight.intensity = T.sun[1]; }
+    this._fadeLights(S, this._k || 0.08);
     if (F && F.mtn) F.mtn.forEach((m, i) => m.color.lerp(T.mtn[i % 2], 0.8));
   },
 
@@ -1479,7 +1514,7 @@ TuTien.World = {
 
   dispose() {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
-    ['act-btn', 'minimap', 'fly-btn', 'tide-banner', 'btn-3d-photo', 'photo-bar'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+    ['act-btn', 'minimap', 'fly-btn', 'tide-banner', 'dg-banner', 'btn-3d-photo', 'photo-bar'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
     Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
     if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';

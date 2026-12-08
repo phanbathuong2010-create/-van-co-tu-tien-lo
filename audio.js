@@ -73,7 +73,8 @@ TuTien.Audio = {
       const s = TuTien.State.data;
       const vol = s && s.custom && s.custom.bgmVol != null ? s.custom.bgmVol : 0.35;
       const inBattle = !!(TuTien.State.activeBattle && !TuTien.State.activeBattle.finished);
-      const delay = inBattle ? 260 : 620;
+      const silent = TuTien.State.muted || document.hidden || vol <= 0.01;
+      const delay = silent ? 1500 : (inBattle ? 260 : 620); // im lặng: giãn nhịp hẹn giờ để tiết kiệm CPU
       if (!TuTien.State.muted && !document.hidden && vol > 0.01 && this.ctx && this.ctx.state === 'running') {
         this.playFluteNote(s ? s.placeId : 'thon', vol, inBattle);
       }

@@ -1,4 +1,4 @@
-const CACHE = 'vanco-tutien-3d-v15';
+const CACHE = 'vanco-tutien-3d-v16';
 const SHELL = [
   './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
   './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js', './world.js',

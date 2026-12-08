@@ -1896,7 +1896,8 @@ TuTien.Audio = {
       const s = TuTien.State.data;
       const vol = s && s.custom && s.custom.bgmVol != null ? s.custom.bgmVol : 0.35;
       const inBattle = !!(TuTien.State.activeBattle && !TuTien.State.activeBattle.finished);
-      const delay = inBattle ? 260 : 620;
+      const silent = TuTien.State.muted || document.hidden || vol <= 0.01;
+      const delay = silent ? 1500 : (inBattle ? 260 : 620); // im lặng: giãn nhịp hẹn giờ để tiết kiệm CPU
       if (!TuTien.State.muted && !document.hidden && vol > 0.01 && this.ctx && this.ctx.state === 'running') {
         this.playFluteNote(s ? s.placeId : 'thon', vol, inBattle);
       }
@@ -3419,15 +3420,13 @@ TuTien.World = {
       this.flight(S, dt, t, inB);
       this.tribulationTick(S, dt);
       this.follow(S);
-      this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); }
+      this._mapT += dt; if (this._mapT > 0.12) { this._mapT = 0; this.drawMap(); this.dgTick(); }
       if (this._anim) this._anim(t, dt);
       this.animateAmbient(t, dt);
 
-      const F = TuTien.Fx4D, T = this.theme;
-      if (T && S.scene && S.scene.fog && (!F || !F.on || !F.ready)) {
-        S.scene.fog.color.copy(T.fog);
-        S.scene.fog.density = this.instance && this.instance.type === 'cave' ? 0.085 : (T.fogD || 0.024);
-      }
+      this._k = 1 - Math.exp(-dt * 3.2); this._skyStep(dt); this.islandHint(S);
+      const F = TuTien.Fx4D;
+      if (!F || !F.on || !F.ready) this._fadeLights(S, this._k);
     } catch (e) { console.error(e); }
   },
 
@@ -4423,6 +4422,10 @@ TuTien.World = {
     const old = document.getElementById('tide-banner'); if (old) old.remove();
     const b = document.createElement('div'); b.id = 'tide-banner'; b.className = 'tide-banner'; b.hidden = true;
     wrap.appendChild(b); this.banner = b;
+    const old2 = document.getElementById('dg-banner'); if (old2) old2.remove();
+    const g = document.createElement('div'); g.id = 'dg-banner'; g.className = 'tide-banner'; g.hidden = true;
+    g.style.cssText = 'top:2.2rem;background:rgba(30,58,138,.88);border-color:rgba(125,211,252,.85);color:#e0f2fe;box-shadow:0 0 12px rgba(56,189,248,.5)';
+    wrap.appendChild(g); this.dgBanner = g;
   },
 
   makeMap() {
@@ -4489,6 +4492,10 @@ TuTien.World = {
     x.strokeStyle = 'rgba(250,204,21,.65)'; x.lineWidth = 2; x.beginPath(); x.arc(h, h, h - 1, 0, 6.283); x.stroke();
     const pl = this.instance ? { name: this.instance.type === 'cave' ? 'Hang Động' : this.instance.dg.name } : TuTien.DATA.PLACES.find(p => p.id === (s && s.placeId));
     x.font = 'bold 10px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.fillText(pl ? pl.name : '', h, 20);
+    if (!this.instance && s && s.fogMap && s.fogMap[s.placeId]) {
+      const g = s.fogMap[s.placeId]; let seenN = 0; for (let i = 0; i < 576; i++) if (g[i] === '1') seenN++;
+      x.font = 'bold 9px sans-serif'; x.fillStyle = '#a7f3d0'; x.fillText('Khám phá: ' + Math.round(seenN / 576 * 100) + '%', h, W - 10);
+    }
     const zn = this.zone;
     if (!this.instance && zn) { x.font = '9px sans-serif'; x.fillStyle = '#fca5a5'; x.fillText(zn.up ? 'Thủ lĩnh đã ra' : `Thủ lĩnh: ${zn.kills}/10`, h, 32); }
   },
@@ -4513,9 +4520,10 @@ TuTien.World = {
       mtn: [C(mtn[0]), C(mtn[1] != null ? mtn[1] : mtn[0])]
     };
 
-    if (S.hemiLight) { S.hemiLight.color.setHex(this.theme.hemi[0]); S.hemiLight.groundColor.setHex(this.theme.hemi[1]); S.hemiLight.intensity = this.theme.hemi[2]; }
-    if (S.keyLight) { S.keyLight.color.setHex(this.theme.sun[0]); S.keyLight.intensity = this.theme.sun[1]; }
-    if (S.scene && S.scene.fog) { S.scene.fog.color.copy(this.theme.fog); S.scene.fog.density = this.theme.fogD; }
+    const first = !this._themeInit; this._themeInit = true;
+    if (first && S.hemiLight) { S.hemiLight.color.setHex(this.theme.hemi[0]); S.hemiLight.groundColor.setHex(this.theme.hemi[1]); S.hemiLight.intensity = this.theme.hemi[2]; }
+    if (first && S.keyLight) { S.keyLight.color.setHex(this.theme.sun[0]); S.keyLight.intensity = this.theme.sun[1]; }
+    if (first && S.scene && S.scene.fog) { S.scene.fog.color.copy(this.theme.fog); S.scene.fog.density = this.theme.fogD; }
     if (this._mistLayer) this._mistLayer.mat.color.setHex(T.preset === 'sunset_temple' ? 0x94a3b8 : 0xe0f2fe);
     if (this._petals) this._petals.mat.color.setHex(T.petal || T.leaf);
 
@@ -4527,18 +4535,46 @@ TuTien.World = {
       d.lamps.concat(d.glows).forEach(m => m.color.setHex(T.glow));
     }
     const sky = Array.isArray(T.sky) ? T.sky : this.FALLBACK.sky;
-    if (S.container) S.container.style.background = `linear-gradient(180deg, ${sky[0]} 0%, ${sky[1] || sky[0]} 90%)`;
+    this._skyFrom = this._skyCur || sky; this._skyTo = sky; this._skyT = first ? 1 : 0; if (first) this._setSky(sky);
     this.showDecor(T.decor || s.placeId);
     this.populate();
+  },
+
+  _setSky(c) { const S = this.S; this._skyCur = c; if (S && S.container) S.container.style.background = `linear-gradient(180deg, ${c[0]} 0%, ${c[1] || c[0]} 90%)`; },
+  _skyStep(dt) {
+    if (this._skyT == null || this._skyT >= 1 || !this._skyTo) return;
+    this._skyT = Math.min(1, this._skyT + dt / 1.1);
+    const f = this._skyFrom, t = this._skyTo, u = this._skyT, k = u * u * (3 - 2 * u);
+    const mix = (a, b) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+    this._setSky([mix(f[0], t[0]), mix(f[1] || f[0], t[1] || t[0])]);
+  },
+  _fadeLights(S, k) {
+    const T = this.theme; if (!T || !S) return;
+    const cave = this.instance && this.instance.type === 'cave', c = this._tmpC || (this._tmpC = new THREE.Color());
+    if (S.scene && S.scene.fog) { S.scene.fog.color.lerp(T.fog, k); S.scene.fog.density += ((cave ? 0.085 : (T.fogD || 0.024)) - S.scene.fog.density) * k; }
+    if (S.hemiLight) { S.hemiLight.color.lerp(c.setHex(T.hemi[0]), k); S.hemiLight.groundColor.lerp(c.setHex(T.hemi[1]), k); S.hemiLight.intensity += (T.hemi[2] - S.hemiLight.intensity) * k; }
+    if (S.keyLight) { S.keyLight.color.lerp(c.setHex(T.sun[0]), k); S.keyLight.intensity += (T.sun[1] - S.keyLight.intensity) * k; }
+  },
+  islandHint(S) {
+    if (this.fly || !this.islands.length) return;
+    const now = Date.now(); if (now < (this._isleT || 0)) return;
+    for (const isl of this.islands) {
+      if (Math.hypot(S.pos.x - isl.x, S.pos.z - isl.z) < isl.r + 1.6) { this._isleT = now + 7000; TuTien.UI.toast('Cần Ngự Kiếm (phím F / nút 飛) để bay lên đảo nổi', 'amber'); return; }
+    }
+  },
+  dgTick() {
+    const b = this.dgBanner, i = this.instance; if (!b) return;
+    if (!i || i.type !== 'dungeon' || i.cleared) { if (!b.hidden) b.hidden = true; return; }
+    const n = this.mon.filter(m => !m.dead && m.off <= 0).length;
+    const txt = i.bossSpawned ? `Bí Cảnh · Thủ Lĩnh · Còn ${n} quái` : `Bí Cảnh · Đợt ${i.wave}/${i.maxWaves} · Còn ${n} quái`;
+    if (b.textContent !== txt) b.textContent = txt;
+    b.hidden = false;
   },
 
   tint(S) {
     const T = this.theme, F = TuTien.Fx4D;
     if (!T || !S || !S.scene || !S.scene.fog) return;
-    S.scene.fog.color.lerp(T.fog, 0.72);
-    S.scene.fog.density = this.instance && this.instance.type === 'cave' ? 0.085 : T.fogD;
-    if (S.hemiLight) { S.hemiLight.color.setHex(T.hemi[0]); S.hemiLight.groundColor.setHex(T.hemi[1]); S.hemiLight.intensity = T.hemi[2]; }
-    if (S.keyLight) { S.keyLight.color.lerp(new THREE.Color(T.sun[0]), 0.75); S.keyLight.intensity = T.sun[1]; }
+    this._fadeLights(S, this._k || 0.08);
     if (F && F.mtn) F.mtn.forEach((m, i) => m.color.lerp(T.mtn[i % 2], 0.8));
   },
 
@@ -4657,7 +4693,7 @@ TuTien.World = {
 
   dispose() {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
-    ['act-btn', 'minimap', 'fly-btn', 'tide-banner', 'btn-3d-photo', 'photo-bar'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+    ['act-btn', 'minimap', 'fly-btn', 'tide-banner', 'dg-banner', 'btn-3d-photo', 'photo-bar'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
     Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
     if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';
@@ -5568,12 +5604,27 @@ TuTien.Systems = {
     TuTien.UI.renderAll();
   },
 
-  sellItem(itemId, qty = 1) {
+  priceTrend(id) {
+    const it = TuTien.DATA.ITEMS[id], mp = this.getMarketPrice ? this.getMarketPrice(id) : (it && it.price);
+    if (!it || !it.price || !mp) return '';
+    const p = Math.round((mp / it.price - 1) * 100);
+    if (Math.abs(p) < 3) return '';
+    return p < 0 ? ` <span class="text-emerald-200">▼${-p}% Rẻ</span>` : ` <span class="text-rose-200">▲${p}% Cao</span>`;
+  },
+
+  sellItem(itemId, qty = 1, ok = false) {
     const D = TuTien.DATA, s = TuTien.State.data, item = D.ITEMS[itemId];
     const have = s.bag[itemId] || 0;
     if (!item || item.price <= 0 || have <= 0) return;
     const n = Math.min(have, Math.max(1, qty));
     const unit = Math.max(1, Math.floor(item.price * 0.4));
+    if (!ok && (/ngoc_tuy|thien_loi_tinh|dot_?pha/i.test(itemId) || /Đột Phá|Ngọc Tủy|Thiên Lôi/i.test(item.name))) {
+      TuTien.UI.openModal('Xác nhận bán', `<div class="text-xs text-slate-200">Bán ${n} ${item.name} lấy ${(unit * n).toLocaleString('vi-VN')} Đá? Đây là vật phẩm quý, khó kiếm lại.</div>`, [
+        { label: 'Bán', cls: 'bg-rose-600 text-white', onClick: () => { TuTien.UI.closeModal(); this.sellItem(itemId, n, true); } },
+        { label: 'Hủy', cls: 'bg-slate-700 text-white', onClick: () => TuTien.UI.closeModal() }
+      ]);
+      return;
+    }
     s.bag[itemId] -= n;
     s.stones += unit * n;
     TuTien.UI.toast(`Đã bán ${n} ${item.name} (+${(unit * n).toLocaleString('vi-VN')} Đá)!`, 'amber');
@@ -6507,8 +6558,8 @@ TuTien.UI = {
                 </div>
                 <div class="flex flex-wrap gap-1 shrink-0 justify-end">
                   ${it.effect ? `<button data-use="${it.id}" ${qty > 0 ? '' : 'disabled'} class="use-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${qty > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">Dùng</button>` : ''}
-                  ${it.price > 0 ? `<button data-buy-item="${it.id}" class="buy-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-cyan-700 text-white">Mua (${TuTien.Systems.getMarketPrice ? TuTien.Systems.getMarketPrice(it.id) : it.price})</button>` : ''}
-                  ${it.price > 0 && qty > 0 ? `<button data-sell-item="${it.id}" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-600 text-white">Bán (${Math.max(1, Math.floor(it.price * 0.4))})</button>` : ''}
+                  ${it.price > 0 ? `<button data-buy-item="${it.id}" class="buy-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-cyan-700 text-white">Mua (${TuTien.Systems.getMarketPrice ? TuTien.Systems.getMarketPrice(it.id) : it.price})${TuTien.Systems.priceTrend(it.id)}</button>` : ''}
+                  ${it.price > 0 && qty > 0 ? `<button data-sell-item="${it.id}" data-n="1" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-600 text-white">Bán (${Math.max(1, Math.floor(it.price * 0.4))})</button>${qty >= 10 ? `<button data-sell-item="${it.id}" data-n="10" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-700 text-white">×10</button>` : ''}${qty > 1 ? `<button data-sell-item="${it.id}" data-n="all" class="sell-item-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-orange-700 text-white">Hết</button>` : ''}` : ''}
                 </div>
               </div>
             `;
@@ -7132,6 +7183,14 @@ TuTien.UI = {
     on('btn-export-save', () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(TuTien.State.data))));
       this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
+        { label: 'Tải .json', cls: 'bg-sky-600 text-white', onClick: () => {
+          const blob = new Blob([JSON.stringify(TuTien.State.data)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = 'van-co-tu-tien-save-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          this.toast('Đã tải file .json!', 'emerald');
+        }},
         { label: 'Sao Chép', cls: 'bg-emerald-600 text-white', onClick: () => {
           const box = document.getElementById('exp-txt');
           box.select();
@@ -7154,7 +7213,7 @@ TuTien.UI = {
       document.body.appendChild(a); a.click(); a.remove();
       this.toast('Đã xuất nhật ký ra file TXT!', 'emerald');
     });
-    document.querySelectorAll('.sell-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.sellItem(b.dataset.sellItem, 1)));
+    document.querySelectorAll('.sell-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.sellItem(b.dataset.sellItem, b.dataset.n === 'all' ? Infinity : (parseInt(b.dataset.n, 10) || 1))));
     document.querySelectorAll('[data-sock]').forEach(b => b.addEventListener('click', () => { const [eq, g] = b.dataset.sock.split(':'); TuTien.Systems.socketGem(eq, g); }));
     document.querySelectorAll('[data-unsock]').forEach(b => b.addEventListener('click', () => { const [eq, i] = b.dataset.unsock.split(':'); TuTien.Systems.unsocketGem(eq, +i); }));
     document.querySelectorAll('.natal-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.chooseNatal(b.dataset.natal)));
@@ -7193,11 +7252,11 @@ TuTien.UI = {
     });
 
     on('btn-import-save', () => {
-      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã vào đây..."></textarea>`, [
+      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã Base64 hoặc nội dung .json..."></textarea><input type="file" accept=".json,application/json" class="mt-2 text-[10px] text-slate-300" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>{document.getElementById('imp-txt').value=r.result};r.readAsText(f)}">`, [
         { label: 'Khôi Phục', cls: 'bg-amber-500 text-slate-950', onClick: () => {
           try {
             const raw = document.getElementById('imp-txt').value.trim();
-            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            const parsed = raw.charAt(0) === '{' ? JSON.parse(raw) : JSON.parse(decodeURIComponent(escape(atob(raw))));
             if (parsed && typeof parsed.realmIdx === 'number') {
               TuTien.State.data = TuTien.State.mergeWithInitial(parsed);
               TuTien.State.save();
