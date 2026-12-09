@@ -1,8 +1,10 @@
-const CACHE = 'vanco-tutien-3d-v18';
+const CACHE = 'vanco-tutien-3d-v19';
 const SHELL = [
   './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
-  './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js', './world.js',
-  './cultivation.js', './combat.js', './crafting.js', './render.js', './studio.js', './main.js',
+  './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js',
+  './world.js', './world_map.js', './world_events.js', './world_npc.js',
+  './cultivation.js', './combat.js', './crafting.js',
+  './render.js', './render_tabs.js', './studio.js', './main.js',
   './icon-192.png', './icon-512.png'
 ];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
@@ -20,21 +22,40 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Ưu tiên mạng (luôn nhận bản mới), mất mạng thì dùng bản đã lưu.
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === location.origin;
-  if (!same && !CDN_HOSTS.includes(url.hostname)) return;
+  const isCdn = CDN_HOSTS.includes(url.hostname);
+  if (!same && !isCdn) return;
+
+  // CDN cố định phiên bản: Cache-First để mở game online nhanh hơn
+  if (isCdn) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+        return res;
+      } catch (err) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Tài nguyên nội bộ: Network-First để luôn nhận bản cập nhật mới
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
       const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+      if (res && res.ok) cache.put(req, res.clone());
       return res;
     } catch (err) {
-      return (await cache.match(req)) || (same ? await cache.match('./index.html') : Response.error());
+      return (await cache.match(req)) || (await cache.match('./index.html'));
     }
   })());
 });

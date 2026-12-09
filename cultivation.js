@@ -209,7 +209,7 @@ TuTien.Cultivation = {
       const lifeGain = Math.max(0, (newRealm.lifespan || 0) - (prevRealm.lifespan || 0));
       s.maxAge = Math.max(s.maxAge + lifeGain, newRealm.lifespan || 0);
 
-      const unlocked = D.TITLES.filter(t => t.minRealm === s.realmIdx).pop();
+      const unlocked = D.TITLES.filter(t => t.minRealm <= s.realmIdx).pop();
       if (unlocked) s.titleId = unlocked.id;
 
       const newStats = TuTien.Stats.getDerived();

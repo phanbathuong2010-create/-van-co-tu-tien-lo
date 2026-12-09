@@ -357,7 +357,7 @@ TuTien.Scene3D = {
     const at = o => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; } };
     at(this.auraGroup); at(this.formationGroup); at(this.auraRing); at(this.auraRing2); at(this.particles);
     if (this.petGroup) { const k = Math.min(1, dt * 3), p = this.petGroup.position; p.x += (this.pos.x - 1.15 - p.x) * k; p.z += (this.pos.z + 0.3 - p.z) * k; }
-    if (this.companionGroup) { const k = Math.min(1, dt * 3), p = this.companionGroup.position; p.x += (this.pos.x + 1.1 - p.x) * k; p.z += (this.pos.z + 0.45 - p.z) * k; p.y = 0.2 + Math.sin(t * 2.4) * 0.06 + ((Wd && Wd.lift) || 0); }
+    if (this.companionGroup) { const k = Math.min(1, dt * 3), p = this.companionGroup.position; const tx = this.pos.x + 1.15, tz = this.pos.z + 0.45; p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y = 0.16 + Math.sin(t * 2.4) * 0.06 + ((Wd && Wd.lift) || 0); this.companionGroup.rotation.y = this.facing || 0; }
     return moving;
   },
 
@@ -491,6 +491,7 @@ TuTien.Scene3D = {
     this._ku = e => { if (held[e.code]) { delete held[e.code]; recalc(); } };
     window.addEventListener('keydown', this._kd);
     window.addEventListener('keyup', this._ku);
+    window.addEventListener('blur', () => { for (const c in held) delete held[c]; recalc(); });
 
     el.addEventListener('wheel', e => {
       e.preventDefault();
@@ -805,14 +806,29 @@ TuTien.Scene3D = {
       const cp = (D.COMPANIONS || []).find(c => c.id === s.companions.active);
       if (cp) {
         const cg = new THREE.Group();
-        const robe = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.78, 10), new THREE.MeshStandardMaterial({ color: cp.color, roughness: 0.65 }));
+        const robe = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.78, 12), new THREE.MeshStandardMaterial({ color: cp.color, roughness: 0.6, metalness: 0.1 }));
         robe.position.y = 0.42;
+        const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.4, metalness: 0.3 }));
+        sash.position.y = 0.52;
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 }));
         head.position.y = 0.94;
-        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 6, 20), new THREE.MeshBasicMaterial({ color: cp.color }));
-        halo.position.set(0, 0.95, -0.14);
-        cg.add(robe, head, halo);
-        cg.position.set(this.pos.x + 1.1, 0.2, this.pos.z + 0.45);
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.148, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
+        hair.position.y = 0.96;
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        bun.position.set(0, 1.12, -0.02);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.015, 6, 20), new THREE.MeshBasicMaterial({ color: cp.color }));
+        halo.position.set(0, 0.96, -0.14);
+        const footRing = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.33, 24), new THREE.MeshBasicMaterial({ color: cp.color, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+        footRing.rotation.x = -Math.PI / 2; footRing.position.y = 0.02;
+        cg.add(robe, sash, head, hair, bun, halo, footRing);
+        if (cp.skillType === 'atk') {
+          const sw = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.55, 0.08), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: cp.color, emissiveIntensity: 0.5 }));
+          sw.position.set(0.28, 0.72, 0.08); sw.rotation.z = -0.35; cg.add(sw);
+        } else {
+          const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshStandardMaterial({ color: cp.color, emissive: cp.color, emissiveIntensity: 0.7 }));
+          orb.position.set(-0.26, 0.75, 0.14); cg.add(orb);
+        }
+        cg.position.set(this.pos.x + 1.15, 0.16, this.pos.z + 0.45);
         this.companionGroup = cg;
         this.scene.add(cg);
       }
@@ -962,6 +978,34 @@ TuTien.Scene3D = {
   },
 
   // Hiệu ứng kỹ năng: burst | slash | fire | rain | lightning | pillar
+  companionFx(cp) {
+    if (!this.scene || !cp) return;
+    const col = cp.color || 0x38bdf8;
+    const origin = this.companionGroup ? this.companionGroup.position : this.pos;
+    if (cp.skillType === 'atk') this.skillFx('slash', col);
+    else this.skillFx('pillar', col);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.25, 0.42, 24),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(origin.x, 0.15, origin.z);
+    this.scene.add(ring);
+    const start = performance.now();
+    const step = () => {
+      const p = (performance.now() - start) / 480;
+      if (p >= 1 || !this.scene) {
+        if (this.scene) this.scene.remove(ring);
+        ring.geometry.dispose(); ring.material.dispose();
+        return;
+      }
+      ring.scale.setScalar(1 + p * 2.4);
+      ring.material.opacity = 0.9 * (1 - p);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+
   skillFx(type, color) {
     if (!this.scene) return;
     const add = (geo, x, y, z, o = {}) => {

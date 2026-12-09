@@ -57,6 +57,7 @@ TuTien.Studio = {
   bind() {
     const $ = id => document.getElementById(id);
     const done = msg => {
+      if (TuTien.Stats && TuTien.Stats.invalidate) TuTien.Stats.invalidate();
       TuTien.State.save();
       TuTien.Scene3D.setQuality();
       TuTien.Scene3D.rebuildCharacter();

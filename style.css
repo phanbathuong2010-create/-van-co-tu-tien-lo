@@ -678,7 +678,8 @@ body.photo-mode .stage-3d-wrap { height: calc(100dvh - 16px) !important; }
   .app-shell { max-width: min(1280px, 100vw); display: grid; grid-template-columns: minmax(380px, 1.05fr) minmax(420px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   .app-shell > header { grid-column: 1 / -1; grid-row: 1; }
   .app-shell > #stage-wrap { grid-column: 1; grid-row: 2; align-self: start; }
-  .app-shell > #quick-dock { grid-column: 1; grid-row: 3; }
+  .app-shell > #quick-dock { grid-column: 1; grid-row: 3; margin: 6px 12px 8px; }
+  body.photo-mode .app-shell { grid-template-columns: 1fr; }
   .app-shell > #main-content { grid-column: 2; grid-row: 2; padding-bottom: 0.75rem; }
   .app-shell > nav { grid-column: 2; grid-row: 3; position: static !important; transform: none !important; max-width: none !important; width: auto !important; left: auto !important; bottom: auto !important; }
   .app-shell .stage-3d-wrap { height: clamp(300px, calc(100dvh - 230px), 720px); }

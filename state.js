@@ -10,6 +10,7 @@ TuTien.State = {
   activeBattle: null,
   currentTab: 'cultivate',
   muted: false,
+  dirty: false,
 
   createInitial(customName = 'Lâm Phong') {
     const D = TuTien.DATA;
@@ -206,16 +207,59 @@ TuTien.State = {
     s.mp = st.maxMp;
   },
 
+  markDirty() {
+    this.dirty = true;
+    const el = document.getElementById('save-indicator');
+    if (el && el.dataset.state !== 'dirty') {
+      el.dataset.state = 'dirty';
+      el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span> Chưa lưu';
+    }
+  },
+
+  saveIfDirty() {
+    if (this.dirty) this.save();
+  },
+
   save() {
     try {
       this.data.lastTick = Date.now();
       localStorage.setItem(TuTien.DATA.STORAGE_KEY, JSON.stringify(this.data));
+      this.dirty = false;
       const el = document.getElementById('save-indicator');
-      if (el) el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Đã lưu';
+      if (el) {
+        el.dataset.state = 'saved';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Đã lưu';
+      }
     } catch (e) {
       const el = document.getElementById('save-indicator');
-      if (el) el.innerHTML = '<span class="text-rose-400">Không lưu được</span>';
+      if (el) {
+        el.dataset.state = 'err';
+        el.innerHTML = '<span class="text-rose-400">Không lưu được</span>';
+      }
     }
+  },
+
+  exportJson() {
+    const json = JSON.stringify(this.data, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'van-co-tu-tien-save-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return json;
+  },
+
+  importJson(raw) {
+    const txt = String(raw || '').trim();
+    if (!txt) return false;
+    const parsed = txt.charAt(0) === '{' ? JSON.parse(txt) : JSON.parse(decodeURIComponent(escape(atob(txt))));
+    if (!parsed || typeof parsed.realmIdx !== 'number') return false;
+    this.data = this.mergeWithInitial(parsed);
+    this.save();
+    return true;
   },
 
   load() {

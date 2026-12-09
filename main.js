@@ -49,7 +49,9 @@ TuTien.Main = {
       TuTien.UI.renderAll();
       this.applyOffline();
       this.startLoop();
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applyOffline(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) TuTien.State.saveIfDirty(); else this.applyOffline(); });
+      window.addEventListener('pagehide', () => TuTien.State.saveIfDirty());
+      window.addEventListener('beforeunload', () => TuTien.State.saveIfDirty());
     } catch (err) {
       console.error(err);
       const main = document.getElementById('main-content');
@@ -112,8 +114,9 @@ TuTien.Main = {
         TuTien.Cultivation.breakthrough();
       }
 
+      TuTien.State.markDirty();
       this.tickCount += 1;
-      if (this.tickCount % 4 === 0) TuTien.State.save();
+      if (this.tickCount % 20 === 0) TuTien.State.saveIfDirty();
     } catch (e) {
       console.error(e);
     }
@@ -247,7 +250,7 @@ TuTien.Main = {
     const x = document.getElementById('modal-close-x');
     if (x) x.style.display = '';
 
-    TuTien.State.addLog(`Thọ nguyên cạn kiệt ở ${realm.name}, Luân Hồi nhận +${gain} Đạo Vận.`, 'bad');
+    TuTien.State.addLog(this._early ? `Chủ động Tọa Hóa Chuyển Thế ở ${realm.name}, nhận +${gain} Đạo Vận (75%).` : `Thọ nguyên cạn kiệt ở ${realm.name}, Luân Hồi nhận +${gain} Đạo Vận.`, this._early ? 'good' : 'bad');
     TuTien.State.save();
     TuTien.Scene3D.rebuildCharacter();
     TuTien.Scene3D.triggerBurst(0xfacc15, 3);

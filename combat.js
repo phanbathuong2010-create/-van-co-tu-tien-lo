@@ -9,6 +9,8 @@ TuTien.Combat = {
   _farmWait: 0,
   farmN: 0,
 
+  _esc(v) { return TuTien.UI && TuTien.UI.escapeHtml ? TuTien.UI.escapeHtml(v) : String(v ?? ''); },
+
   getAdvantage(atkEl, defEl) {
     const D = TuTien.DATA;
     if (!D.ELEMENTS[atkEl] || !D.ELEMENTS[defEl]) return { mult: 1.0, label: 'Bình hòa' };
@@ -54,7 +56,7 @@ TuTien.Combat = {
       turn: 1,
       finished: false,
       victory: false,
-      logs: [`Chạm trán <b>${template.name}</b> (Hệ ${D.ELEMENTS[template.element].name})!`]
+      logs: [`Chạm trán <b>${this._esc(template.name)}</b> (Hệ ${D.ELEMENTS[template.element].name})!`]
     };
     TuTien.UI.renderCurrentTab();
   },
@@ -174,13 +176,14 @@ TuTien.Combat = {
       enemy.hp = Math.max(0, enemy.hp - finalDmg);
       TuTien.Audio.playTone(skillId === 'normal' ? 320 : 620, 0.14, 'sawtooth', 0.07);
       TuTien.Scene3D.skillFx(fx, fxColor);
-      b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${skillName}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
-      this.applyElStatus(skillEl, es, enemy.name, b.logs);
+      b.logs.unshift(`Lượt ${b.turn}: Thi triển <b>${this._esc(skillName)}</b> gây <span class="text-amber-300 font-bold">${finalDmg.toLocaleString('vi-VN')}</span> sát thương${isCrit ? ' (Bạo Kích!)' : ''}.`);
+      this.applyElStatus(skillEl, es, this._esc(enemy.name), b.logs);
 
       // 24. Đạo lữ hỗ trợ
       if (s.companions && s.companions.active && Math.random() < 0.35 && enemy.hp > 0) {
         const cp = (D.COMPANIONS || []).find(c => c.id === s.companions.active);
         if (cp) {
+          if (TuTien.Scene3D && TuTien.Scene3D.companionFx) TuTien.Scene3D.companionFx(cp);
           if (cp.skillType === 'heal') {
             const h = Math.round(stats.maxHp * cp.val); s.hp = Math.min(stats.maxHp, s.hp + h);
             b.logs.unshift(`<span class="text-sky-300">${cp.name} thi triển ${cp.skillName}: hồi +${h} Sinh lực!</span>`);
@@ -296,7 +299,15 @@ TuTien.Combat = {
     // 12. Bắt quái lang thang thành linh thú (8%)
     if (b.src === 'wander' && Math.random() < 0.08) {
       if (!s.capturedPets) s.capturedPets = {};
-      const pid = 'cap_' + enemy.name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      const slug = String(enemy.name || 'pet')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      let pid = 'cap_' + (slug || 'pet');
+      if (s.capturedPets[pid] && s.capturedPets[pid].name !== enemy.name + ' (Thu Phục)') pid += '_' + (enemy.element || 'x');
       if (!s.capturedPets[pid]) {
         const elHex = (D.ELEMENTS[enemy.element] || {}).hex || 0x38bdf8;
         s.capturedPets[pid] = {
@@ -361,8 +372,10 @@ TuTien.Combat = {
         && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)
         && (s.mp >= sk.mpCost || s.custom.godMode)
         && !(b.cd && b.cd[sk.id] > 0);
-      const best = TuTien.DATA.SKILLS.filter(usable).sort((a, c) => (c.mult || 0) - (a.mult || 0))[0];
-      this.useSkill(best ? best.id : 'normal');
+      const effMult = sk => (sk.mult || 1) * this.getAdvantage(sk.el, b.enemy.element).mult;
+      const best = TuTien.DATA.SKILLS.filter(usable).sort((a, c) => effMult(c) - effMult(a))[0];
+      const normEff = this.getAdvantage(s.element, b.enemy.element).mult;
+      this.useSkill(best && effMult(best) >= normEff ? best.id : 'normal');
     } catch (e) { console.error(e); this.stopAuto('', true); }
   },
 

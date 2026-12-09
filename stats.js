@@ -24,9 +24,47 @@ TuTien.Stats = {
     return Math.max(1, Math.floor((R.baseKeep == null ? 1 : R.baseKeep) + this.daoVan(s).keepArts));
   },
 
+  _cacheKey: null,
+  _cacheVal: null,
+  invalidate() { this._cacheKey = null; this._cacheVal = null; },
+
+  _buildCacheKey(s) {
+    const cg = TuTien.Time ? TuTien.Time.getCanhGio() : null;
+    const mp = TuTien.Time ? TuTien.Time.getMoonPhase() : null;
+    const inVein = (TuTien.World && TuTien.World.inVein) ? 1 : 0;
+    const eq = s.equipped || {};
+    const oe = s.ownedEquip || {};
+    let eqKey = '';
+    for (const k in eq) {
+      const id = eq[k];
+      if (!id) continue;
+      const o = oe[id];
+      eqKey += k + ':' + id + '@' + (o ? o.lv : 0) + '[' + (o && Array.isArray(o.sockets) ? o.sockets.join(',') : '') + '];';
+    }
+    let artKey = '';
+    for (const k in (s.arts || {})) if (s.arts[k]) artKey += k + ':' + s.arts[k] + ',';
+    let dvKey = '';
+    for (const k in (s.daoVanLv || {})) if (s.daoVanLv[k]) dvKey += k + ':' + s.daoVanLv[k] + ',';
+    const nt = s.natalTreasure || {};
+    const cp = s.companions || {};
+    const ab = s.caveAbode || {};
+    const cu = s.custom || {};
+    return [
+      s.realmIdx, s.rootIdx, s.talentId, s.titleId, s.placeId, s.element,
+      s.comprehension, s.karma, s.breakBonus, s.isMeditating ? 1 : 0,
+      s.activePet || '', s.activeFormation || '', s.sect || '', s.sectContribution || 0,
+      nt.id || '', nt.lv || 0, cp.active || '', (cp.affinity && cp.active ? cp.affinity[cp.active] || 0 : 0),
+      ab.spirit || 0, cu.xpMult || 1, cu.godMode ? 1 : 0,
+      inVein, cg ? cg.name : '', mp ? (mp.isFull ? 1 : 0) : 0,
+      eqKey, artKey, dvKey
+    ].join('|');
+  },
+
   getDerived() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
+    const cKey = this._buildCacheKey(s);
+    if (cKey === this._cacheKey && this._cacheVal) return this._cacheVal;
     const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
     const root = D.ROOT_QUALITIES[s.rootIdx] || D.ROOT_QUALITIES[0];
     const talent = D.TALENTS.find(t => t.id === s.talentId) || D.TALENTS[0];
@@ -189,9 +227,12 @@ TuTien.Stats = {
     const rawBreakRate = nxt.baseRate + root.rateBonus + (s.comprehension * 0.25) + (talent.breakBonus || 0) + s.breakBonus + dao.breakFlat - s.karma;
     const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
 
-    return {
+    const res = {
       realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate, veinMult, natalSkill,
       nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
     };
+    this._cacheKey = cKey;
+    this._cacheVal = res;
+    return res;
   }
 };
