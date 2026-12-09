@@ -124,9 +124,9 @@ TuTien.Scene3D = {
       const h = containerEl.clientHeight || 300;
 
       this.scene = new THREE.Scene();
-      this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.024);
+      this.scene.fog = new THREE.FogExp2(0x1a2350, 0.017);
 
-      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 75);
+      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 180);
       this.updateCameraPos();
 
       this.renderer = new THREE.WebGLRenderer({ antialias: this.pixelCap() > 1, alpha: true, powerPreference: 'high-performance' });
@@ -136,7 +136,7 @@ TuTien.Scene3D = {
       containerEl.appendChild(this.renderer.domElement);
 
       // Ánh sáng tiên hiệp nâng cấp: HemisphereLight + DirectionalLight cân bằng theo từng theme
-      this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x10b981, 1.15);
+      this.hemiLight = new THREE.HemisphereLight(0xa9bcff, 0x1b9a86, 1.15);
       this.scene.add(this.hemiLight);
 
       this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
@@ -151,7 +151,7 @@ TuTien.Scene3D = {
       rimLight.position.set(-2.5, 2.5, -2.5);
       this.scene.add(rimLight);
 
-      const underLight = new THREE.PointLight(0x38bdf8, 1.0, 10);
+      const underLight = new THREE.PointLight(0x8b5cf6, 1.1, 12);
       underLight.position.set(0, 0.4, 1.5);
       this.playerLight = underLight;
       this.scene.add(underLight);
@@ -404,16 +404,16 @@ TuTien.Scene3D = {
     const grp = new THREE.Group(); grp.userData.noShadow = true;
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o));
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), std(0x0b1820));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), std(0x0d1233));
     this.decor = { floor: floor.material, rings: [], leaf: null, lamps: [], glows: [] };
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; grp.add(floor);
-    [[3.35, 3.42, 6, 0xeab308, 0.45], [4.1, 4.15, 48, 0x10b981, 0.4]].forEach(([a, b, n, c, o]) => {
+    [[3.35, 3.42, 6, 0xffc94a, 0.5], [4.1, 4.15, 48, 0x3ff0c8, 0.45]].forEach(([a, b, n, c, o]) => {
       const r = new THREE.Mesh(new THREE.RingGeometry(a, b, n), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide }));
       r.rotation.x = -Math.PI / 2; r.position.y = 0.02; grp.add(r); this.decor.rings.push(r.material);
     });
-    const tile = std(0x1d3646, { metalness: 0.2, roughness: 0.6 });
+    const tile = std(0x232b5c, { metalness: 0.2, roughness: 0.6 });
     for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283, t = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.05, 6), tile); t.position.set(Math.cos(a) * 2.45, 0.035, Math.sin(a) * 2.45); t.rotation.y = a; grp.add(t); }
-    const bam = std(0x1f7a52), node = std(0x14573a), rock = std(0x22384a, { flatShading: true });
+    const bam = std(0x1f7a52), node = std(0x14573a), rock = std(0x2a3270, { flatShading: true });
     this.decor.leaf = bam;
     for (let i = 0; i < 12; i++) {
       const a = rnd() * 6.283, d = 4.7 + rnd() * 1.1, h = 2.6 + rnd() * 1.8, st = new THREE.Group();
@@ -485,7 +485,7 @@ TuTien.Scene3D = {
     const kmap = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }, held = {};
     const recalc = () => { let x = 0, y = 0; for (const c in held) { x += kmap[c][0]; y += kmap[c][1]; } this.keys.x = x; this.keys.y = y; };
     this._kd = e => {
-      if (!kmap[e.code] || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      if (!kmap[e.code] || TuTien.isTyping(e)) return;
       held[e.code] = 1; recalc(); e.preventDefault();
     };
     this._ku = e => { if (held[e.code]) { delete held[e.code]; recalc(); } };
@@ -518,13 +518,13 @@ TuTien.Scene3D = {
   buildStage() {
     // Bệ đá ngọc bát giác
     const baseGeo = new THREE.CylinderGeometry(1.45, 1.65, 0.22, 8);
-    const baseMat = new THREE.MeshStandardMaterial({ color: 0x132632, roughness: 0.45, metalness: 0.35 });
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x171c4a, roughness: 0.45, metalness: 0.35 });
     const base = new THREE.Mesh(baseGeo, baseMat);
     base.position.y = 0.05;
     this.scene.add(base);
 
     const rimGeo = new THREE.TorusGeometry(1.46, 0.035, 8, 32);
-    const rimMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0xffc94a });
     const rim = new THREE.Mesh(rimGeo, rimMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.16;
@@ -532,14 +532,14 @@ TuTien.Scene3D = {
 
     // Hào quang xoay dưới chân
     const auraGeo = new THREE.RingGeometry(1.55, 1.68, 36);
-    const auraMat = new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+    const auraMat = new THREE.MeshBasicMaterial({ color: 0x3ff0c8, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
     this.auraRing = new THREE.Mesh(auraGeo, auraMat);
     this.auraRing.rotation.x = -Math.PI / 2;
     this.auraRing.position.y = 0.03;
     this.scene.add(this.auraRing);
 
     const auraGeo2 = new THREE.RingGeometry(1.85, 1.92, 6);
-    const auraMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
+    const auraMat2 = new THREE.MeshBasicMaterial({ color: 0x9a5cf5, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
     this.auraRing2 = new THREE.Mesh(auraGeo2, auraMat2);
     this.auraRing2.rotation.x = -Math.PI / 2;
     this.auraRing2.position.y = 0.02;
@@ -557,7 +557,7 @@ TuTien.Scene3D = {
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x34d399, size: 0.075, transparent: true, opacity: 0.85 });
+    const pMat = new THREE.PointsMaterial({ color: 0x6ff7e0, size: 0.075, transparent: true, opacity: 0.85 });
     this.particles = new THREE.Points(pGeo, pMat);
     this.scene.add(this.particles);
     this.buildDecor();
@@ -1067,7 +1067,7 @@ TuTien.Fx4D = {
     gr.rotation.x = -Math.PI / 2; gr.position.y = 0.04; gr.receiveShadow = true; gr.visible = this.shadowOn; sn.add(gr);
 
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b1a23 }), new THREE.MeshBasicMaterial({ color: 0x102733 })];
+    this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b0f2e }), new THREE.MeshBasicMaterial({ color: 0x141a48 })];
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * 6.283 + rnd() * 0.2, d = 17 + rnd() * 9, h = 5 + rnd() * 9, r = 2.6 + rnd() * 3;
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), this.mtn[i % 2]);
@@ -1117,11 +1117,11 @@ TuTien.Fx4D = {
     const h = this.hour(), k = Math.max(0, Math.min(1, (Math.sin((h - 6) * Math.PI / 12) + 0.25) / 1.25));
     const dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18), Math.abs(h - 6)) / 1.8);
     const W = this.W[this.weather] || this.W.clear, c = this._c || (this._c = { a: new THREE.Color(), b: new THREE.Color() });
-    c.a.setHex(0x1e293b).lerp(c.b.setHex(0x7dd3fc), k).lerp(c.b.setHex(0xc2410c), dusk * 0.45);
-    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.024 + W.fog;
-    if (this.key) { this.key.intensity = this.keyI * (0.75 + 0.35 * k); this.key.color.setHex(0xcfe3ff).lerp(c.b.setHex(0xfffbeb), k).lerp(c.b.setHex(0xfde047), dusk * 0.65); }
+    c.a.setHex(0x141a48).lerp(c.b.setHex(0x93aaff), k).lerp(c.b.setHex(0xe0607e), dusk * 0.45);
+    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.017 + W.fog;
+    if (this.key) { this.key.intensity = this.keyI * (0.75 + 0.35 * k); this.key.color.setHex(0xb9c8ff).lerp(c.b.setHex(0xfffbeb), k).lerp(c.b.setHex(0xfde047), dusk * 0.65); }
     if (this.amb) this.amb.intensity = this.ambI * (0.85 + 0.25 * k);
-    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x38bdf8 : 0x7dd3fc).lerp(c.b.setHex(0x78350f), dusk * 0.5));
+    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x4a58c8 : 0x6d7fe0).lerp(c.b.setHex(0x7a2f6e), dusk * 0.5));
     this.stars.material.opacity = (1 - k) * 0.9;
     const day = h >= 6 && h < 18, a = ((day ? h - 6 : h >= 18 ? h - 18 : h + 6) / 12) * Math.PI;
     this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5, -16); this.orb.scale.setScalar(day ? 8 : 5);

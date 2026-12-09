@@ -146,3 +146,8 @@ Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.j
 - **Thú Triều**: mỗi 6–8 phút (chỉ đếm khi đang đi trong khu, dừng khi đang đánh) có Thú Triều 90 giây: 12 quái đổ ra từ cổng và đuổi cả khu (chậm hơn người chơi, ngự kiếm thì không đuổi được), thắng thì linh thạch gấp đôi, biểu ngữ đếm ngược ở giữa sân khấu. Hết giờ hoặc đổi khu thì quái còn lại biến mất; hạ cả 12 thì kết thúc sớm.
 - **15 thành tựu cho khu rộng**: hái thuốc 100 và 1.000 lần, đào quặng 100 và 500 lần, hạ 100 và 500 quái lang thang, qua cổng 50 lần, ngự kiếm 10 phút, đứng liền 30 giây trong Đầm Độc, dùng 20 và 100 điểm bất ngờ, hạ 1 và 10 thủ lĩnh, hạ cả 12 quái trong một Thú Triều, hạ 100 quái Thú Triều. Thay cho "khám phá hết 1 khu" (chưa có sương mù khám phá). Bộ đếm mới nằm trong `stats` (`herbs`, `mines`, `wanderKills`, `gates`, `flyTime`, `poisonBest`, `poiUsed`, `bossKills`, `tideClears`, `tideKills`) và đặt lại khi Luân Hồi như các bộ đếm cũ.
 - `Combat.startDungeon` có thêm tham số thứ tư `meta` (`{ src }`); trận có `src` là `tide` thì linh thạch x2, thắng thì gọi `World.onWin`.
+
+
+## Bản 5.0: màu và không gian
+- Bảng màu mới theo ảnh minh họa: đêm sao tím lam, ngọc quang, kim bát quái, lửa lò đan; mỗi địa điểm một sắc riêng (bảng PLACE_THEMES trong data.js).
+- Khu rộng hơn: bán kính 36 đến 60 (AREA trong world.js), vật thể, quái, điểm hái thuốc, đào quặng, vùng nguy hiểm tăng theo diện tích; sương mỏng hơn, tầm nhìn xa hơn.

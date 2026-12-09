@@ -249,41 +249,30 @@ TuTien.Systems = {
     TuTien.UI.renderAll();
   },
 
-  craftPill(recipeId) {
+  craftPill(recipeId, times = 1) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const rec = D.ALCHEMY_RECIPES.find(r => r.id === recipeId);
     if (!rec) return;
-    const stats = TuTien.Stats.getDerived();
-
-    if (!s.custom.godMode) {
-      if (s.realmIdx < rec.minRealm) {
-        TuTien.UI.toast(`Cần đạt ${D.REALMS[rec.minRealm].name}!`, 'rose');
-        return;
-      }
-      if (s.stones < rec.stoneCost) {
-        TuTien.UI.toast(`Thiếu ${rec.stoneCost} Linh thạch!`, 'rose');
-        return;
-      }
-      for (const [mat, qty] of Object.entries(rec.req)) {
-        if ((s.bag[mat] || 0) < qty) {
-          TuTien.UI.toast(`Thiếu ${D.ITEMS[mat].name}!`, 'rose');
-          return;
-        }
-      }
-      s.stones -= rec.stoneCost;
-      for (const [mat, qty] of Object.entries(rec.req)) s.bag[mat] -= qty;
-    }
-
+    const stats = TuTien.Stats.getDerived(), god = s.custom.godMode;
+    if (!god && s.realmIdx < rec.minRealm) { TuTien.UI.toast(`Cần đạt ${D.REALMS[rec.minRealm].name}!`, 'rose'); return; }
     const abodeAlch = ((s.caveAbode && s.caveAbode.alchemy) || 0) * 3;
     const rate = Math.min(99, rec.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0) + abodeAlch);
-    if (s.custom.godMode || Math.random() * 100 <= rate) {
-      s.bag[rec.output] = (s.bag[rec.output] || 0) + 1;
-      s.stats.crafts = (s.stats.crafts || 0) + 1;
-      TuTien.UI.toast(`Luyện thành công ${D.ITEMS[rec.output].name}!`, 'emerald');
-    } else {
-      TuTien.UI.toast('Luyện đan thất bại!', 'rose');
+    const max = god ? Math.min(10, times === 'all' ? 10 : times) : (times === 'all' ? 999 : Math.max(1, times | 0));
+    let ok = 0, fail = 0;
+    for (let i = 0; i < max; i++) {
+      if (!god) {
+        if (s.stones < rec.stoneCost) { if (!i) { TuTien.UI.toast(`Thiếu ${rec.stoneCost} Linh thạch!`, 'rose'); return; } break; }
+        const miss = Object.entries(rec.req).find(([m, q]) => (s.bag[m] || 0) < q);
+        if (miss) { if (!i) { TuTien.UI.toast(`Thiếu ${D.ITEMS[miss[0]].name}!`, 'rose'); return; } break; }
+        s.stones -= rec.stoneCost;
+        for (const [m, q] of Object.entries(rec.req)) s.bag[m] -= q;
+      }
+      if (god || Math.random() * 100 <= rate) { s.bag[rec.output] = (s.bag[rec.output] || 0) + 1; s.stats.crafts = (s.stats.crafts || 0) + 1; ok++; } else fail++;
     }
+    const nm = D.ITEMS[rec.output].name;
+    if (ok + fail === 1) TuTien.UI.toast(ok ? `Luyện thành công ${nm}!` : 'Luyện đan thất bại!', ok ? 'emerald' : 'rose');
+    else TuTien.UI.toast(`Luyện ${ok + fail} lần: ${ok} thành công${fail ? `, ${fail} thất bại` : ''} (+${ok} ${nm})`, ok ? 'emerald' : 'rose');
     TuTien.State.save();
     TuTien.UI.renderAll();
   },

@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Vạn Cổ Tu Tiên Lộ 3D</title>
-  <meta name="theme-color" content="#070c10" />
+  <meta name="theme-color" content="#070a1f" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
 /* ==========================================================================
-   Vạn Cổ Tu Tiên Lộ 3D: giao diện "Mực · Ngọc · Kim · Chu Sa" (bản 1.8.0)
+   Vạn Cổ Tu Tiên Lộ 3D: giao diện "Đêm Sao · Tử Môn · Ngọc Quang · Kim Bát Quái" (bản 5.0)
    - Nền mực đêm, chữ giấy dó, điểm nhấn vàng kim, ngọc bích, chu sa, thanh lam, tử khí.
    - Màu nằm ở :root. Khối "BẢNG MÀU TAILWIND" cuối tệp đổi các class màu Tailwind
      (slate, amber, emerald, rose, sky, cyan, purple, teal, indigo, yellow) sang bảng màu này,
@@ -18,62 +18,62 @@
   color-scheme: dark;
 
   /* Mực: nền */
-  --ink-950: #05090c;
-  --ink-900: #070c10;
-  --ink-850: #0a1217;
-  --ink-800: #0e181e;
-  --line: #1f3a42;
-  --line-soft: #1a2e37;
+  --ink-950: #050719;
+  --ink-900: #070a1f;
+  --ink-850: #0b1030;
+  --ink-800: #121842;
+  --line: #2c3a78;
+  --line-soft: #222c60;
 
   /* Giấy: chữ */
   --paper: #efe8d4;
-  --mist: #9fb0ac;
-  --mist-dim: #7b9193;
+  --mist: #a9b4d6;
+  --mist-dim: #7f89b5;
 
   /* Kim: vàng cổ, dùng cho nút chính, đột phá, khung quan trọng */
-  --gold-200: #f1dc97;
-  --gold-300: #ecce72;
-  --gold-400: #e0b64e;
-  --gold-500: #cf9c34;
-  --gold-600: #aa7b25;
-  --gold-700: #85601f;
+  --gold-200: #ffe9a6;
+  --gold-300: #ffdc7a;
+  --gold-400: #ffc94a;
+  --gold-500: #f0a92a;
+  --gold-600: #c0801f;
+  --gold-700: #915d1a;
 
   /* Ngọc: tu luyện, hồi phục, thành công */
-  --jade-200: #a2e7cd;
-  --jade-300: #76dbb6;
-  --jade-400: #4cc9a0;
-  --jade-500: #2eaf86;
-  --jade-600: #1f8f6d;
-  --jade-700: #176f55;
-  --jade-900: #0d3a30;
-  --jade-950: #082520;
+  --jade-200: #b4fbe6;
+  --jade-300: #7af5cf;
+  --jade-400: #3fe8b8;
+  --jade-500: #1fd1a0;
+  --jade-600: #12a883;
+  --jade-700: #0e8467;
+  --jade-900: #0b3a3e;
+  --jade-950: #072a30;
 
   /* Chu sa: sinh lực, nguy hiểm, Tâm ma */
-  --cin-300: #eea198;
-  --cin-400: #e57c70;
-  --cin-500: #d4503f;
-  --cin-600: #b33a2d;
-  --cin-700: #8f2c23;
-  --cin-950: #2d0e0b;
+  --cin-300: #ffb598;
+  --cin-400: #ff8a5c;
+  --cin-500: #f2552c;
+  --cin-600: #cc3a1e;
+  --cin-700: #99290f;
+  --cin-950: #2e0f0a;
 
   /* Thanh lam: linh lực, hệ Thủy */
-  --azure-300: #8cc4ee;
-  --azure-400: #5eaee6;
-  --azure-500: #3b92d4;
-  --azure-600: #2b74b0;
-  --azure-700: #1f5a8c;
-  --azure-950: #0b2236;
+  --azure-300: #9ec8ff;
+  --azure-400: #6aa8ff;
+  --azure-500: #4a82f0;
+  --azure-600: #3a63c8;
+  --azure-700: #2b4aa0;
+  --azure-950: #0b1740;
 
   /* Tử khí: ngộ đạo, thần thông */
-  --violet-300: #c7b2f2;
-  --violet-400: #a98af0;
-  --violet-500: #8a63e0;
-  --violet-600: #6e45c4;
-  --violet-700: #55349b;
+  --violet-300: #dcc8ff;
+  --violet-400: #b98bff;
+  --violet-500: #9a5cf5;
+  --violet-600: #7b3fe0;
+  --violet-700: #5a2cb8;
 
   /* Tên cũ, giữ lại để mã cũ còn dùng được */
   --bg-deep: var(--ink-900);
-  --bg-card: rgba(14, 26, 32, 0.94);
+  --bg-card: rgba(18, 24, 66, 0.94);
   --border-jade: var(--line);
   --gold: var(--gold-400);
   --jade: var(--jade-500);
@@ -94,7 +94,7 @@ body {
 }
 
 ::selection {
-  background: rgba(207, 156, 52, 0.35);
+  background: rgba(240, 169, 42, 0.35);
   color: #fff;
 }
 
@@ -109,8 +109,8 @@ body {
   height: 100dvh;
   overflow: hidden;
   background:
-    radial-gradient(130% 52% at 50% -6%, rgba(31, 143, 109, 0.17) 0%, rgba(31, 143, 109, 0) 62%),
-    linear-gradient(180deg, #070c10 0%, #0a1419 100%);
+    radial-gradient(70% 30% at 12% 30%, rgba(154, 92, 245, 0.18) 0%, rgba(154, 92, 245, 0) 70%), radial-gradient(60% 28% at 92% 64%, rgba(18, 168, 131, 0.14) 0%, rgba(18, 168, 131, 0) 70%), radial-gradient(130% 52% at 50% -6%, rgba(74, 130, 240, 0.20) 0%, rgba(74, 130, 240, 0) 62%),
+    linear-gradient(180deg, #070a1f 0%, #0d1236 100%);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -128,8 +128,8 @@ body {
 }
 
 .gold-border {
-  border-color: rgba(207, 156, 52, 0.42);
-  box-shadow: inset 0 1px 0 rgba(236, 206, 114, 0.1), 0 6px 18px -10px rgba(0, 0, 0, 0.75);
+  border-color: rgba(240, 169, 42, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 122, 0.1), 0 6px 18px -10px rgba(0, 0, 0, 0.75);
 }
 
 /* Tiêu đề mục: viên ngọc thoi nhỏ đứng trước, cùng màu chữ */
@@ -147,22 +147,22 @@ body {
 
 /* ---------- Đầu trang và thanh tab ---------- */
 .app-shell > header {
-  box-shadow: 0 1px 0 rgba(207, 156, 52, 0.14), 0 10px 20px -16px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 1px 0 rgba(240, 169, 42, 0.14), 0 10px 20px -16px rgba(0, 0, 0, 0.9);
 }
 
 #hdr-hp-bar, #hdr-mp-bar, #hdr-xp-bar, #main-xp-bar {
   transition: width 0.35s ease;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
-#hdr-hp-bar { background-image: linear-gradient(90deg, #8f2c23, #d4503f 62%, #ee7f6e); }
+#hdr-hp-bar { background-image: linear-gradient(90deg, #99290f, #f2552c 62%, #ee7f6e); }
 #hdr-mp-bar { background-image: linear-gradient(90deg, #0284c7, #38bdf8 62%, #bae6fd); box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
-#hdr-xp-bar { background-image: linear-gradient(90deg, #176f55, #2eaf86 58%, #8fe9c8); }
-#main-xp-bar { background-image: linear-gradient(90deg, #176f55, #2eaf86 58%, #8fe9c8); }
-#hdr-xp-bar.is-full, #main-xp-bar.is-full { background-image: linear-gradient(90deg, #aa7b25, #e0b64e 55%, #f2d887); }
+#hdr-xp-bar { background-image: linear-gradient(90deg, #0e8467, #1fd1a0 58%, #8fe9c8); }
+#main-xp-bar { background-image: linear-gradient(90deg, #0e8467, #1fd1a0 58%, #8fe9c8); }
+#hdr-xp-bar.is-full, #main-xp-bar.is-full { background-image: linear-gradient(90deg, #c0801f, #ffc94a 55%, #ffe6a0); }
 
 nav.fixed {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
-  background-image: linear-gradient(180deg, rgba(12, 22, 28, 0.97), rgba(5, 9, 12, 0.99));
+  background-image: linear-gradient(180deg, rgba(12, 22, 28, 0.97), rgba(5, 7, 25, 0.99));
   box-shadow: 0 -10px 24px -14px rgba(0, 0, 0, 0.9);
 }
 
@@ -174,11 +174,11 @@ nav.fixed {
 }
 .nav-btn.is-active {
   color: var(--gold-300);
-  background-image: linear-gradient(180deg, rgba(207, 156, 52, 0.17), rgba(207, 156, 52, 0.04));
-  border-color: rgba(207, 156, 52, 0.38);
+  background-image: linear-gradient(180deg, rgba(240, 169, 42, 0.17), rgba(240, 169, 42, 0.04));
+  border-color: rgba(240, 169, 42, 0.38);
 }
 .nav-btn.is-active .han {
-  text-shadow: 0 0 10px rgba(236, 206, 114, 0.55);
+  text-shadow: 0 0 10px rgba(255, 220, 122, 0.55);
 }
 /* Chấm đỏ: có việc chờ làm ở tab đó (đột phá được, có thưởng chờ nhận) */
 .nav-btn[data-dot="1"]::after {
@@ -191,7 +191,7 @@ nav.fixed {
   border-radius: 50%;
   background: var(--cin-500);
   border: 1.5px solid var(--ink-900);
-  box-shadow: 0 0 8px rgba(229, 124, 112, 0.85);
+  box-shadow: 0 0 8px rgba(255, 138, 92, 0.85);
 }
 
 /* ---------- Sân khấu 3D ---------- */
@@ -201,8 +201,8 @@ nav.fixed {
   height: clamp(280px, 42dvh, 440px);
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(207, 156, 52, 0.4);
-  background: radial-gradient(circle at 50% 38%, #123238 0%, #0a1b21 46%, #05090c 92%);
+  border: 1px solid rgba(240, 169, 42, 0.4);
+  background: radial-gradient(circle at 50% 38%, #123238 0%, #0a1b21 46%, #050719 92%);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 8px 24px -12px rgba(0, 0, 0, 0.8);
   touch-action: none;
   user-select: none;
@@ -235,7 +235,7 @@ body.stage-compact #stage-controls button:not(#btn-3d-size) {
   padding: 6px 11px;
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.84);
-  border: 1.5px solid rgba(207, 156, 52, 0.58);
+  border: 1.5px solid rgba(240, 169, 42, 0.58);
   box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.16), 0 4px 12px rgba(0, 0, 0, 0.45);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   -webkit-backdrop-filter: blur(8px);
@@ -248,7 +248,7 @@ body.stage-compact .stage-tag {
 
 #stage-controls button {
   background: rgba(15, 23, 42, 0.84);
-  border: 1.5px solid rgba(207, 156, 52, 0.52);
+  border: 1.5px solid rgba(240, 169, 42, 0.52);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   -webkit-backdrop-filter: blur(8px);
@@ -262,8 +262,8 @@ body.stage-compact .stage-tag {
 }
 
 @keyframes auraPulse {
-  0%, 100% { box-shadow: 0 0 12px rgba(46, 175, 134, 0.25); }
-  50% { box-shadow: 0 0 24px rgba(46, 175, 134, 0.62); }
+  0%, 100% { box-shadow: 0 0 12px rgba(31, 209, 160, 0.25); }
+  50% { box-shadow: 0 0 24px rgba(31, 209, 160, 0.62); }
 }
 
 .breakthrough-glow {
@@ -271,8 +271,8 @@ body.stage-compact .stage-tag {
 }
 
 @keyframes goldGlow {
-  0%, 100% { box-shadow: 0 0 10px rgba(224, 182, 78, 0.4); }
-  50% { box-shadow: 0 0 24px rgba(236, 206, 114, 0.9); }
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 201, 74, 0.4); }
+  50% { box-shadow: 0 0 24px rgba(255, 220, 122, 0.9); }
 }
 
 .float-text {
@@ -318,16 +318,16 @@ body.stage-compact .stage-tag {
 /* 1.3.0: thanh điều khiển 4D trên sân khấu */
 .fx4d-bar { position: absolute; top: 1rem; left: 1.25rem; display: flex; gap: 6px; z-index: 5; }
 .fx4d-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.84); border: 1.5px solid rgba(146, 64, 14, 0.72); box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.15); color: #efe8d4; font-size: 10px; font-weight: 700; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.fx4d-btn.on { border-color: rgba(76, 201, 160, 0.75); color: var(--jade-300); }
+.fx4d-btn.on { border-color: rgba(63, 232, 184, 0.75); color: var(--jade-300); }
 
 /* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển */
 body.stage-full .stage-3d-wrap { height: clamp(380px, 64dvh, 640px); }
-.joy { position: absolute; left: 1.25rem; bottom: 0.9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(46, 175, 134, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(118, 219, 182, 0.45); }
-.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #a2e7cd, #176f55); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(46, 175, 134, 0.62); }
+.joy { position: absolute; left: 1.25rem; bottom: 0.9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(31, 209, 160, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(122, 245, 207, 0.45); }
+.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #b4fbe6, #0e8467); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(31, 209, 160, 0.62); }
 body.stage-compact .joy { display: none; }
 
 /* 1.5.0: nút hành động khi đứng gần điểm tương tác */
-.act-btn { position: absolute; right: 1.25rem; bottom: 0.9rem; z-index: 6; max-width: 48%; padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #f2d887, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 16px rgba(224, 182, 78, 0.45); }
+.act-btn { position: absolute; right: 1.25rem; bottom: 0.9rem; z-index: 6; max-width: 48%; padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #ffe6a0, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 16px rgba(255, 201, 74, 0.45); }
 .act-btn.cool { background-image: none; background-color: #1b2d36; color: #c3c9bd; border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
 .act-btn[hidden], body.stage-compact .act-btn { display: none; }
 
@@ -345,11 +345,11 @@ body.stage-compact .minimap { display: none; }
   padding: 4px;
   border-radius: 16px;
   background-image: linear-gradient(180deg, rgba(20, 38, 45, 0.96), rgba(11, 21, 27, 0.96));
-  border: 1px solid rgba(207, 156, 52, 0.3);
+  border: 1px solid rgba(240, 169, 42, 0.3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
   position: relative;
   z-index: 2;
-  --el: #34d399; /* màu hệ của nhân vật, JS đặt lại */
+  --el: #5ff0c4; /* màu hệ của nhân vật, JS đặt lại */
 }
 
 .qd-btn {
@@ -407,26 +407,26 @@ body.stage-compact .minimap { display: none; }
 .qd-badge:empty { display: none; }
 
 .qd-med { --qd-c: var(--jade-300); }
-.qd-med.is-on { background-image: linear-gradient(180deg, rgba(46, 175, 134, 0.28), rgba(46, 175, 134, 0.08)); border-color: rgba(76, 201, 160, 0.55); color: var(--jade-200); }
+.qd-med.is-on { background-image: linear-gradient(180deg, rgba(31, 209, 160, 0.28), rgba(31, 209, 160, 0.08)); border-color: rgba(63, 232, 184, 0.55); color: var(--jade-200); }
 .qd-tap { --qd-c: var(--el); border-color: var(--el); box-shadow: 0 0 12px -4px var(--el); color: var(--paper); }
 .qd-tap.is-full { opacity: 0.55; box-shadow: none; }
 .qd-enl { --qd-c: var(--violet-300); }
 .qd-brk { --qd-c: var(--gold-300); }
-.qd-brk .qd-badge { border-color: rgba(236, 206, 114, 0.55); color: var(--gold-200); }
+.qd-brk .qd-badge { border-color: rgba(255, 220, 122, 0.55); color: var(--gold-200); }
 .qd-brk.is-ready {
-  background-image: linear-gradient(180deg, #f2d887 0%, #d6a63c 52%, #ad7d25 100%);
+  background-image: linear-gradient(180deg, #ffe6a0 0%, #d6a63c 52%, #ad7d25 100%);
   border-color: rgba(255, 236, 170, 0.7);
   color: #1d1405;
   animation: goldGlow 1.5s infinite ease-in-out;
 }
 .qd-brk.is-ready .qd-ic { color: #1d1405; }
 .qd-brk.is-ready .qd-badge { background: #1d1405; border-color: #1d1405; color: var(--gold-200); }
-.qd-demon { --qd-c: var(--cin-300); border-color: rgba(229, 124, 112, 0.5); background-image: linear-gradient(180deg, rgba(212, 80, 63, 0.24), rgba(212, 80, 63, 0.06)); }
-.qd-demon .qd-badge { border-color: rgba(229, 124, 112, 0.7); color: var(--cin-300); }
+.qd-demon { --qd-c: var(--cin-300); border-color: rgba(255, 138, 92, 0.5); background-image: linear-gradient(180deg, rgba(242, 85, 44, 0.24), rgba(242, 85, 44, 0.06)); }
+.qd-demon .qd-badge { border-color: rgba(255, 138, 92, 0.7); color: var(--cin-300); }
 .qd-hp { --qd-c: var(--cin-400); }
 .qd-mp { --qd-c: var(--azure-400); }
-.qd-hp .qd-badge { border-color: rgba(229, 124, 112, 0.6); }
-.qd-mp .qd-badge { border-color: rgba(94, 174, 230, 0.6); }
+.qd-hp .qd-badge { border-color: rgba(255, 138, 92, 0.6); }
+.qd-mp .qd-badge { border-color: rgba(106, 168, 255, 0.6); }
 .qd-btn.is-empty { opacity: 0.5; }
 .qd-btn.is-empty .qd-badge { color: var(--cin-300); }
 
@@ -447,7 +447,7 @@ body button.bg-sky-600, body button.bg-sky-700 {
 }
 body button.bg-amber-500 {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 236, 170, 0.25), 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -6px rgba(207, 156, 52, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 236, 170, 0.25), 0 1px 2px rgba(0, 0, 0, 0.5), 0 5px 12px -6px rgba(240, 169, 42, 0.65);
 }
 body button.bg-emerald-600, body button.bg-emerald-700, body button.bg-rose-600 { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
 body button.bg-slate-700, body button.bg-slate-800 { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
@@ -459,7 +459,7 @@ body button.bg-slate-700, body button.bg-slate-800 { box-shadow: inset 0 1px 0 r
   background-color: #1a7a5e;
   background-image: linear-gradient(180deg, #2aa283 0%, #1a7a5e 52%, #125642 100%);
   border-color: rgba(160, 235, 205, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px rgba(46, 175, 134, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px rgba(31, 209, 160, 0.75);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 .btn-violet-lg {
@@ -467,15 +467,15 @@ body button.bg-slate-700, body button.bg-slate-800 { box-shadow: inset 0 1px 0 r
   background-color: #5b46b8;
   background-image: linear-gradient(180deg, #7a62d6 0%, #5b46b8 52%, #42338f 100%);
   border-color: rgba(210, 196, 250, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px rgba(138, 99, 224, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px rgba(154, 92, 245, 0.75);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 .btn-gold-lg {
   color: #1d1405;
-  background-color: #cf9c34;
-  background-image: linear-gradient(180deg, #f2d887 0%, #d6a63c 50%, #ad7d25 100%);
+  background-color: #f0a92a;
+  background-image: linear-gradient(180deg, #ffe6a0 0%, #d6a63c 50%, #ad7d25 100%);
   border-color: rgba(255, 236, 170, 0.65);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 14px -8px rgba(207, 156, 52, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 14px -8px rgba(240, 169, 42, 0.8);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
@@ -483,7 +483,7 @@ body button.bg-slate-700, body button.bg-slate-800 { box-shadow: inset 0 1px 0 r
 body input:focus, body select:focus, body textarea:focus {
   outline: none;
   border-color: var(--gold-500);
-  box-shadow: 0 0 0 2px rgba(207, 156, 52, 0.25);
+  box-shadow: 0 0 0 2px rgba(240, 169, 42, 0.25);
 }
 input[type="range"] { accent-color: var(--gold-500); }
 input[type="checkbox"] { accent-color: var(--jade-500); }
@@ -505,150 +505,150 @@ input[type="checkbox"] { accent-color: var(--jade-500); }
    Tiền tố "body" nâng độ ưu tiên để luôn thắng CSS Tailwind (CDN hay bản build) dù tải trước hay sau.
    Muốn đổi tông cả game: sửa mã hex ở đây (hoặc xem bảng đối chiếu trong README).
    ========================================================================== */
-body .bg-amber-200{background-color:#f1dc97}
-body .bg-amber-300{background-color:#ecce72}
-body .bg-amber-400{background-color:#e0b64e}
-body .hover\:bg-amber-400:hover{background-color:#e0b64e}
-body .bg-amber-500{background-color:#cf9c34}
-body .bg-amber-500\/20{background-color:rgba(207,156,52,.2)}
-body .bg-amber-600{background-color:#aa7b25}
-body .bg-amber-950\/35{background-color:rgba(36,26,11,.35)}
-body .bg-amber-950\/60{background-color:rgba(36,26,11,.6)}
-body .bg-amber-950\/95{background-color:rgba(36,26,11,.95)}
+body .bg-amber-200{background-color:#ffe9a6}
+body .bg-amber-300{background-color:#ffdc7a}
+body .bg-amber-400{background-color:#ffc94a}
+body .hover\:bg-amber-400:hover{background-color:#ffc94a}
+body .bg-amber-500{background-color:#f0a92a}
+body .bg-amber-500\/20{background-color:rgba(240, 169, 42,.2)}
+body .bg-amber-600{background-color:#c0801f}
+body .bg-amber-950\/35{background-color:rgba(36, 26, 11,.35)}
+body .bg-amber-950\/60{background-color:rgba(36, 26, 11,.6)}
+body .bg-amber-950\/95{background-color:rgba(36, 26, 11,.95)}
 body .bg-cyan-300{background-color:#86dde6}
 body .bg-cyan-600{background-color:#19819a}
 body .bg-cyan-700{background-color:#146a80}
-body .bg-emerald-300{background-color:#76dbb6}
-body .bg-emerald-400{background-color:#4cc9a0}
-body .bg-emerald-500{background-color:#2eaf86}
-body .bg-emerald-600{background-color:#1f8f6d}
-body .bg-emerald-700{background-color:#176f55}
-body .bg-emerald-950{background-color:#082520}
-body .bg-emerald-950\/50{background-color:rgba(8,37,32,.5)}
-body .bg-emerald-950\/60{background-color:rgba(8,37,32,.6)}
-body .bg-emerald-950\/95{background-color:rgba(8,37,32,.95)}
-body .bg-purple-300{background-color:#c7b2f2}
-body .bg-purple-400{background-color:#a98af0}
-body .bg-purple-500{background-color:#8a63e0}
-body .bg-rose-300{background-color:#eea198}
-body .bg-rose-400{background-color:#e57c70}
-body .bg-rose-500{background-color:#d4503f}
-body .bg-rose-600{background-color:#b33a2d}
-body .bg-rose-950{background-color:#2d0e0b}
-body .bg-rose-950\/60{background-color:rgba(45,14,11,.6)}
-body .bg-rose-950\/70{background-color:rgba(45,14,11,.7)}
-body .bg-rose-950\/95{background-color:rgba(45,14,11,.95)}
-body .bg-sky-300{background-color:#8cc4ee}
-body .bg-sky-400{background-color:#5eaee6}
-body .bg-sky-500{background-color:#3b92d4}
-body .bg-sky-600{background-color:#2b74b0}
-body .bg-sky-700{background-color:#1f5a8c}
-body .bg-sky-950\/60{background-color:rgba(11,34,54,.6)}
-body .bg-sky-950\/95{background-color:rgba(11,34,54,.95)}
+body .bg-emerald-300{background-color:#7af5cf}
+body .bg-emerald-400{background-color:#3fe8b8}
+body .bg-emerald-500{background-color:#1fd1a0}
+body .bg-emerald-600{background-color:#12a883}
+body .bg-emerald-700{background-color:#0e8467}
+body .bg-emerald-950{background-color:#072a30}
+body .bg-emerald-950\/50{background-color:rgba(7, 42, 48,.5)}
+body .bg-emerald-950\/60{background-color:rgba(7, 42, 48,.6)}
+body .bg-emerald-950\/95{background-color:rgba(7, 42, 48,.95)}
+body .bg-purple-300{background-color:#dcc8ff}
+body .bg-purple-400{background-color:#b98bff}
+body .bg-purple-500{background-color:#9a5cf5}
+body .bg-rose-300{background-color:#ffb598}
+body .bg-rose-400{background-color:#ff8a5c}
+body .bg-rose-500{background-color:#f2552c}
+body .bg-rose-600{background-color:#cc3a1e}
+body .bg-rose-950{background-color:#2e0f0a}
+body .bg-rose-950\/60{background-color:rgba(46, 15, 10,.6)}
+body .bg-rose-950\/70{background-color:rgba(46, 15, 10,.7)}
+body .bg-rose-950\/95{background-color:rgba(46, 15, 10,.95)}
+body .bg-sky-300{background-color:#9ec8ff}
+body .bg-sky-400{background-color:#6aa8ff}
+body .bg-sky-500{background-color:#4a82f0}
+body .bg-sky-600{background-color:#3a63c8}
+body .bg-sky-700{background-color:#2b4aa0}
+body .bg-sky-950\/60{background-color:rgba(11, 23, 64,.6)}
+body .bg-sky-950\/95{background-color:rgba(11, 23, 64,.95)}
 body .bg-slate-300{background-color:#c3c9bd}
-body .bg-slate-400{background-color:#9fb0ac}
-body .bg-slate-500{background-color:#7b9193}
+body .bg-slate-400{background-color:#a9b4d6}
+body .bg-slate-500{background-color:#7f89b5}
 body .bg-slate-700{background-color:#2f4650}
 body .bg-slate-800{background-color:#1b2d36}
-body .bg-slate-800\/80{background-color:rgba(27,45,54,.8)}
-body .bg-slate-900\/40{background-color:rgba(17,31,38,.4)}
-body .bg-yellow-950\/60{background-color:rgba(39,24,8,.6)}
-body .text-amber-200{color:#f1dc97}
-body .text-amber-300{color:#ecce72}
-body .text-amber-400{color:#e0b64e}
-body .text-amber-500{color:#cf9c34}
-body .text-amber-600{color:#aa7b25}
+body .bg-slate-800\/80{background-color:rgba(27, 45, 54,.8)}
+body .bg-slate-900\/40{background-color:rgba(17, 31, 38,.4)}
+body .bg-yellow-950\/60{background-color:rgba(39, 24, 8,.6)}
+body .text-amber-200{color:#ffe9a6}
+body .text-amber-300{color:#ffdc7a}
+body .text-amber-400{color:#ffc94a}
+body .text-amber-500{color:#f0a92a}
+body .text-amber-600{color:#c0801f}
 body .text-cyan-300{color:#86dde6}
 body .text-cyan-600{color:#19819a}
 body .text-cyan-700{color:#146a80}
-body .text-emerald-200{color:#a2e7cd}
-body .text-emerald-300{color:#76dbb6}
-body .text-emerald-400{color:#4cc9a0}
-body .text-emerald-500{color:#2eaf86}
-body .text-emerald-600{color:#1f8f6d}
-body .text-emerald-700{color:#176f55}
-body .text-purple-300{color:#c7b2f2}
-body .text-purple-400{color:#a98af0}
-body .text-purple-500{color:#8a63e0}
+body .text-emerald-200{color:#b4fbe6}
+body .text-emerald-300{color:#7af5cf}
+body .text-emerald-400{color:#3fe8b8}
+body .text-emerald-500{color:#1fd1a0}
+body .text-emerald-600{color:#12a883}
+body .text-emerald-700{color:#0e8467}
+body .text-purple-300{color:#dcc8ff}
+body .text-purple-400{color:#b98bff}
+body .text-purple-500{color:#9a5cf5}
 body .text-rose-200{color:#f4c3bd}
-body .text-rose-300{color:#eea198}
-body .text-rose-400{color:#e57c70}
-body .text-rose-500{color:#d4503f}
-body .text-rose-600{color:#b33a2d}
+body .text-rose-300{color:#ffb598}
+body .text-rose-400{color:#ff8a5c}
+body .text-rose-500{color:#f2552c}
+body .text-rose-600{color:#cc3a1e}
 body .text-sky-200{color:#b4d9f4}
-body .text-sky-300{color:#8cc4ee}
-body .text-sky-400{color:#5eaee6}
-body .text-sky-500{color:#3b92d4}
-body .text-sky-600{color:#2b74b0}
+body .text-sky-300{color:#9ec8ff}
+body .text-sky-400{color:#6aa8ff}
+body .text-sky-500{color:#4a82f0}
+body .text-sky-600{color:#3a63c8}
 body .text-slate-100{color:#efe8d4}
 body .text-slate-200{color:#e0dac6}
 body .hover\:text-slate-200:hover{color:#e0dac6}
 body .text-slate-300{color:#c3c9bd}
-body .text-slate-400{color:#9fb0ac}
-body .text-slate-500{color:#7b9193}
+body .text-slate-400{color:#a9b4d6}
+body .text-slate-500{color:#7f89b5}
 body .text-slate-600{color:#526a6f}
 body .text-slate-700{color:#2f4650}
 body .text-slate-800{color:#1b2d36}
 body .text-slate-950{color:#1d1405}
 body .text-yellow-400{color:#dba05a}
-body .border-amber-200{border-color:#f1dc97}
-body .border-amber-300{border-color:#ecce72}
-body .border-amber-400{border-color:#e0b64e}
-body .border-amber-500{border-color:#cf9c34}
-body .border-amber-500\/30{border-color:rgba(207,156,52,.3)}
-body .border-amber-500\/40{border-color:rgba(207,156,52,.4)}
-body .border-amber-500\/50{border-color:rgba(207,156,52,.5)}
-body .border-amber-500\/60{border-color:rgba(207,156,52,.6)}
-body .border-amber-600{border-color:#aa7b25}
+body .border-amber-200{border-color:#ffe9a6}
+body .border-amber-300{border-color:#ffdc7a}
+body .border-amber-400{border-color:#ffc94a}
+body .border-amber-500{border-color:#f0a92a}
+body .border-amber-500\/30{border-color:rgba(240, 169, 42,.3)}
+body .border-amber-500\/40{border-color:rgba(240, 169, 42,.4)}
+body .border-amber-500\/50{border-color:rgba(240, 169, 42,.5)}
+body .border-amber-500\/60{border-color:rgba(240, 169, 42,.6)}
+body .border-amber-600{border-color:#c0801f}
 body .border-cyan-300{border-color:#86dde6}
 body .border-cyan-600{border-color:#19819a}
 body .border-cyan-700{border-color:#146a80}
-body .border-emerald-300{border-color:#76dbb6}
-body .border-emerald-400{border-color:#4cc9a0}
-body .border-emerald-500{border-color:#2eaf86}
-body .border-emerald-500\/50{border-color:rgba(46,175,134,.5)}
-body .border-emerald-500\/60{border-color:rgba(46,175,134,.6)}
-body .border-emerald-500\/70{border-color:rgba(46,175,134,.7)}
-body .border-emerald-600{border-color:#1f8f6d}
-body .border-emerald-600\/50{border-color:rgba(31,143,109,.5)}
-body .border-emerald-700{border-color:#176f55}
-body .border-emerald-900\/50{border-color:rgba(13,58,48,.5)}
-body .border-purple-300{border-color:#c7b2f2}
-body .border-purple-400{border-color:#a98af0}
-body .border-purple-500{border-color:#8a63e0}
-body .border-rose-300{border-color:#eea198}
-body .border-rose-400{border-color:#e57c70}
-body .border-rose-500{border-color:#d4503f}
-body .border-rose-500\/40{border-color:rgba(212,80,63,.4)}
-body .border-rose-500\/50{border-color:rgba(212,80,63,.5)}
-body .border-rose-500\/60{border-color:rgba(212,80,63,.6)}
-body .border-rose-600{border-color:#b33a2d}
-body .border-rose-700\/50{border-color:rgba(143,44,35,.5)}
-body .border-rose-900\/50{border-color:rgba(74,24,20,.5)}
-body .border-sky-300{border-color:#8cc4ee}
-body .border-sky-400{border-color:#5eaee6}
-body .border-sky-500{border-color:#3b92d4}
-body .border-sky-500\/50{border-color:rgba(59,146,212,.5)}
-body .border-sky-500\/60{border-color:rgba(59,146,212,.6)}
-body .border-sky-600{border-color:#2b74b0}
+body .border-emerald-300{border-color:#7af5cf}
+body .border-emerald-400{border-color:#3fe8b8}
+body .border-emerald-500{border-color:#1fd1a0}
+body .border-emerald-500\/50{border-color:rgba(31, 209, 160,.5)}
+body .border-emerald-500\/60{border-color:rgba(31, 209, 160,.6)}
+body .border-emerald-500\/70{border-color:rgba(31, 209, 160,.7)}
+body .border-emerald-600{border-color:#12a883}
+body .border-emerald-600\/50{border-color:rgba(18, 168, 131,.5)}
+body .border-emerald-700{border-color:#0e8467}
+body .border-emerald-900\/50{border-color:rgba(11, 58, 62,.5)}
+body .border-purple-300{border-color:#dcc8ff}
+body .border-purple-400{border-color:#b98bff}
+body .border-purple-500{border-color:#9a5cf5}
+body .border-rose-300{border-color:#ffb598}
+body .border-rose-400{border-color:#ff8a5c}
+body .border-rose-500{border-color:#f2552c}
+body .border-rose-500\/40{border-color:rgba(242, 85, 44,.4)}
+body .border-rose-500\/50{border-color:rgba(242, 85, 44,.5)}
+body .border-rose-500\/60{border-color:rgba(242, 85, 44,.6)}
+body .border-rose-600{border-color:#cc3a1e}
+body .border-rose-700\/50{border-color:rgba(153, 41, 15,.5)}
+body .border-rose-900\/50{border-color:rgba(74, 24, 20,.5)}
+body .border-sky-300{border-color:#9ec8ff}
+body .border-sky-400{border-color:#6aa8ff}
+body .border-sky-500{border-color:#4a82f0}
+body .border-sky-500\/50{border-color:rgba(74, 130, 240,.5)}
+body .border-sky-500\/60{border-color:rgba(74, 130, 240,.6)}
+body .border-sky-600{border-color:#3a63c8}
 body .border-slate-300{border-color:#c3c9bd}
-body .border-slate-400{border-color:#9fb0ac}
-body .border-slate-500{border-color:#7b9193}
+body .border-slate-400{border-color:#a9b4d6}
+body .border-slate-500{border-color:#7f89b5}
 body .border-slate-600{border-color:#526a6f}
 body .border-slate-700{border-color:#2f4650}
 body .border-slate-800{border-color:#1b2d36}
-body .border-yellow-600\/50{border-color:rgba(154,100,40,.5)}
-body .from-amber-500{--tw-gradient-from:#cf9c34 var(--tw-gradient-from-position);--tw-gradient-to:rgba(207,156,52,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
-body .from-emerald-600{--tw-gradient-from:#1f8f6d var(--tw-gradient-from-position);--tw-gradient-to:rgba(31,143,109,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
-body .from-emerald-700{--tw-gradient-from:#176f55 var(--tw-gradient-from-position);--tw-gradient-to:rgba(23,111,85,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
-body .from-sky-700{--tw-gradient-from:#1f5a8c var(--tw-gradient-from-position);--tw-gradient-to:rgba(31,90,140,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
-body .via-teal-400{--tw-gradient-to:rgba(70,203,189,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#46cbbd var(--tw-gradient-via-position),var(--tw-gradient-to)}
+body .border-yellow-600\/50{border-color:rgba(154, 100, 40,.5)}
+body .from-amber-500{--tw-gradient-from:#f0a92a var(--tw-gradient-from-position);--tw-gradient-to:rgba(240, 169, 42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .from-emerald-600{--tw-gradient-from:#12a883 var(--tw-gradient-from-position);--tw-gradient-to:rgba(18, 168, 131,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .from-emerald-700{--tw-gradient-from:#0e8467 var(--tw-gradient-from-position);--tw-gradient-to:rgba(14, 132, 103,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .from-sky-700{--tw-gradient-from:#2b4aa0 var(--tw-gradient-from-position);--tw-gradient-to:rgba(43, 74, 160,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+body .via-teal-400{--tw-gradient-to:rgba(70, 203, 189,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#46cbbd var(--tw-gradient-via-position),var(--tw-gradient-to)}
 body .to-cyan-300{--tw-gradient-to:#86dde6 var(--tw-gradient-to-position)}
 body .to-indigo-600{--tw-gradient-to:#5b46b8 var(--tw-gradient-to-position)}
 body .to-teal-600{--tw-gradient-to:#1b8f8a var(--tw-gradient-to-position)}
 body .to-yellow-400{--tw-gradient-to:#dba05a var(--tw-gradient-to-position)}
-body .border-\[\#1d313f\]{border-color:#1a2e37}
-body .border-\[\#243b4a\]{border-color:#1f3a42}
+body .border-\[\#262f66\]{border-color:#222c60}
+body .border-\[\#2c3a78\]{border-color:#2c3a78}
 
 
 /* 1.10.0: nút Ngự kiếm phi hành cạnh cần điều khiển */
@@ -664,9 +664,9 @@ body.stage-compact .tide-banner { display: none; }
 
 /* 2.0: Viền gỗ/vàng kim, tùy chỉnh điều khiển & chế độ chụp ảnh */
 .jade-card { border: 1.5px solid rgba(146, 64, 14, 0.65); box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.12), 0 8px 20px -10px rgba(0, 0, 0, 0.8); }
-.jade-card.gold-border { border-color: rgba(207, 156, 52, 0.72); }
-.joy { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.88); transform-origin: bottom left; background: radial-gradient(circle, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.82)); border: 1.5px solid rgba(207, 156, 52, 0.62); }
-.fly-btn { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.9); border-color: rgba(207, 156, 52, 0.65); background: rgba(15, 23, 42, 0.86); }
+.jade-card.gold-border { border-color: rgba(240, 169, 42, 0.72); }
+.joy { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.88); transform-origin: bottom left; background: radial-gradient(circle, rgba(31, 209, 160, 0.22), rgba(15, 23, 42, 0.82)); border: 1.5px solid rgba(240, 169, 42, 0.62); }
+.fly-btn { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.9); border-color: rgba(240, 169, 42, 0.65); background: rgba(15, 23, 42, 0.86); }
 .act-btn { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.96); transform-origin: bottom right; border: 1.5px solid rgba(253, 224, 71, 0.8); }
 
 body.ctrl-left .joy { left: auto; right: 1.25rem; transform-origin: bottom right; }
@@ -680,7 +680,19 @@ body.photo-mode .joy, body.photo-mode .fly-btn, body.photo-mode .act-btn, body.p
 }
 body.photo-mode #stage-wrap { flex: 1; padding: 8px; }
 body.photo-mode .stage-3d-wrap { height: calc(100dvh - 16px) !important; }
-.photo-bar { position: absolute; bottom: 1.25rem; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 0.5rem; padding: 0.45rem 0.65rem; border-radius: 12px; background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(207, 156, 52, 0.7); }
+.photo-bar { position: absolute; bottom: 1.25rem; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 0.5rem; padding: 0.45rem 0.65rem; border-radius: 12px; background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(240, 169, 42, 0.7); }
+
+/* ---------- Màn hình rộng (PC / máy tính bảng ngang): 2 cột ---------- */
+@media (min-width: 900px) and (min-height: 520px) {
+  .app-shell { max-width: min(1280px, 100vw); display: grid; grid-template-columns: minmax(380px, 1.05fr) minmax(420px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .app-shell > header { grid-column: 1 / -1; grid-row: 1; }
+  .app-shell > #stage-wrap { grid-column: 1; grid-row: 2; align-self: start; }
+  .app-shell > #quick-dock { grid-column: 1; grid-row: 3; }
+  .app-shell > #main-content { grid-column: 2; grid-row: 2; padding-bottom: 0.75rem; }
+  .app-shell > nav { grid-column: 2; grid-row: 3; position: static !important; transform: none !important; max-width: none !important; width: auto !important; left: auto !important; bottom: auto !important; }
+  .app-shell .stage-3d-wrap { height: clamp(300px, calc(100dvh - 230px), 720px); }
+  body.stage-compact .stage-3d-wrap { height: 140px; }
+}
 
 /* Bản một file: vừa khít màn hình điện thoại, tránh tai thỏ */
 :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -691,9 +703,9 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 </head>
-<body class="bg-[#070c10] text-slate-200">
+<body class="bg-[#070a1f] text-slate-200">
   <div class="app-shell">
-    <header class="sticky top-0 z-20 bg-[#070c10]/95 backdrop-blur border-b border-[#243b4a] px-3 py-2">
+    <header class="sticky top-0 z-20 bg-[#070a1f]/95 backdrop-blur border-b border-[#2c3a78] px-3 py-2">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -762,7 +774,7 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 
     <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-24 space-y-3"></main>
 
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070c10]/95 backdrop-blur border-t border-[#243b4a] px-1 py-1.5 grid grid-cols-7 gap-0.5">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-1.5 grid grid-cols-7 gap-0.5">
       <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
         <span class="han text-base leading-none">修</span><span class="text-[9px] mt-0.5">Tu Luyện</span>
       </button>
@@ -1208,11 +1220,11 @@ TuTien.DATA = {
   /* Cảnh theo địa điểm (khớp id của PLACES): màu nền đá, vòng trận, trúc, đèn, màu trời (CSS, đỉnh và chân),
      màu sương và núi xa, và bộ trang trí riêng (decor: village | sect | spirit | immortal | void). */
   PLACE_THEMES: {
-    thon:    { preset: 'green_day',     floor: 0x1e3a2f, rings: [0x10b981, 0x2dd4bf], leaf: 0x10b981, petal: 0xf472b6, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xfbbf24, sky: ['#38bdf8', '#e0f2fe'], fog: 0xbae6fd, fogD: 0.022, hemi: [0xe0f2fe, 0x10b981, 1.15], sun: [0xfffbeb, 1.55], mtn: [0x7dd3fc, 0x38bdf8], decor: 'village' },
-    tongmon: { preset: 'sunset_temple', floor: 0x1e293b, rings: [0xfde047, 0xe11d48], leaf: 0xe11d48, petal: 0xe11d48, stream: 0x94a3b8, bridge: 0x1e293b, moss: 0x78350f, glow: 0xfde047, sky: ['#c2410c', '#fde047'], fog: 0x94a3b8, fogD: 0.026, hemi: [0xfde047, 0x1e293b, 1.1],  sun: [0xfde047, 1.65], mtn: [0x78350f, 0x92400e], decor: 'sect' },
-    linhson: { preset: 'green_day',     floor: 0x1b3b2b, rings: [0x84cc16, 0x2dd4bf], leaf: 0x10b981, petal: 0xf472b6, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xfde047, sky: ['#38bdf8', '#e0f2fe'], fog: 0xbae6fd, fogD: 0.022, hemi: [0xe0f2fe, 0x10b981, 1.2],  sun: [0xfffbeb, 1.6],  mtn: [0x7dd3fc, 0x38bdf8], decor: 'spirit' },
-    tientri: { preset: 'sunset_temple', floor: 0x1e293b, rings: [0xfde047, 0xe11d48], leaf: 0xe11d48, petal: 0xe11d48, stream: 0x94a3b8, bridge: 0x1e293b, moss: 0x78350f, glow: 0xfde047, sky: ['#c2410c', '#fde047'], fog: 0x94a3b8, fogD: 0.026, hemi: [0xfde047, 0x1e293b, 1.15], sun: [0xfde047, 1.7],  mtn: [0x78350f, 0x92400e], decor: 'immortal' },
-    hukhong: { preset: 'void',          floor: 0x151332, rings: [0xa855f7, 0x38bdf8], leaf: 0x6366f1, petal: 0xc4b5fd, stream: 0x4f46e5, bridge: 0x312e81, moss: 0x8b5cf6, glow: 0xc4b5fd, sky: ['#312e81', '#0f172a'], fog: 0x312e81, fogD: 0.025, hemi: [0xc4b5fd, 0x1e1b4b, 1.05], sun: [0xe0e7ff, 1.4],  mtn: [0x312e81, 0x4338ca], decor: 'void' }
+    thon:    { preset: 'green_day',     floor: 0x12303a, rings: [0x3ff0c8, 0x8b5cf6], leaf: 0x2ee6b0, petal: 0x9ff5d4, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xffd36a, sky: ['#0a1236', '#24407a'], fog: 0x1b2a58, fogD: 0.017, hemi: [0xa9bcff, 0x1b9a86, 1.1], sun: [0xc9d6ff, 1.3], mtn: [0x1a2460, 0x2a3480], decor: 'village' },
+    tongmon: { preset: 'sunset_temple', floor: 0x261a3a, rings: [0xffc94a, 0xff6a3d], leaf: 0xff6a3d, petal: 0xffb26b, stream: 0x94a3b8, bridge: 0x1e293b, moss: 0x78350f, glow: 0xffb347, sky: ['#1a1042', '#a2483a'], fog: 0x3b2452, fogD: 0.018, hemi: [0xffc98a, 0x2a1848, 1.05],  sun: [0xffd18c, 1.5], mtn: [0x2b1a50, 0x552a58], decor: 'sect' },
+    linhson: { preset: 'green_day',     floor: 0x0f2e3a, rings: [0x3ff0c8, 0x7a8cff], leaf: 0x2ee6b0, petal: 0x8ff7e4, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0x6ff7e0, sky: ['#06143a', '#0f5a66'], fog: 0x123a52, fogD: 0.016, hemi: [0xa8f5ff, 0x147a6a, 1.15],  sun: [0xdff7ff, 1.4],  mtn: [0x0f3a58, 0x16626e], decor: 'spirit' },
+    tientri: { preset: 'sunset_temple', floor: 0x2a1f4a, rings: [0xffd25a, 0xe879f9], leaf: 0xc084fc, petal: 0xf0abfc, stream: 0x94a3b8, bridge: 0x1e293b, moss: 0x78350f, glow: 0xffd25a, sky: ['#2a1a62', '#b27ad0'], fog: 0x4a3a80, fogD: 0.017, hemi: [0xe6d4ff, 0x3b2a7a, 1.1], sun: [0xffe9a8, 1.55],  mtn: [0x3b2a80, 0x5f3c9a], decor: 'immortal' },
+    hukhong: { preset: 'void',          floor: 0x150f3a, rings: [0xb06bff, 0x38e0ff], leaf: 0x9a5cf5, petal: 0xd8b4fe, stream: 0x4f46e5, bridge: 0x312e81, moss: 0x8b5cf6, glow: 0xd8b4fe, sky: ['#1c0c4a', '#05031a'], fog: 0x2a1566, fogD: 0.016, hemi: [0xc4b5fd, 0x241055, 1.05], sun: [0xe9e0ff, 1.4],  mtn: [0x2a1a74, 0x4a2aa8], decor: 'void' }
   },
 
   /* 1.6.0: Luân Hồi. Hết thọ nguyên: nhận Đạo Vận = (cảnh giới đạt được + 1) ^ gainPow, giữ lại baseKeep công pháp (+ bonus dv_keep). */
@@ -1338,6 +1350,11 @@ TuTien.Mods = {
 
 </script>
   <script>
+window.TuTien = window.TuTien || {};
+TuTien.isTyping = e => {
+  const t = (e && e.target) || null, a = document.activeElement, bad = x => !!x && (/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName || '') || x.isContentEditable);
+  return bad(t) || bad(a);
+};
 window.TuTien = window.TuTien || {};
 
 TuTien.State = {
@@ -2079,9 +2096,9 @@ TuTien.Scene3D = {
       const h = containerEl.clientHeight || 300;
 
       this.scene = new THREE.Scene();
-      this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.024);
+      this.scene.fog = new THREE.FogExp2(0x1a2350, 0.017);
 
-      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 75);
+      this.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 180);
       this.updateCameraPos();
 
       this.renderer = new THREE.WebGLRenderer({ antialias: this.pixelCap() > 1, alpha: true, powerPreference: 'high-performance' });
@@ -2091,7 +2108,7 @@ TuTien.Scene3D = {
       containerEl.appendChild(this.renderer.domElement);
 
       // Ánh sáng tiên hiệp nâng cấp: HemisphereLight + DirectionalLight cân bằng theo từng theme
-      this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x10b981, 1.15);
+      this.hemiLight = new THREE.HemisphereLight(0xa9bcff, 0x1b9a86, 1.15);
       this.scene.add(this.hemiLight);
 
       this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
@@ -2106,7 +2123,7 @@ TuTien.Scene3D = {
       rimLight.position.set(-2.5, 2.5, -2.5);
       this.scene.add(rimLight);
 
-      const underLight = new THREE.PointLight(0x38bdf8, 1.0, 10);
+      const underLight = new THREE.PointLight(0x8b5cf6, 1.1, 12);
       underLight.position.set(0, 0.4, 1.5);
       this.playerLight = underLight;
       this.scene.add(underLight);
@@ -2359,16 +2376,16 @@ TuTien.Scene3D = {
     const grp = new THREE.Group(); grp.userData.noShadow = true;
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o));
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), std(0x0b1820));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), std(0x0d1233));
     this.decor = { floor: floor.material, rings: [], leaf: null, lamps: [], glows: [] };
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; grp.add(floor);
-    [[3.35, 3.42, 6, 0xeab308, 0.45], [4.1, 4.15, 48, 0x10b981, 0.4]].forEach(([a, b, n, c, o]) => {
+    [[3.35, 3.42, 6, 0xffc94a, 0.5], [4.1, 4.15, 48, 0x3ff0c8, 0.45]].forEach(([a, b, n, c, o]) => {
       const r = new THREE.Mesh(new THREE.RingGeometry(a, b, n), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide }));
       r.rotation.x = -Math.PI / 2; r.position.y = 0.02; grp.add(r); this.decor.rings.push(r.material);
     });
-    const tile = std(0x1d3646, { metalness: 0.2, roughness: 0.6 });
+    const tile = std(0x232b5c, { metalness: 0.2, roughness: 0.6 });
     for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283, t = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.05, 6), tile); t.position.set(Math.cos(a) * 2.45, 0.035, Math.sin(a) * 2.45); t.rotation.y = a; grp.add(t); }
-    const bam = std(0x1f7a52), node = std(0x14573a), rock = std(0x22384a, { flatShading: true });
+    const bam = std(0x1f7a52), node = std(0x14573a), rock = std(0x2a3270, { flatShading: true });
     this.decor.leaf = bam;
     for (let i = 0; i < 12; i++) {
       const a = rnd() * 6.283, d = 4.7 + rnd() * 1.1, h = 2.6 + rnd() * 1.8, st = new THREE.Group();
@@ -2440,7 +2457,7 @@ TuTien.Scene3D = {
     const kmap = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }, held = {};
     const recalc = () => { let x = 0, y = 0; for (const c in held) { x += kmap[c][0]; y += kmap[c][1]; } this.keys.x = x; this.keys.y = y; };
     this._kd = e => {
-      if (!kmap[e.code] || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      if (!kmap[e.code] || TuTien.isTyping(e)) return;
       held[e.code] = 1; recalc(); e.preventDefault();
     };
     this._ku = e => { if (held[e.code]) { delete held[e.code]; recalc(); } };
@@ -2473,13 +2490,13 @@ TuTien.Scene3D = {
   buildStage() {
     // Bệ đá ngọc bát giác
     const baseGeo = new THREE.CylinderGeometry(1.45, 1.65, 0.22, 8);
-    const baseMat = new THREE.MeshStandardMaterial({ color: 0x132632, roughness: 0.45, metalness: 0.35 });
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x171c4a, roughness: 0.45, metalness: 0.35 });
     const base = new THREE.Mesh(baseGeo, baseMat);
     base.position.y = 0.05;
     this.scene.add(base);
 
     const rimGeo = new THREE.TorusGeometry(1.46, 0.035, 8, 32);
-    const rimMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0xffc94a });
     const rim = new THREE.Mesh(rimGeo, rimMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.16;
@@ -2487,14 +2504,14 @@ TuTien.Scene3D = {
 
     // Hào quang xoay dưới chân
     const auraGeo = new THREE.RingGeometry(1.55, 1.68, 36);
-    const auraMat = new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+    const auraMat = new THREE.MeshBasicMaterial({ color: 0x3ff0c8, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
     this.auraRing = new THREE.Mesh(auraGeo, auraMat);
     this.auraRing.rotation.x = -Math.PI / 2;
     this.auraRing.position.y = 0.03;
     this.scene.add(this.auraRing);
 
     const auraGeo2 = new THREE.RingGeometry(1.85, 1.92, 6);
-    const auraMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
+    const auraMat2 = new THREE.MeshBasicMaterial({ color: 0x9a5cf5, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
     this.auraRing2 = new THREE.Mesh(auraGeo2, auraMat2);
     this.auraRing2.rotation.x = -Math.PI / 2;
     this.auraRing2.position.y = 0.02;
@@ -2512,7 +2529,7 @@ TuTien.Scene3D = {
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x34d399, size: 0.075, transparent: true, opacity: 0.85 });
+    const pMat = new THREE.PointsMaterial({ color: 0x6ff7e0, size: 0.075, transparent: true, opacity: 0.85 });
     this.particles = new THREE.Points(pGeo, pMat);
     this.scene.add(this.particles);
     this.buildDecor();
@@ -3022,7 +3039,7 @@ TuTien.Fx4D = {
     gr.rotation.x = -Math.PI / 2; gr.position.y = 0.04; gr.receiveShadow = true; gr.visible = this.shadowOn; sn.add(gr);
 
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b1a23 }), new THREE.MeshBasicMaterial({ color: 0x102733 })];
+    this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b0f2e }), new THREE.MeshBasicMaterial({ color: 0x141a48 })];
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * 6.283 + rnd() * 0.2, d = 17 + rnd() * 9, h = 5 + rnd() * 9, r = 2.6 + rnd() * 3;
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), this.mtn[i % 2]);
@@ -3072,11 +3089,11 @@ TuTien.Fx4D = {
     const h = this.hour(), k = Math.max(0, Math.min(1, (Math.sin((h - 6) * Math.PI / 12) + 0.25) / 1.25));
     const dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18), Math.abs(h - 6)) / 1.8);
     const W = this.W[this.weather] || this.W.clear, c = this._c || (this._c = { a: new THREE.Color(), b: new THREE.Color() });
-    c.a.setHex(0x1e293b).lerp(c.b.setHex(0x7dd3fc), k).lerp(c.b.setHex(0xc2410c), dusk * 0.45);
-    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.024 + W.fog;
-    if (this.key) { this.key.intensity = this.keyI * (0.75 + 0.35 * k); this.key.color.setHex(0xcfe3ff).lerp(c.b.setHex(0xfffbeb), k).lerp(c.b.setHex(0xfde047), dusk * 0.65); }
+    c.a.setHex(0x141a48).lerp(c.b.setHex(0x93aaff), k).lerp(c.b.setHex(0xe0607e), dusk * 0.45);
+    S.scene.fog.color.copy(c.a); S.scene.fog.density = 0.017 + W.fog;
+    if (this.key) { this.key.intensity = this.keyI * (0.75 + 0.35 * k); this.key.color.setHex(0xb9c8ff).lerp(c.b.setHex(0xfffbeb), k).lerp(c.b.setHex(0xfde047), dusk * 0.65); }
     if (this.amb) this.amb.intensity = this.ambI * (0.85 + 0.25 * k);
-    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x38bdf8 : 0x7dd3fc).lerp(c.b.setHex(0x78350f), dusk * 0.5));
+    this.mtn.forEach((m, i) => m.color.setHex(i ? 0x4a58c8 : 0x6d7fe0).lerp(c.b.setHex(0x7a2f6e), dusk * 0.5));
     this.stars.material.opacity = (1 - k) * 0.9;
     const day = h >= 6 && h < 18, a = ((day ? h - 6 : h >= 18 ? h - 18 : h + 6) / 12) * Math.PI;
     this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5, -16); this.orb.scale.setScalar(day ? 8 : 5);
@@ -3185,14 +3202,14 @@ window.TuTien = window.TuTien || {};
    bí cảnh khu riêng 3 đợt, sự kiện ngẫu nhiên, Thiên Kiếp 9 đợt sét né vòng đỏ. */
 TuTien.World = {
   FALLBACK: {
-    preset: 'green_day', floor: 0x1e3a2f, rings: [0x10b981, 0x2dd4bf], leaf: 0x10b981,
-    petal: 0xf472b6, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xfbbf24,
-    sky: ['#38bdf8', '#e0f2fe'], fog: 0xbae6fd, fogD: 0.022,
-    hemi: [0xe0f2fe, 0x10b981, 1.15], sun: [0xfffbeb, 1.55], mtn: [0x7dd3fc, 0x38bdf8], decor: 'village'
+    preset: 'green_day', floor: 0x12303a, rings: [0x3ff0c8, 0x8b5cf6], leaf: 0x2ee6b0,
+    petal: 0x9ff5d4, stream: 0x2dd4bf, bridge: 0x92400e, moss: 0x84cc16, glow: 0xffd36a,
+    sky: ['#0a1236', '#24407a'], fog: 0x1b2a58, fogD: 0.017,
+    hemi: [0xa9bcff, 0x1b9a86, 1.1], sun: [0xc9d6ff, 1.3], mtn: [0x1a2460, 0x2a3480], decor: 'village'
   },
   items: [], grp: null, near: null, btn: null, S: null, theme: null, decorGrp: {}, _anim: null, _place: null, _tick: 0, _kd: null,
 
-  AREA: { base: 22, step: 2 },
+  AREA: { base: 36, step: 6 },
   FLY: { speed: 1.8, cost: 2, minMp: 10 },
   EXTRA: {
     linhson: [['moc_linh_chi', 0.06], ['bang_phach_tinh', 0.05]],
@@ -3240,7 +3257,7 @@ TuTien.World = {
 
       this.makeBtn(); this.makeMap(); this.makeFly(); this.makeBanner(); this.makePhotoBtn();
       this._kd = e => {
-        if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+        if (TuTien.isTyping(e)) return;
         if (e.code === 'KeyE' && this.near) this.act(this.near.sp);
         else if (e.code === 'KeyF') this.toggleFly();
       };
@@ -3373,7 +3390,7 @@ TuTien.World = {
 
       for (const it of this.items) {
         const sp = it.sp, d = Math.hypot(sp.x - p.x, sp.z - p.z);
-        it.d = d; it.root.visible = d < 28;
+        it.d = d; it.root.visible = d < 46;
         if (d >= 28) continue;
         it.lb.visible = d < 10 || !!sp.gate || !!sp.cavePortal;
         if (sp.islandOnly && !this.fly) continue; // đảo nổi chỉ tương tác khi đang ngự kiếm
@@ -3491,7 +3508,7 @@ TuTien.World = {
     const trunk = new THREE.CylinderGeometry(0.12, 0.17, 1.2, 5); trunk.translate(0, 0.6, 0);
     const rock = new THREE.DodecahedronGeometry(0.6, 0); rock.translate(0, 0.3, 0);
     const tuft = new THREE.ConeGeometry(0.16, 0.5, 4); tuft.translate(0, 0.25, 0);
-    this.sc = { leaf: mk(cone, 0x10b981, 170), trunk: mk(trunk, 0x5c3d2e, 170), rock: mk(rock, 0x84cc16, 110), tuft: mk(tuft, 0x10b981, 170) };
+    this.sc = { leaf: mk(cone, 0x2ee6b0, 420), trunk: mk(trunk, 0x5c3d2e, 420), rock: mk(rock, 0x84cc16, 270), tuft: mk(tuft, 0x2ee6b0, 440) };
 
     const bm = (c, o) => new THREE.MeshBasicMaterial(o ? { color: c, transparent: true, opacity: o, depthWrite: false } : { color: c });
     const sw = new THREE.Group(), hilt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.08), bm(0xfbbf24)); hilt.position.z = -0.55;
@@ -3546,7 +3563,7 @@ TuTien.World = {
     if (this.instance) { this.populateInstance(); return; }
 
     const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = this.AREA.base + this.AREA.step * idx;
-    this.R = R; S.MOVE_R = R;
+    this.R = R; S.MOVE_R = R; const AK = Math.min(3, Math.pow(R / 22, 1.5)), LK = Math.min(2.6, R / 22);
     if (this.tide) { this._tideIn = 240 + Math.random() * 120; this.tide = null; this.paintTide(); }
     if (this.dyn) { this.grp.remove(this.dyn); S.disposeObject3D(this.dyn); }
     this.items = this.items.filter(it => !it.dyn); this.mon = []; this.haz = []; this.obs = []; this.veins = []; this.islands = []; this.near = null; S.slip = 0;
@@ -3568,12 +3585,12 @@ TuTien.World = {
     [[-1, idx - 1], [1, idx + 1]].forEach(([side, to]) => {
       const dst = D.PLACES[to]; if (!dst) return;
       const x = side * (R - 1.8); occ.push([x, 0, 4]);
-      add({ id: 'gate_' + dst.id, name: 'Cổng → ' + dst.name, shape: 'gate', x, z: 0, color: 0xc084fc, gate: { to: dst.id, side, min: dst.minRealm } }, 90 + to);
+      add({ id: 'gate_' + dst.id, name: 'Cổng → ' + dst.name, shape: 'gate', x, z: 0, color: 0xb06bff, gate: { to: dst.id, side, min: dst.minRealm } }, 90 + to);
     });
 
     // Cửa Hang Động ở rìa (dưới Z)
     occ.push([0, R - 2.2, 3.5]);
-    add({ id: 'cave_ent_' + place.id, name: 'Cửa Hang Động', shape: 'cave', x: 0, z: R - 2.2, color: 0x38bdf8, cavePortal: true }, 97);
+    add({ id: 'cave_ent_' + place.id, name: 'Cửa Hang Động', shape: 'cave', x: 0, z: R - 2.2, color: 0x3ff0d8, cavePortal: true }, 97);
 
     // 1-2 Đảo Nổi ở rìa (chỉ lên được khi ngự kiếm)
     const islAngles = [Math.PI * 0.35, Math.PI * 1.65];
@@ -3619,7 +3636,7 @@ TuTien.World = {
 
     // Vùng nguy hiểm
     (Array.isArray(D.HAZARDS) ? D.HAZARDS : []).forEach(h => {
-      const n = Math.min(8, Math.floor(+(h && h.places && h.places[place.id]) || 0)), lo = +(h && h.r && h.r[0]) || 2, hi = Math.max(lo, +(h && h.r && h.r[1]) || lo);
+      const n = Math.min(16, Math.round(Math.floor(+(h && h.places && h.places[place.id]) || 0) * LK)), lo = +(h && h.r && h.r[0]) || 2, hi = Math.max(lo, +(h && h.r && h.r[1]) || lo);
       for (let i = 0; i < n; i++) {
         const r = lo + rnd() * (hi - lo); if (R - 3 - r < 9 + r) continue;
         const p = put(9 + r, R - 3 - r, r + 0.8); if (!p) continue;
@@ -3635,7 +3652,7 @@ TuTien.World = {
 
     // Điểm bất ngờ
     const pois = (Array.isArray(D.WORLD_POIS) ? D.WORLD_POIS : []).filter(q => q && q.id && +(q.weight && q.weight[place.id]) > 0), wsum = pois.reduce((a, q) => a + +q.weight[place.id], 0);
-    for (let i = 0, n = wsum ? 4 + Math.floor(rnd() * 3) : 0; i < n; i++) {
+    for (let i = 0, n = wsum ? Math.round((4 + Math.floor(rnd() * 3)) * LK) : 0; i < n; i++) {
       let r = rnd() * wsum, q = pois[0]; for (const c of pois) { r -= +c.weight[place.id]; if (r <= 0) { q = c; break; } }
       const p = put(9.5, R - 3, 1.6); if (!p) continue;
       add(Object.assign({}, q, { id: `${place.id}_p${i}`, poi: q.id, x: p.x, z: p.z, cd: Math.max(30, +q.cd || 1200) }), 40 + i);
@@ -3651,18 +3668,18 @@ TuTien.World = {
           bonus: (Array.isArray(t.bonus) ? t.bonus : []).concat(ext ? [{ item: ext[0], rate: ext[1], minRealm: place.minRealm }] : []) }), 20 + i);
       }
     };
-    gat(sps.find(x => x.id === 'herb'), 'h', 9, ex[0]); gat(sps.find(x => x.id === 'ore'), 'o', 6, ex[1]);
+    gat(sps.find(x => x.id === 'herb'), 'h', Math.round(9 * LK), ex[0]); gat(sps.find(x => x.id === 'ore'), 'o', Math.round(6 * LK), ex[1]);
 
     // Quái lang thang & Thủ lĩnh
     const dgs = D.DUNGEONS.filter(d => (d.recRealm || 0) <= place.minRealm + 3).slice(-2);
-    for (let i = 0; i < 7 && dgs.length; i++) { const p = put(10, R - 4, 0.5); if (p) this.spawn(dgs[i % dgs.length], p, dyn); }
+    for (let i = 0; i < Math.round(7 * LK) && dgs.length; i++) { const p = put(10, R - 4, 0.5); if (p) this.spawn(dgs[i % dgs.length], p, dyn); }
     this.dgs = dgs; this.zone = this.bs[place.id] = this.bs[place.id] || { kills: 0, up: false }; this.bossHome = put(12, R - 5, 2.2);
     if (this.zone.up) this.spawnBoss(true);
 
     // Cây, đá, cỏ
     const sc = this.sc, f = this._q, dm = new THREE.Object3D(), T = Object.assign({}, this.FALLBACK, this.themeOf(s.placeId));
     const set = (m, i, x, z, k, h, ry) => { dm.position.set(x, 0, z); dm.rotation.set(0, ry, 0); dm.scale.set(k, h, k); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); };
-    const NT = Math.round(140 * f), NR = Math.round(80 * f), NG = Math.round(160 * f);
+    const NT = Math.min(400, Math.round(140 * f * AK)), NR = Math.min(250, Math.round(80 * f * AK)), NG = Math.min(420, Math.round(160 * f * AK));
     let nt = 0, nr = 0, ng = 0;
     for (let i = 0; i < 8; i++) { const k = 1.8 + rnd() * 0.8, p = put(10, R - 4, 0.6 * k); if (!p) continue; set(sc.rock, nr++, p.x, p.z, k, k * (0.7 + rnd() * 0.4), rnd() * 6.283); this.obs.push([p.x, p.z, 0.55 * k, 1]); }
     for (let i = 0; i < 6; i++) { const k = 1.7 + rnd() * 0.5, p = put(10, R - 4, 0.7 * k); if (!p) continue; const ry = rnd() * 6.283; set(sc.leaf, nt, p.x, p.z, k, k, ry); set(sc.trunk, nt, p.x, p.z, k, k, ry); nt++; this.obs.push([p.x, p.z, 0.5 * k, 1]); }
@@ -4524,7 +4541,7 @@ TuTien.World = {
     if (first && S.hemiLight) { S.hemiLight.color.setHex(this.theme.hemi[0]); S.hemiLight.groundColor.setHex(this.theme.hemi[1]); S.hemiLight.intensity = this.theme.hemi[2]; }
     if (first && S.keyLight) { S.keyLight.color.setHex(this.theme.sun[0]); S.keyLight.intensity = this.theme.sun[1]; }
     if (first && S.scene && S.scene.fog) { S.scene.fog.color.copy(this.theme.fog); S.scene.fog.density = this.theme.fogD; }
-    if (this._mistLayer) this._mistLayer.mat.color.setHex(T.preset === 'sunset_temple' ? 0x94a3b8 : 0xe0f2fe);
+    if (this._mistLayer) this._mistLayer.mat.color.setHex(0x9fd3e6);
     if (this._petals) this._petals.mat.color.setHex(T.petal || T.leaf);
 
     if (d) {
@@ -5089,6 +5106,15 @@ TuTien.Combat = {
     else if ((el === 'kim' || el === 'tho') && !targetStatus.stun) { targetStatus.stun = 1; logs.unshift(`${targetName} bị <b>Choáng</b> (mất 1 lượt)!`); }
   },
 
+  // Hồi chiêu theo uy lực: chiêu càng mạnh càng chờ lâu (0 = không hồi).
+  skillCd(sk) { return sk.cd != null ? sk.cd : (sk.mult >= 7 ? 5 : sk.mult >= 4 ? 4 : sk.mult >= 2.3 ? 3 : sk.mult >= 1.6 ? 2 : 0); },
+  // ATB: tốc độ quái ước theo tốc độ gốc của cảnh giới (không tính trang bị) nhân hệ số riêng từng quái.
+  enemySpd(enemy, b, stats) {
+    if (enemy.spd) return enemy.spd;
+    let h = 0; for (const ch of String(enemy.name)) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    return Math.max(1, (stats.realm.spd || 10) * (0.8 + (h % 7) * 0.07) * (b.isBoss ? 1.1 : 1));
+  },
+
   useSkill(skillId) {
     const D = TuTien.DATA;
     const b = TuTien.State.activeBattle;
@@ -5121,8 +5147,11 @@ TuTien.Combat = {
       if (skillId !== 'normal') {
         const sk = D.SKILLS.find(x => x.id === skillId);
         if (!sk || sk.cat === 'bi_dong') return;
+        const cdLeft = (b.cd && b.cd[skillId]) || 0;
+        if (cdLeft > 0 && !s.custom.godMode) { TuTien.UI.toast(`${sk.name} còn hồi ${cdLeft} lượt!`, 'amber'); return; }
         if (s.mp < sk.mpCost && !s.custom.godMode) { TuTien.UI.toast(`Không đủ Linh lực (cần ${sk.mpCost})!`, 'rose'); return; }
         if (!s.custom.godMode) s.mp -= sk.mpCost;
+        const cdT = this.skillCd(sk); if (cdT) (b.cd || (b.cd = {}))[skillId] = cdT + 1;
         mult = sk.mult; skillName = sk.name; skillEl = sk.el; fxColor = sk.fxColor; fx = sk.fx || 'burst';
       } else {
         s.mp = Math.min(stats.maxMp, s.mp + Math.round(stats.maxMp * 0.08));
@@ -5178,7 +5207,12 @@ TuTien.Combat = {
       return;
     }
 
-    // Quái phản công (nếu không bị đóng băng/choáng)
+    // ATB: tỉ lệ tốc độ quái/bạn quyết định số lần quái ra đòn sau mỗi hành động của bạn (0, 1 hoặc 2)
+    b.eAtb = (b.eAtb || 0) + Math.min(2, Math.max(0.34, this.enemySpd(enemy, b, stats) / Math.max(1, stats.spd)));
+    const eActs = Math.min(2, Math.floor(b.eAtb)); b.eAtb -= eActs;
+    if (eActs === 0) b.logs.unshift(`Lượt ${b.turn}: Thân pháp nhanh hơn, ${enemy.name} chưa kịp ra đòn!`);
+    for (let ea = 0; ea < eActs; ea++) {
+    if (s.hp <= 0) break;
     let enemySkipped = false;
     if (es.freeze > 0) { es.freeze--; enemySkipped = true; b.logs.unshift(`${enemy.name} bị Đóng Băng, không thể phản công!`); }
     else if (es.stun > 0) { es.stun--; enemySkipped = true; b.logs.unshift(`${enemy.name} bị Choáng, bỏ qua lượt!`); }
@@ -5194,6 +5228,7 @@ TuTien.Combat = {
       b.logs.unshift(dodged ? `Lượt ${b.turn}: Thân pháp phiêu dật, né được đòn của ${enemy.name}!` : `Lượt ${b.turn}: ${enemy.name} phản công gây <span class="text-rose-400 font-bold">${eDmg}</span> sát thương.`);
       if (!dodged && eDmg > 0) this.applyElStatus(enemy.element, ps, 'Bạn', b.logs);
     }
+    }
 
     if (s.hp <= 0) {
       s.hp = Math.max(16, Math.round(stats.maxHp * 0.15));
@@ -5204,6 +5239,7 @@ TuTien.Combat = {
     }
 
     if (b.logs.length > 40) b.logs.length = 40;
+    if (b.cd) for (const k in b.cd) if (b.cd[k] > 0) b.cd[k]--;
     b.turn += 1;
     TuTien.State.save();
     TuTien.UI.renderAll();
@@ -5316,7 +5352,8 @@ TuTien.Combat = {
       }
       const usable = sk => sk.cat !== 'bi_dong'
         && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)
-        && (s.mp >= sk.mpCost || s.custom.godMode);
+        && (s.mp >= sk.mpCost || s.custom.godMode)
+        && !(b.cd && b.cd[sk.id] > 0);
       const best = TuTien.DATA.SKILLS.filter(usable).sort((a, c) => (c.mult || 0) - (a.mult || 0))[0];
       this.useSkill(best ? best.id : 'normal');
     } catch (e) { console.error(e); this.stopAuto('', true); }
@@ -5632,41 +5669,30 @@ TuTien.Systems = {
     TuTien.UI.renderAll();
   },
 
-  craftPill(recipeId) {
+  craftPill(recipeId, times = 1) {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const rec = D.ALCHEMY_RECIPES.find(r => r.id === recipeId);
     if (!rec) return;
-    const stats = TuTien.Stats.getDerived();
-
-    if (!s.custom.godMode) {
-      if (s.realmIdx < rec.minRealm) {
-        TuTien.UI.toast(`Cần đạt ${D.REALMS[rec.minRealm].name}!`, 'rose');
-        return;
-      }
-      if (s.stones < rec.stoneCost) {
-        TuTien.UI.toast(`Thiếu ${rec.stoneCost} Linh thạch!`, 'rose');
-        return;
-      }
-      for (const [mat, qty] of Object.entries(rec.req)) {
-        if ((s.bag[mat] || 0) < qty) {
-          TuTien.UI.toast(`Thiếu ${D.ITEMS[mat].name}!`, 'rose');
-          return;
-        }
-      }
-      s.stones -= rec.stoneCost;
-      for (const [mat, qty] of Object.entries(rec.req)) s.bag[mat] -= qty;
-    }
-
+    const stats = TuTien.Stats.getDerived(), god = s.custom.godMode;
+    if (!god && s.realmIdx < rec.minRealm) { TuTien.UI.toast(`Cần đạt ${D.REALMS[rec.minRealm].name}!`, 'rose'); return; }
     const abodeAlch = ((s.caveAbode && s.caveAbode.alchemy) || 0) * 3;
     const rate = Math.min(99, rec.baseSuccess + Math.floor(s.comprehension * 0.4) + (stats.talent.craftBonus || 0) + abodeAlch);
-    if (s.custom.godMode || Math.random() * 100 <= rate) {
-      s.bag[rec.output] = (s.bag[rec.output] || 0) + 1;
-      s.stats.crafts = (s.stats.crafts || 0) + 1;
-      TuTien.UI.toast(`Luyện thành công ${D.ITEMS[rec.output].name}!`, 'emerald');
-    } else {
-      TuTien.UI.toast('Luyện đan thất bại!', 'rose');
+    const max = god ? Math.min(10, times === 'all' ? 10 : times) : (times === 'all' ? 999 : Math.max(1, times | 0));
+    let ok = 0, fail = 0;
+    for (let i = 0; i < max; i++) {
+      if (!god) {
+        if (s.stones < rec.stoneCost) { if (!i) { TuTien.UI.toast(`Thiếu ${rec.stoneCost} Linh thạch!`, 'rose'); return; } break; }
+        const miss = Object.entries(rec.req).find(([m, q]) => (s.bag[m] || 0) < q);
+        if (miss) { if (!i) { TuTien.UI.toast(`Thiếu ${D.ITEMS[miss[0]].name}!`, 'rose'); return; } break; }
+        s.stones -= rec.stoneCost;
+        for (const [m, q] of Object.entries(rec.req)) s.bag[m] -= q;
+      }
+      if (god || Math.random() * 100 <= rate) { s.bag[rec.output] = (s.bag[rec.output] || 0) + 1; s.stats.crafts = (s.stats.crafts || 0) + 1; ok++; } else fail++;
     }
+    const nm = D.ITEMS[rec.output].name;
+    if (ok + fail === 1) TuTien.UI.toast(ok ? `Luyện thành công ${nm}!` : 'Luyện đan thất bại!', ok ? 'emerald' : 'rose');
+    else TuTien.UI.toast(`Luyện ${ok + fail} lần: ${ok} thành công${fail ? `, ${fail} thất bại` : ''} (+${ok} ${nm})`, ok ? 'emerald' : 'rose');
     TuTien.State.save();
     TuTien.UI.renderAll();
   },
@@ -5998,7 +6024,7 @@ TuTien.UI = {
     }, 2400);
   },
 
-  floatText(x, y, text, color = '#34d399') {
+  floatText(x, y, text, color = '#5ff0c4') {
     const d = document.createElement('div');
     d.className = 'float-text';
     d.textContent = text;
@@ -6114,6 +6140,7 @@ TuTien.UI = {
           </div>
         </div>
         <p class="text-[11px] text-slate-400">Khi thọ nguyên cạn, đạo hữu về Luyện Khí Tầng 1, nhận Đạo Vận theo cảnh giới đạt được và chỉ giữ lại <b class="text-amber-300">${keepN}</b> công pháp (các công pháp khác phải tu lại). Nếu hết thọ lúc này: <b class="text-amber-300">+${TuTien.Stats.daoVanGain(s.realmIdx)} Đạo Vận</b>. Bonus mua ở đây giữ vĩnh viễn qua mọi kiếp.</p>
+        ${s.realmIdx >= 12 ? `<button id="btn-early-rebirth" class="w-full py-2 rounded-lg bg-rose-900 text-rose-200 text-[11px] font-semibold">Tọa Hóa Chuyển Thế (+${Math.max(1, Math.floor(TuTien.Stats.daoVanGain(s.realmIdx) * 0.75))} Đạo Vận)</button>` : `<div class="text-[10px] text-slate-500">Tọa Hóa Chuyển Thế (Luân Hồi sớm, nhận 75% Đạo Vận) mở từ Kim Đan Sơ Kỳ.</div>`}
         <div class="space-y-1.5">
           ${(D.REBIRTH_BONUSES || []).map(b => {
             const lv = Math.min(b.maxLv, lvMap[b.id] || 0);
@@ -6121,7 +6148,7 @@ TuTien.UI = {
             const cost = TuTien.Systems.daoVanCost(b, lv);
             const can = s.custom.godMode || (s.daoVan || 0) >= cost;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-100">${this.escapeHtml(b.name)} <span class="text-emerald-400">(${lv}/${b.maxLv})</span></div>
                   <div class="text-[10px] text-slate-400">${this.escapeHtml(b.desc)}</div>
@@ -6299,7 +6326,7 @@ TuTien.UI = {
           </button>
         </div>
 
-        <div class="bg-[#070c10] rounded-xl p-2.5 border border-[#1d313f]">
+        <div class="bg-[#070a1f] rounded-xl p-2.5 border border-[#262f66]">
           <div class="flex justify-between text-[11px] mb-1">
             <span class="text-slate-400">Tu vi hiện tại</span>
             <span id="main-xp-val" class="text-emerald-300 font-semibold">${Math.floor(s.xp).toLocaleString('vi-VN')} / ${stats.realm.reqXp.toLocaleString('vi-VN')}</span>
@@ -6325,10 +6352,10 @@ TuTien.UI = {
       <section class="jade-card p-3.5">
         <h3 class="text-xs font-bold text-amber-400 uppercase mb-2">Thuộc Tính Nhân Vật</h3>
         <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Công Kích</div><div class="text-xs font-bold text-amber-300">${stats.atk.toLocaleString('vi-VN')}</div></div>
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Phòng Ngự</div><div class="text-xs font-bold text-sky-300">${stats.def.toLocaleString('vi-VN')}</div></div>
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Tốc Độ</div><div class="text-xs font-bold text-emerald-300">${stats.spd}</div></div>
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Ngộ/Cơ</div><div class="text-xs font-bold text-purple-300">${s.comprehension}/${s.luck}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Công Kích</div><div class="text-xs font-bold text-amber-300">${stats.atk.toLocaleString('vi-VN')}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Phòng Ngự</div><div class="text-xs font-bold text-sky-300">${stats.def.toLocaleString('vi-VN')}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Tốc Độ</div><div class="text-xs font-bold text-emerald-300">${stats.spd}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Ngộ/Cơ</div><div class="text-xs font-bold text-purple-300">${s.comprehension}/${s.luck}</div></div>
         </div>
       </section>
 
@@ -6349,7 +6376,7 @@ TuTien.UI = {
             const active = s.placeId === p.id;
             const unlocked = s.realmIdx >= p.minRealm || s.custom.godMode;
             return `
-              <button data-place="${p.id}" class="place-btn w-full text-left p-2.5 rounded-xl border flex justify-between items-center ${active ? 'bg-emerald-950/50 border-emerald-500/70' : unlocked ? 'bg-[#070c10] border-slate-800' : 'bg-slate-900/40 border-slate-800 opacity-50'}">
+              <button data-place="${p.id}" class="place-btn w-full text-left p-2.5 rounded-xl border flex justify-between items-center ${active ? 'bg-emerald-950/50 border-emerald-500/70' : unlocked ? 'bg-[#070a1f] border-slate-800' : 'bg-slate-900/40 border-slate-800 opacity-50'}">
                 <div>
                   <div class="text-xs font-bold text-slate-100">${p.name} <span class="text-amber-400">(x${p.mult})</span></div>
                   <div class="text-[10px] text-slate-400">${unlocked ? p.desc : `Yêu cầu: ${D.REALMS[p.minRealm].name}`}</div>
@@ -6399,7 +6426,7 @@ TuTien.UI = {
             const el = D.ELEMENTS[a.el];
             const isMax = lv >= a.maxLv;
             return `
-              <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 space-y-1.5">
+              <div class="bg-[#070a1f] p-3 rounded-xl border border-slate-800 space-y-1.5">
                 <div class="flex justify-between items-start gap-2">
                   <div>
                     <div class="text-xs font-bold text-slate-100">${a.name} <span class="text-emerald-400">(${lv}/${a.maxLv})</span></div>
@@ -6426,7 +6453,7 @@ TuTien.UI = {
           const unlocked = !sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode;
           const catMap = { chu_dong: 'Chủ Động', bi_dong: 'Bị Động', tuyet_ky: 'Tuyệt Kỹ', than_thong: 'Thần Thông' };
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${sk.name} <span class="text-[10px] text-amber-300">[${catMap[sk.cat]}]</span></div>
                 <div class="text-[11px] text-slate-400">${sk.desc}</div>
@@ -6481,7 +6508,7 @@ TuTien.UI = {
             const sockets = (owned && Array.isArray(owned.sockets)) ? owned.sockets : [];
             const maxS = tpl ? (tpl.sockets || 0) : 0;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 space-y-1">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400">${label}</div>
                 <div class="text-xs font-bold ${tpl ? 'text-amber-300' : 'text-slate-500'}">${tpl ? `${tpl.name} +${owned.lv}` : 'Chưa trang bị'}</div>
                 ${tpl && maxS > 0 ? `
@@ -6509,7 +6536,7 @@ TuTien.UI = {
             const isEq = s.equipped[eq.slot] === eq.id;
             const upCost = owned ? 40 * (owned.lv + 1) : 0;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-100">${eq.name} ${owned ? `<span class="text-amber-400">+${owned.lv}</span>` : ''} <span class="text-[10px] text-slate-400">(${eq.sockets || 0} ô ngọc)</span></div>
                   <div class="text-[10px] text-slate-400">Công +${eq.atk} · Thủ +${eq.def} · HP +${eq.hp} · Tốc +${eq.spd}</div>
@@ -6551,7 +6578,7 @@ TuTien.UI = {
           ${items.map(it => {
             const qty = s.bag[it.id] || 0;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-100">${it.name} <span class="text-cyan-300">x${qty}</span></div>
                   <div class="text-[10px] text-slate-400">${it.desc}</div>
@@ -6579,14 +6606,14 @@ TuTien.UI = {
           const lack = Object.entries(r.req).filter(([k, v]) => (s.bag[k] || 0) < v).slice(0, 2)
             .map(([k]) => `${this.escapeHtml((D.ITEMS[k] || {}).name || k)}: ${this.matSource(k)}`).join(' · ');
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-100">${r.name} <span class="text-emerald-400 text-[10px]">(${rate}%)</span></div>
                 <div class="text-[10px] text-slate-400">${reqStr} + ${r.stoneCost} Đá</div>
                 ${lack ? `<div class="text-[10px] text-sky-300">Còn thiếu → ${lack}</div>` : ''}
                 <div class="text-[10px] ${realmOk ? 'text-slate-500' : 'text-rose-400'}">Yêu cầu: ${D.REALMS[r.minRealm].name}</div>
               </div>
-              <button data-craft="${r.id}" class="craft-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>
+              <div class="shrink-0 flex flex-col gap-1 items-stretch"><button data-craft="${r.id}" data-n="1" class="craft-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>${realmOk ? `<div class="flex gap-1">${['5', '10', 'all'].map(n => `<button data-craft="${r.id}" data-n="${n}" class="craft-btn flex-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-700 text-white">${n === 'all' ? 'Hết' : '×' + n}</button>`).join('')}</div>` : ''}</div>
             </div>
           `;
         }).join('')}
@@ -6613,14 +6640,14 @@ TuTien.UI = {
             <span class="text-xs font-bold text-amber-400">${b.dungeonName}</span>
             <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${adv.label}</span>
           </div>
-          <div class="bg-[#070c10] p-2.5 rounded-xl border border-rose-900/50">
+          <div class="bg-[#070a1f] p-2.5 rounded-xl border border-rose-900/50">
             <div class="flex justify-between text-xs font-bold text-rose-300 mb-1">
               <span>${enemy.name} (${D.ELEMENTS[enemy.element].name}) ${(b.enemyStatus && b.enemyStatus.poison) ? '<span class="px-1 bg-emerald-700 text-white rounded text-[9px]">Độc</span>' : ''} ${(b.enemyStatus && b.enemyStatus.burn) ? '<span class="px-1 bg-rose-700 text-white rounded text-[9px]">Bỏng</span>' : ''} ${(b.enemyStatus && b.enemyStatus.freeze) ? '<span class="px-1 bg-sky-700 text-white rounded text-[9px]">Băng</span>' : ''} ${(b.enemyStatus && b.enemyStatus.stun) ? '<span class="px-1 bg-amber-700 text-white rounded text-[9px]">Choáng</span>' : ''}</span>
               <span>${enemy.hp.toLocaleString('vi-VN')}/${enemy.maxHp.toLocaleString('vi-VN')}</span>
             </div>
             <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-rose-500" style="width:${ePct}%"></div></div>
           </div>
-          <div class="bg-[#070c10] p-2.5 rounded-xl border border-emerald-900/50">
+          <div class="bg-[#070a1f] p-2.5 rounded-xl border border-emerald-900/50">
             <div class="flex justify-between text-xs font-bold text-emerald-300 mb-1">
               <span>${this.escapeHtml(s.name)} ${(b.playerStatus && b.playerStatus.poison) ? '<span class="px-1 bg-emerald-700 text-white rounded text-[9px]">Độc</span>' : ''} ${(b.playerStatus && b.playerStatus.burn) ? '<span class="px-1 bg-rose-700 text-white rounded text-[9px]">Bỏng</span>' : ''} ${(b.playerStatus && b.playerStatus.freeze) ? '<span class="px-1 bg-sky-700 text-white rounded text-[9px]">Băng</span>' : ''} ${(b.playerStatus && b.playerStatus.stun) ? '<span class="px-1 bg-amber-700 text-white rounded text-[9px]">Choáng</span>' : ''}</span>
               <span>HP ${Math.floor(s.hp).toLocaleString('vi-VN')}/${stats.maxHp.toLocaleString('vi-VN')} · MP ${Math.floor(s.mp).toLocaleString('vi-VN')}/${stats.maxMp.toLocaleString('vi-VN')}</span>
@@ -6631,8 +6658,8 @@ TuTien.UI = {
             <div class="grid grid-cols-2 gap-1.5">
               <button data-skill="normal" class="skill-atk-btn py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Đánh Thường (+MP)</button>
               ${D.SKILLS.filter(sk => sk.cat !== 'bi_dong' && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)).map(sk => {
-                const canCast = s.mp >= sk.mpCost || s.custom.godMode;
-                return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${sk.mpCost} MP)</button>`;
+                const cd = (b.cd && b.cd[sk.id]) || 0, canCast = (s.mp >= sk.mpCost && !cd) || s.custom.godMode;
+                return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${cd ? 'hồi ' + cd + ' lượt' : sk.mpCost + ' MP'})</button>`;
               }).join('')}
               <button id="btn-cure-status" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Giải Độc Đan (${s.bag.giai_doc_dan || 0})</button>
               <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
@@ -6648,7 +6675,7 @@ TuTien.UI = {
                 : b.victory ? `<button id="btn-battle-farm" class="col-span-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 border border-emerald-500/50">Tự Cày Từ Đây</button>` : ''}
             </div>
           `}
-          <div class="bg-[#070c10] p-2 rounded-xl border border-slate-800 max-h-32 overflow-y-auto text-[11px] space-y-1">
+          <div class="bg-[#070a1f] p-2 rounded-xl border border-slate-800 max-h-32 overflow-y-auto text-[11px] space-y-1">
             ${b.logs.map(l => `<div>${l}</div>`).join('')}
           </div>
         </section>
@@ -6659,7 +6686,7 @@ TuTien.UI = {
       <section class="jade-card p-3.5 space-y-2.5">
         <h2 class="han text-sm font-bold text-rose-400">Bí Cảnh Thí Luyện</h2>
         ${D.DUNGEONS.map(d => `
-          <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+          <div class="bg-[#070a1f] p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-100">${d.name}</div>
               <div class="text-[10px] text-slate-400">${d.desc}</div>
@@ -6698,14 +6725,14 @@ TuTien.UI = {
             </div>
             ${(dq.list || []).map(q => {
               const cur = Math.min(q.goal, Math.max(0, (s.stats[q.stat] || 0) - (q.startVal || 0)));
-              return `<div class="bg-[#070c10] p-2 rounded-lg border border-slate-800 flex justify-between items-center text-xs">
+              return `<div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800 flex justify-between items-center text-xs">
                 <div><b>${q.name}</b> (${cur}/${q.goal}) <span class="text-amber-300">+${q.stone} Đá</span></div>
                 <button data-dq="${q.id}" ${!q.claimed && cur >= q.goal ? '' : 'disabled'} class="px-2.5 py-1 rounded text-[10px] font-bold ${q.claimed ? 'bg-slate-800 text-emerald-400' : cur >= q.goal ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">${q.claimed ? 'Đã nhận' : 'Nhận'}</button>
               </div>`;
             }).join('')}
             ${wq.quest ? (() => {
               const cur = Math.min(wq.quest.goal, Math.max(0, (s.stats[wq.quest.stat] || 0) - (wq.quest.startVal || 0)));
-              return `<div class="bg-[#070c10] p-2 rounded-lg border border-purple-500/40 flex justify-between items-center text-xs">
+              return `<div class="bg-[#070a1f] p-2 rounded-lg border border-purple-500/40 flex justify-between items-center text-xs">
                 <div><b class="text-purple-300">[Tuần] ${wq.quest.name}</b> (${cur}/${wq.quest.goal}) <span class="text-amber-300">+${wq.quest.stone} Đá</span></div>
                 <button id="btn-wq-claim" ${!wq.claimed && cur >= wq.quest.goal ? '' : 'disabled'} class="px-2.5 py-1 rounded text-[10px] font-bold ${wq.claimed ? 'bg-slate-800 text-emerald-400' : cur >= wq.quest.goal ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-500'}">${wq.claimed ? 'Đã nhận' : 'Nhận'}</button>
               </div>`;
@@ -6719,7 +6746,7 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto text-[11px]">
           ${Object.entries((s.stats && s.stats.bestiary) || {}).map(([name, cnt]) => {
             const bonus = (cnt >= 10 ? 5 : 0) + (cnt >= 50 ? 5 : 0) + (cnt >= 200 ? 5 : 0);
-            return `<div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="font-bold text-slate-100 truncate">${this.escapeHtml(name)}</div><div class="text-[10px] text-amber-300">Hạ: ${cnt} · Sát thương +${bonus}%</div></div>`;
+            return `<div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="font-bold text-slate-100 truncate">${this.escapeHtml(name)}</div><div class="text-[10px] text-amber-300">Hạ: ${cnt} · Sát thương +${bonus}%</div></div>`;
           }).join('') || '<div class="text-slate-400 col-span-2">Chưa hạ yêu thú nào.</div>'}
         </div>
       </section>
@@ -6731,7 +6758,7 @@ TuTien.UI = {
           const goal = q.goal * (tier + 1);
           const cur = Math.min(goal, s.stats[q.stat] || 0);
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${q.name} (${cur}/${goal})</div>
                 <div class="text-[10px] text-slate-400">Thưởng: ${q.stone * (tier + 1)} Linh thạch + ${Math.round(q.xpPct * 100)}% Tu vi</div>
@@ -6745,7 +6772,7 @@ TuTien.UI = {
             const claimed = !!s.achievements[a.id];
             const ok = TuTien.Systems.achDone(a);
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div>
                   <div class="text-xs font-bold text-amber-300">${a.name}</div>
                   <div class="text-[10px] text-slate-400">${a.desc} (+${a.rewardStone} Đá)</div>
@@ -6772,7 +6799,7 @@ TuTien.UI = {
           const own = !!s.ownedFormations[f.id];
           const act = s.activeFormation === f.id;
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${f.name}</div>
                 <div class="text-[10px] text-slate-400">${f.desc}</div>
@@ -6789,7 +6816,7 @@ TuTien.UI = {
           const own = !!s.ownedPets[p.id];
           const act = s.activePet === p.id;
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${p.name}</div>
                 <div class="text-[10px] text-slate-400">${p.desc}</div>
@@ -6800,7 +6827,7 @@ TuTien.UI = {
         }).join('')}
         ${Object.values(s.capturedPets || {}).map(p => {
           const act = s.activePet === p.id;
-          return `<div class="bg-[#070c10] p-2.5 rounded-xl border border-emerald-700/50 flex justify-between items-center gap-2">
+          return `<div class="bg-[#070a1f] p-2.5 rounded-xl border border-emerald-700/50 flex justify-between items-center gap-2">
             <div><div class="text-xs font-bold text-emerald-300">${this.escapeHtml(p.name)}</div><div class="text-[10px] text-slate-400">Công +${p.atk} · Thủ +${p.def} · Tu vi +${Math.round(p.xpPct*100)}%</div></div>
             <button data-pet="${p.id}" class="pet-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${act ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">${act ? 'Xuất Chiến' : 'Triệu Hồi'}</button>
           </div>`;
@@ -6812,7 +6839,7 @@ TuTien.UI = {
         ${(D.COMPANIONS || []).map(cp => {
           const act = s.companions && s.companions.active === cp.id;
           const aff = (s.companions && s.companions.affinity && s.companions.affinity[cp.id]) || 0;
-          return `<div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+          return `<div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-100">${cp.name} <span class="text-rose-300 text-[10px]">(Hảo cảm ${aff})</span></div>
               <div class="text-[10px] text-slate-400">${cp.desc}</div>
@@ -6832,7 +6859,7 @@ TuTien.UI = {
             const rk = (D.SECT_RANKS || [])[s.sectRank || 0] || { name: 'Ngoại Môn', salary: 35 };
             const nxt = (D.SECT_RANKS || [])[(s.sectRank || 0) + 1];
             const salDone = s.sectSalaryDate === (TuTien.Time ? TuTien.Time.todayKey() : '');
-            return `<div class="bg-[#070c10] p-3 rounded-xl border border-amber-500/40 text-xs space-y-2">
+            return `<div class="bg-[#070a1f] p-3 rounded-xl border border-amber-500/40 text-xs space-y-2">
               <div><b class="text-amber-300">${joinedSect.name}</b> · Chức vụ: <b class="text-sky-300">${rk.name}</b> · Cống hiến: <b class="text-emerald-300">${s.sectContribution}</b></div>
               <div class="text-[11px] text-slate-400">${joinedSect.desc} (+${sectBonusPct}%)</div>
               <div class="flex gap-2">
@@ -6842,7 +6869,7 @@ TuTien.UI = {
             </div>`;
           })()}
         ` : D.SECTS.map(sec => `
-          <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+          <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
             <div>
               <div class="text-xs font-bold text-slate-100">${sec.name}</div>
               <div class="text-[10px] text-slate-400">${sec.desc}</div>
@@ -6871,8 +6898,8 @@ TuTien.UI = {
         <div class="space-y-2">
           <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
           <div class="flex gap-2">
-            <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            <select id="cust-title" class="min-w-0 max-w-[50%] bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+            <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070a1f] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <select id="cust-title" class="min-w-0 max-w-[50%] bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.TITLES.map(t => `<option value="${t.id}" ${s.titleId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </div>
@@ -6881,13 +6908,13 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Kiểu Tóc 3D</label>
-            <select id="cust-hair" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-hair" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.APPEARANCES.hairStyles.map(h => `<option value="${h.id}" ${app.hairId === h.id ? 'selected' : ''}>${h.name}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Đạo Bào 3D</label>
-            <select id="cust-robe" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-robe" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.APPEARANCES.robeColors.map(r => `<option value="${r.id}" ${app.robeId === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
             </select>
           </div>
@@ -6899,14 +6926,14 @@ TuTien.UI = {
               <input id="cust-use-robe-hex" type="checkbox" ${app.customRobeHex ? 'checked' : ''} class="w-3.5 h-3.5" />
               Màu Áo Riêng
             </label>
-            <input id="cust-robe-hex" type="color" value="${app.customRobeHex || '#1e293b'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+            <input id="cust-robe-hex" type="color" value="${app.customRobeHex || '#1a2150'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
           </div>
           <div>
             <label class="flex items-center gap-1 text-[11px] text-slate-300 mb-1 cursor-pointer">
               <input id="cust-use-aura-hex" type="checkbox" ${app.customAuraHex ? 'checked' : ''} class="w-3.5 h-3.5" />
               Hào Quang Riêng
             </label>
-            <input id="cust-aura-hex" type="color" value="${app.customAuraHex || '#10b981'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+            <input id="cust-aura-hex" type="color" value="${app.customAuraHex || '#1fd1a0'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Tỉ Lệ 3D (<span id="cust-scale-val">${(app.scale || 1).toFixed(2)}</span>)</label>
@@ -6917,13 +6944,13 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Ngũ Hành</label>
-            <select id="cust-element" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-element" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${Object.entries(D.ELEMENTS).map(([k, v]) => `<option value="${k}" ${s.element === k ? 'selected' : ''}>${v.name}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Phẩm Linh Căn</label>
-            <select id="cust-root" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-root" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.ROOT_QUALITIES.map((r, i) => `<option value="${i}" ${s.rootIdx === i ? 'selected' : ''}>${r.name}</option>`).join('')}
             </select>
           </div>
@@ -6932,13 +6959,13 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Thiên Phú</label>
-            <select id="cust-talent" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-talent" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.TALENTS.map(t => `<option value="${t.id}" ${s.talentId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Cảnh Giới</label>
-            <select id="cust-realm" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+            <select id="cust-realm" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.REALMS.map((r, i) => `<option value="${i}" ${s.realmIdx === i ? 'selected' : ''}>${r.name}</option>`).join('')}
             </select>
           </div>
@@ -7010,7 +7037,31 @@ TuTien.UI = {
 
     this.bindEvents();
     this.updateHUD();
+    this.mountExtras(tab, main);
     main.scrollTop = top;
+  },
+
+  _q: { bag: '', arts: '' },
+  _norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); },
+  // Thanh tìm kiếm cho tab Túi & Đan, Công Pháp (lọc ngay tại chỗ, không dựng lại tab) + nút Tọa Hóa Chuyển Thế
+  mountExtras(tab, main) {
+    const eb = document.getElementById('btn-early-rebirth');
+    if (eb) eb.addEventListener('click', () => this.openModal('Tọa Hóa Chuyển Thế', '<p class="text-xs text-rose-300">Luân Hồi sớm: về Luyện Khí Tầng 1, chỉ nhận 75% Đạo Vận của cảnh giới hiện tại và phải chọn công pháp giữ lại. Đạo hữu chắc chứ?</p>', [
+      { label: 'Tọa Hóa', cls: 'bg-rose-600 text-white', onClick: () => { this.closeModal(); TuTien.Main.beginRebirth(true); } },
+      { label: 'Hủy', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }
+    ]));
+    if (tab !== 'bag' && tab !== 'arts') return;
+    const box = document.createElement('div');
+    box.className = 'sticky top-0 z-10 pb-1';
+    box.innerHTML = '<input type="search" autocomplete="off" placeholder="Tìm kiếm / lọc..." class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100">';
+    main.insertBefore(box, main.firstChild);
+    const inp = box.firstChild; inp.value = this._q[tab] || '';
+    const apply = () => {
+      const q = this._norm(this._q[tab]);
+      main.querySelectorAll('div.rounded-xl.border-slate-800').forEach(r => { r.style.display = (!q || this._norm(r.textContent).includes(q)) ? '' : 'none'; });
+    };
+    inp.addEventListener('input', () => { this._q[tab] = inp.value; apply(); });
+    apply();
   },
 
   renderAll() {
@@ -7098,7 +7149,7 @@ TuTien.UI = {
     }));
     document.querySelectorAll('.use-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.useItem(b.dataset.use)));
     document.querySelectorAll('.buy-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.buyItem(b.dataset.buyItem)));
-    document.querySelectorAll('.craft-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.craftPill(b.dataset.craft)));
+    document.querySelectorAll('.craft-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.craftPill(b.dataset.craft, b.dataset.n === 'all' ? 'all' : (parseInt(b.dataset.n, 10) || 1))));
 
     document.querySelectorAll('.dg-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.dungeon, false)));
     document.querySelectorAll('.boss-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.boss, true)));
@@ -7182,7 +7233,7 @@ TuTien.UI = {
 
     on('btn-export-save', () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(TuTien.State.data))));
-      this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
+      this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070a1f] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
         { label: 'Tải .json', cls: 'bg-sky-600 text-white', onClick: () => {
           const blob = new Blob([JSON.stringify(TuTien.State.data)], { type: 'application/json' });
           const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -7252,7 +7303,7 @@ TuTien.UI = {
     });
 
     on('btn-import-save', () => {
-      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã Base64 hoặc nội dung .json..."></textarea><input type="file" accept=".json,application/json" class="mt-2 text-[10px] text-slate-300" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>{document.getElementById('imp-txt').value=r.result};r.readAsText(f)}">`, [
+      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070a1f] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã Base64 hoặc nội dung .json..."></textarea><input type="file" accept=".json,application/json" class="mt-2 text-[10px] text-slate-300" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>{document.getElementById('imp-txt').value=r.result};r.readAsText(f)}">`, [
         { label: 'Khôi Phục', cls: 'bg-amber-500 text-slate-950', onClick: () => {
           try {
             const raw = document.getElementById('imp-txt').value.trim();
@@ -7543,7 +7594,8 @@ TuTien.Main = {
 
   // ---------- Luân Hồi (hết thọ nguyên) ----------
   // Cộng Đạo Vận theo cảnh giới đạt được, về Luyện Khí Tầng 1 và chỉ giữ lại một số công pháp (người chơi chọn).
-  beginRebirth() {
+  beginRebirth(early) {
+    this._early = !!early; // true: người chơi chủ động Tọa Hóa (từ Kim Đan), nhận 75% Đạo Vận
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const keepN = TuTien.Stats.keepSlots(s);
@@ -7561,13 +7613,18 @@ TuTien.Main = {
     this.openRebirthModal();
   },
 
+  rbGain() {
+    const g = TuTien.Stats.daoVanGain(TuTien.State.data.realmIdx);
+    return this._early ? Math.max(1, Math.floor(g * 0.75)) : g;
+  },
+
   openRebirthModal() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const U = TuTien.UI;
     const keepN = this._rbKeepN;
     const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
-    const gain = TuTien.Stats.daoVanGain(s.realmIdx);
+    const gain = this.rbGain();
     const rows = this._rbOwned.map(id => {
       const a = D.ARTS.find(x => x.id === id);
       return `<button data-keep="${id}" class="rb-art w-full text-left px-2.5 py-2 rounded-lg border text-xs"><span class="font-bold">${U.escapeHtml(a.name)}</span> <span class="opacity-70">· Tầng ${s.arts[id]}/${a.maxLv}</span></button>`;
@@ -7575,7 +7632,7 @@ TuTien.Main = {
     const nats = (D.NATAL_TREASURES || []).map(nt => `<option value="${nt.id}" ${(s.natalTreasure && s.natalTreasure.id === nt.id) ? 'selected' : ''}>${U.escapeHtml(nt.name)}</option>`).join('');
     U.openModal(this.RB_TITLE, `
       <div class="space-y-2">
-        <p class="text-xs text-rose-300">Thọ nguyên đã cạn, đạo hữu bước vào Luân Hồi.</p>
+        <p class="text-xs text-rose-300">${this._early ? 'Đạo hữu chủ động Tọa Hóa Chuyển Thế, chỉ nhận 75% Đạo Vận.' : 'Thọ nguyên đã cạn, đạo hữu bước vào Luân Hồi.'}</p>
         <p class="text-[11px] text-slate-300">Cảnh giới đạt được: <b class="text-amber-300">${U.escapeHtml(realm.name)}</b>, nhận <b class="text-amber-300">+${gain} Đạo Vận</b>.</p>
         <div><label class="text-[11px] text-amber-300">Chọn Bản Mệnh Pháp Bảo kiếp mới:</label><select id="rb-natal" class="w-full mt-1 bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1 text-xs">${nats}</select></div>
         <p class="text-[11px] text-slate-400">Chọn <b class="text-amber-300">${keepN}</b> công pháp để giữ lại, các công pháp còn lại phải tu lại từ đầu. Đã chọn: <b id="rb-count" class="text-amber-300">0</b>/${keepN}</p>
@@ -7631,7 +7688,7 @@ TuTien.Main = {
     const s = TuTien.State.data;
     const U = TuTien.UI;
     const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
-    const gain = TuTien.Stats.daoVanGain(s.realmIdx);
+    const gain = this.rbGain();
     const kept = {};
     keepIds.forEach(id => { if ((s.arts[id] || 0) > 0) kept[id] = s.arts[id]; });
     const keptNames = Object.keys(kept).map(id => (D.ARTS.find(a => a.id === id) || {}).name || id);

@@ -121,7 +121,8 @@ TuTien.Main = {
 
   // ---------- Luân Hồi (hết thọ nguyên) ----------
   // Cộng Đạo Vận theo cảnh giới đạt được, về Luyện Khí Tầng 1 và chỉ giữ lại một số công pháp (người chơi chọn).
-  beginRebirth() {
+  beginRebirth(early) {
+    this._early = !!early; // true: người chơi chủ động Tọa Hóa (từ Kim Đan), nhận 75% Đạo Vận
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const keepN = TuTien.Stats.keepSlots(s);
@@ -139,13 +140,18 @@ TuTien.Main = {
     this.openRebirthModal();
   },
 
+  rbGain() {
+    const g = TuTien.Stats.daoVanGain(TuTien.State.data.realmIdx);
+    return this._early ? Math.max(1, Math.floor(g * 0.75)) : g;
+  },
+
   openRebirthModal() {
     const D = TuTien.DATA;
     const s = TuTien.State.data;
     const U = TuTien.UI;
     const keepN = this._rbKeepN;
     const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
-    const gain = TuTien.Stats.daoVanGain(s.realmIdx);
+    const gain = this.rbGain();
     const rows = this._rbOwned.map(id => {
       const a = D.ARTS.find(x => x.id === id);
       return `<button data-keep="${id}" class="rb-art w-full text-left px-2.5 py-2 rounded-lg border text-xs"><span class="font-bold">${U.escapeHtml(a.name)}</span> <span class="opacity-70">· Tầng ${s.arts[id]}/${a.maxLv}</span></button>`;
@@ -153,7 +159,7 @@ TuTien.Main = {
     const nats = (D.NATAL_TREASURES || []).map(nt => `<option value="${nt.id}" ${(s.natalTreasure && s.natalTreasure.id === nt.id) ? 'selected' : ''}>${U.escapeHtml(nt.name)}</option>`).join('');
     U.openModal(this.RB_TITLE, `
       <div class="space-y-2">
-        <p class="text-xs text-rose-300">Thọ nguyên đã cạn, đạo hữu bước vào Luân Hồi.</p>
+        <p class="text-xs text-rose-300">${this._early ? 'Đạo hữu chủ động Tọa Hóa Chuyển Thế, chỉ nhận 75% Đạo Vận.' : 'Thọ nguyên đã cạn, đạo hữu bước vào Luân Hồi.'}</p>
         <p class="text-[11px] text-slate-300">Cảnh giới đạt được: <b class="text-amber-300">${U.escapeHtml(realm.name)}</b>, nhận <b class="text-amber-300">+${gain} Đạo Vận</b>.</p>
         <div><label class="text-[11px] text-amber-300">Chọn Bản Mệnh Pháp Bảo kiếp mới:</label><select id="rb-natal" class="w-full mt-1 bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1 text-xs">${nats}</select></div>
         <p class="text-[11px] text-slate-400">Chọn <b class="text-amber-300">${keepN}</b> công pháp để giữ lại, các công pháp còn lại phải tu lại từ đầu. Đã chọn: <b id="rb-count" class="text-amber-300">0</b>/${keepN}</p>
@@ -209,7 +215,7 @@ TuTien.Main = {
     const s = TuTien.State.data;
     const U = TuTien.UI;
     const realm = D.REALMS[s.realmIdx] || D.REALMS[0];
-    const gain = TuTien.Stats.daoVanGain(s.realmIdx);
+    const gain = this.rbGain();
     const kept = {};
     keepIds.forEach(id => { if ((s.arts[id] || 0) > 0) kept[id] = s.arts[id]; });
     const keptNames = Object.keys(kept).map(id => (D.ARTS.find(a => a.id === id) || {}).name || id);

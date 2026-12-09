@@ -1,4 +1,9 @@
 window.TuTien = window.TuTien || {};
+TuTien.isTyping = e => {
+  const t = (e && e.target) || null, a = document.activeElement, bad = x => !!x && (/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName || '') || x.isContentEditable);
+  return bad(t) || bad(a);
+};
+window.TuTien = window.TuTien || {};
 
 TuTien.State = {
   data: null,

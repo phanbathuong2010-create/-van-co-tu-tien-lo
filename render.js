@@ -34,7 +34,7 @@ TuTien.UI = {
     }, 2400);
   },
 
-  floatText(x, y, text, color = '#34d399') {
+  floatText(x, y, text, color = '#5ff0c4') {
     const d = document.createElement('div');
     d.className = 'float-text';
     d.textContent = text;
@@ -150,6 +150,7 @@ TuTien.UI = {
           </div>
         </div>
         <p class="text-[11px] text-slate-400">Khi thọ nguyên cạn, đạo hữu về Luyện Khí Tầng 1, nhận Đạo Vận theo cảnh giới đạt được và chỉ giữ lại <b class="text-amber-300">${keepN}</b> công pháp (các công pháp khác phải tu lại). Nếu hết thọ lúc này: <b class="text-amber-300">+${TuTien.Stats.daoVanGain(s.realmIdx)} Đạo Vận</b>. Bonus mua ở đây giữ vĩnh viễn qua mọi kiếp.</p>
+        ${s.realmIdx >= 12 ? `<button id="btn-early-rebirth" class="w-full py-2 rounded-lg bg-rose-900 text-rose-200 text-[11px] font-semibold">Tọa Hóa Chuyển Thế (+${Math.max(1, Math.floor(TuTien.Stats.daoVanGain(s.realmIdx) * 0.75))} Đạo Vận)</button>` : `<div class="text-[10px] text-slate-500">Tọa Hóa Chuyển Thế (Luân Hồi sớm, nhận 75% Đạo Vận) mở từ Kim Đan Sơ Kỳ.</div>`}
         <div class="space-y-1.5">
           ${(D.REBIRTH_BONUSES || []).map(b => {
             const lv = Math.min(b.maxLv, lvMap[b.id] || 0);
@@ -157,7 +158,7 @@ TuTien.UI = {
             const cost = TuTien.Systems.daoVanCost(b, lv);
             const can = s.custom.godMode || (s.daoVan || 0) >= cost;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-100">${this.escapeHtml(b.name)} <span class="text-emerald-400">(${lv}/${b.maxLv})</span></div>
                   <div class="text-[10px] text-slate-400">${this.escapeHtml(b.desc)}</div>
@@ -335,7 +336,7 @@ TuTien.UI = {
           </button>
         </div>
 
-        <div class="bg-[#070c10] rounded-xl p-2.5 border border-[#1d313f]">
+        <div class="bg-[#070a1f] rounded-xl p-2.5 border border-[#262f66]">
           <div class="flex justify-between text-[11px] mb-1">
             <span class="text-slate-400">Tu vi hiện tại</span>
             <span id="main-xp-val" class="text-emerald-300 font-semibold">${Math.floor(s.xp).toLocaleString('vi-VN')} / ${stats.realm.reqXp.toLocaleString('vi-VN')}</span>
@@ -361,10 +362,10 @@ TuTien.UI = {
       <section class="jade-card p-3.5">
         <h3 class="text-xs font-bold text-amber-400 uppercase mb-2">Thuộc Tính Nhân Vật</h3>
         <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Công Kích</div><div class="text-xs font-bold text-amber-300">${stats.atk.toLocaleString('vi-VN')}</div></div>
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Phòng Ngự</div><div class="text-xs font-bold text-sky-300">${stats.def.toLocaleString('vi-VN')}</div></div>
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Tốc Độ</div><div class="text-xs font-bold text-emerald-300">${stats.spd}</div></div>
-          <div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Ngộ/Cơ</div><div class="text-xs font-bold text-purple-300">${s.comprehension}/${s.luck}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Công Kích</div><div class="text-xs font-bold text-amber-300">${stats.atk.toLocaleString('vi-VN')}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Phòng Ngự</div><div class="text-xs font-bold text-sky-300">${stats.def.toLocaleString('vi-VN')}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Tốc Độ</div><div class="text-xs font-bold text-emerald-300">${stats.spd}</div></div>
+          <div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="text-[10px] text-slate-400">Ngộ/Cơ</div><div class="text-xs font-bold text-purple-300">${s.comprehension}/${s.luck}</div></div>
         </div>
       </section>
 
@@ -385,7 +386,7 @@ TuTien.UI = {
             const active = s.placeId === p.id;
             const unlocked = s.realmIdx >= p.minRealm || s.custom.godMode;
             return `
-              <button data-place="${p.id}" class="place-btn w-full text-left p-2.5 rounded-xl border flex justify-between items-center ${active ? 'bg-emerald-950/50 border-emerald-500/70' : unlocked ? 'bg-[#070c10] border-slate-800' : 'bg-slate-900/40 border-slate-800 opacity-50'}">
+              <button data-place="${p.id}" class="place-btn w-full text-left p-2.5 rounded-xl border flex justify-between items-center ${active ? 'bg-emerald-950/50 border-emerald-500/70' : unlocked ? 'bg-[#070a1f] border-slate-800' : 'bg-slate-900/40 border-slate-800 opacity-50'}">
                 <div>
                   <div class="text-xs font-bold text-slate-100">${p.name} <span class="text-amber-400">(x${p.mult})</span></div>
                   <div class="text-[10px] text-slate-400">${unlocked ? p.desc : `Yêu cầu: ${D.REALMS[p.minRealm].name}`}</div>
@@ -435,7 +436,7 @@ TuTien.UI = {
             const el = D.ELEMENTS[a.el];
             const isMax = lv >= a.maxLv;
             return `
-              <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 space-y-1.5">
+              <div class="bg-[#070a1f] p-3 rounded-xl border border-slate-800 space-y-1.5">
                 <div class="flex justify-between items-start gap-2">
                   <div>
                     <div class="text-xs font-bold text-slate-100">${a.name} <span class="text-emerald-400">(${lv}/${a.maxLv})</span></div>
@@ -462,7 +463,7 @@ TuTien.UI = {
           const unlocked = !sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode;
           const catMap = { chu_dong: 'Chủ Động', bi_dong: 'Bị Động', tuyet_ky: 'Tuyệt Kỹ', than_thong: 'Thần Thông' };
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${sk.name} <span class="text-[10px] text-amber-300">[${catMap[sk.cat]}]</span></div>
                 <div class="text-[11px] text-slate-400">${sk.desc}</div>
@@ -517,7 +518,7 @@ TuTien.UI = {
             const sockets = (owned && Array.isArray(owned.sockets)) ? owned.sockets : [];
             const maxS = tpl ? (tpl.sockets || 0) : 0;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 space-y-1">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 space-y-1">
                 <div class="text-[10px] text-slate-400">${label}</div>
                 <div class="text-xs font-bold ${tpl ? 'text-amber-300' : 'text-slate-500'}">${tpl ? `${tpl.name} +${owned.lv}` : 'Chưa trang bị'}</div>
                 ${tpl && maxS > 0 ? `
@@ -545,7 +546,7 @@ TuTien.UI = {
             const isEq = s.equipped[eq.slot] === eq.id;
             const upCost = owned ? 40 * (owned.lv + 1) : 0;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-100">${eq.name} ${owned ? `<span class="text-amber-400">+${owned.lv}</span>` : ''} <span class="text-[10px] text-slate-400">(${eq.sockets || 0} ô ngọc)</span></div>
                   <div class="text-[10px] text-slate-400">Công +${eq.atk} · Thủ +${eq.def} · HP +${eq.hp} · Tốc +${eq.spd}</div>
@@ -587,7 +588,7 @@ TuTien.UI = {
           ${items.map(it => {
             const qty = s.bag[it.id] || 0;
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-100">${it.name} <span class="text-cyan-300">x${qty}</span></div>
                   <div class="text-[10px] text-slate-400">${it.desc}</div>
@@ -615,14 +616,14 @@ TuTien.UI = {
           const lack = Object.entries(r.req).filter(([k, v]) => (s.bag[k] || 0) < v).slice(0, 2)
             .map(([k]) => `${this.escapeHtml((D.ITEMS[k] || {}).name || k)}: ${this.matSource(k)}`).join(' · ');
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-100">${r.name} <span class="text-emerald-400 text-[10px]">(${rate}%)</span></div>
                 <div class="text-[10px] text-slate-400">${reqStr} + ${r.stoneCost} Đá</div>
                 ${lack ? `<div class="text-[10px] text-sky-300">Còn thiếu → ${lack}</div>` : ''}
                 <div class="text-[10px] ${realmOk ? 'text-slate-500' : 'text-rose-400'}">Yêu cầu: ${D.REALMS[r.minRealm].name}</div>
               </div>
-              <button data-craft="${r.id}" class="craft-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>
+              <div class="shrink-0 flex flex-col gap-1 items-stretch"><button data-craft="${r.id}" data-n="1" class="craft-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold ${realmOk ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">Luyện</button>${realmOk ? `<div class="flex gap-1">${['5', '10', 'all'].map(n => `<button data-craft="${r.id}" data-n="${n}" class="craft-btn flex-1 px-1.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-700 text-white">${n === 'all' ? 'Hết' : '×' + n}</button>`).join('')}</div>` : ''}</div>
             </div>
           `;
         }).join('')}
@@ -649,14 +650,14 @@ TuTien.UI = {
             <span class="text-xs font-bold text-amber-400">${b.dungeonName}</span>
             <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${adv.label}</span>
           </div>
-          <div class="bg-[#070c10] p-2.5 rounded-xl border border-rose-900/50">
+          <div class="bg-[#070a1f] p-2.5 rounded-xl border border-rose-900/50">
             <div class="flex justify-between text-xs font-bold text-rose-300 mb-1">
               <span>${enemy.name} (${D.ELEMENTS[enemy.element].name}) ${(b.enemyStatus && b.enemyStatus.poison) ? '<span class="px-1 bg-emerald-700 text-white rounded text-[9px]">Độc</span>' : ''} ${(b.enemyStatus && b.enemyStatus.burn) ? '<span class="px-1 bg-rose-700 text-white rounded text-[9px]">Bỏng</span>' : ''} ${(b.enemyStatus && b.enemyStatus.freeze) ? '<span class="px-1 bg-sky-700 text-white rounded text-[9px]">Băng</span>' : ''} ${(b.enemyStatus && b.enemyStatus.stun) ? '<span class="px-1 bg-amber-700 text-white rounded text-[9px]">Choáng</span>' : ''}</span>
               <span>${enemy.hp.toLocaleString('vi-VN')}/${enemy.maxHp.toLocaleString('vi-VN')}</span>
             </div>
             <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-rose-500" style="width:${ePct}%"></div></div>
           </div>
-          <div class="bg-[#070c10] p-2.5 rounded-xl border border-emerald-900/50">
+          <div class="bg-[#070a1f] p-2.5 rounded-xl border border-emerald-900/50">
             <div class="flex justify-between text-xs font-bold text-emerald-300 mb-1">
               <span>${this.escapeHtml(s.name)} ${(b.playerStatus && b.playerStatus.poison) ? '<span class="px-1 bg-emerald-700 text-white rounded text-[9px]">Độc</span>' : ''} ${(b.playerStatus && b.playerStatus.burn) ? '<span class="px-1 bg-rose-700 text-white rounded text-[9px]">Bỏng</span>' : ''} ${(b.playerStatus && b.playerStatus.freeze) ? '<span class="px-1 bg-sky-700 text-white rounded text-[9px]">Băng</span>' : ''} ${(b.playerStatus && b.playerStatus.stun) ? '<span class="px-1 bg-amber-700 text-white rounded text-[9px]">Choáng</span>' : ''}</span>
               <span>HP ${Math.floor(s.hp).toLocaleString('vi-VN')}/${stats.maxHp.toLocaleString('vi-VN')} · MP ${Math.floor(s.mp).toLocaleString('vi-VN')}/${stats.maxMp.toLocaleString('vi-VN')}</span>
@@ -667,8 +668,8 @@ TuTien.UI = {
             <div class="grid grid-cols-2 gap-1.5">
               <button data-skill="normal" class="skill-atk-btn py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Đánh Thường (+MP)</button>
               ${D.SKILLS.filter(sk => sk.cat !== 'bi_dong' && (!sk.reqArt || (s.arts[sk.reqArt] || 0) > 0 || s.custom.godMode)).map(sk => {
-                const canCast = s.mp >= sk.mpCost || s.custom.godMode;
-                return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${sk.mpCost} MP)</button>`;
+                const cd = (b.cd && b.cd[sk.id]) || 0, canCast = (s.mp >= sk.mpCost && !cd) || s.custom.godMode;
+                return `<button data-skill="${sk.id}" class="skill-atk-btn py-2 rounded-xl text-xs font-bold ${canCast ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${sk.name} (${cd ? 'hồi ' + cd + ' lượt' : sk.mpCost + ' MP'})</button>`;
               }).join('')}
               <button id="btn-cure-status" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Giải Độc Đan (${s.bag.giai_doc_dan || 0})</button>
               <button id="btn-battle-exit" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Rút Lui</button>
@@ -684,7 +685,7 @@ TuTien.UI = {
                 : b.victory ? `<button id="btn-battle-farm" class="col-span-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 border border-emerald-500/50">Tự Cày Từ Đây</button>` : ''}
             </div>
           `}
-          <div class="bg-[#070c10] p-2 rounded-xl border border-slate-800 max-h-32 overflow-y-auto text-[11px] space-y-1">
+          <div class="bg-[#070a1f] p-2 rounded-xl border border-slate-800 max-h-32 overflow-y-auto text-[11px] space-y-1">
             ${b.logs.map(l => `<div>${l}</div>`).join('')}
           </div>
         </section>
@@ -695,7 +696,7 @@ TuTien.UI = {
       <section class="jade-card p-3.5 space-y-2.5">
         <h2 class="han text-sm font-bold text-rose-400">Bí Cảnh Thí Luyện</h2>
         ${D.DUNGEONS.map(d => `
-          <div class="bg-[#070c10] p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+          <div class="bg-[#070a1f] p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-100">${d.name}</div>
               <div class="text-[10px] text-slate-400">${d.desc}</div>
@@ -734,14 +735,14 @@ TuTien.UI = {
             </div>
             ${(dq.list || []).map(q => {
               const cur = Math.min(q.goal, Math.max(0, (s.stats[q.stat] || 0) - (q.startVal || 0)));
-              return `<div class="bg-[#070c10] p-2 rounded-lg border border-slate-800 flex justify-between items-center text-xs">
+              return `<div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800 flex justify-between items-center text-xs">
                 <div><b>${q.name}</b> (${cur}/${q.goal}) <span class="text-amber-300">+${q.stone} Đá</span></div>
                 <button data-dq="${q.id}" ${!q.claimed && cur >= q.goal ? '' : 'disabled'} class="px-2.5 py-1 rounded text-[10px] font-bold ${q.claimed ? 'bg-slate-800 text-emerald-400' : cur >= q.goal ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">${q.claimed ? 'Đã nhận' : 'Nhận'}</button>
               </div>`;
             }).join('')}
             ${wq.quest ? (() => {
               const cur = Math.min(wq.quest.goal, Math.max(0, (s.stats[wq.quest.stat] || 0) - (wq.quest.startVal || 0)));
-              return `<div class="bg-[#070c10] p-2 rounded-lg border border-purple-500/40 flex justify-between items-center text-xs">
+              return `<div class="bg-[#070a1f] p-2 rounded-lg border border-purple-500/40 flex justify-between items-center text-xs">
                 <div><b class="text-purple-300">[Tuần] ${wq.quest.name}</b> (${cur}/${wq.quest.goal}) <span class="text-amber-300">+${wq.quest.stone} Đá</span></div>
                 <button id="btn-wq-claim" ${!wq.claimed && cur >= wq.quest.goal ? '' : 'disabled'} class="px-2.5 py-1 rounded text-[10px] font-bold ${wq.claimed ? 'bg-slate-800 text-emerald-400' : cur >= wq.quest.goal ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-500'}">${wq.claimed ? 'Đã nhận' : 'Nhận'}</button>
               </div>`;
@@ -755,7 +756,7 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto text-[11px]">
           ${Object.entries((s.stats && s.stats.bestiary) || {}).map(([name, cnt]) => {
             const bonus = (cnt >= 10 ? 5 : 0) + (cnt >= 50 ? 5 : 0) + (cnt >= 200 ? 5 : 0);
-            return `<div class="bg-[#070c10] p-2 rounded-lg border border-slate-800"><div class="font-bold text-slate-100 truncate">${this.escapeHtml(name)}</div><div class="text-[10px] text-amber-300">Hạ: ${cnt} · Sát thương +${bonus}%</div></div>`;
+            return `<div class="bg-[#070a1f] p-2 rounded-lg border border-slate-800"><div class="font-bold text-slate-100 truncate">${this.escapeHtml(name)}</div><div class="text-[10px] text-amber-300">Hạ: ${cnt} · Sát thương +${bonus}%</div></div>`;
           }).join('') || '<div class="text-slate-400 col-span-2">Chưa hạ yêu thú nào.</div>'}
         </div>
       </section>
@@ -767,7 +768,7 @@ TuTien.UI = {
           const goal = q.goal * (tier + 1);
           const cur = Math.min(goal, s.stats[q.stat] || 0);
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${q.name} (${cur}/${goal})</div>
                 <div class="text-[10px] text-slate-400">Thưởng: ${q.stone * (tier + 1)} Linh thạch + ${Math.round(q.xpPct * 100)}% Tu vi</div>
@@ -781,7 +782,7 @@ TuTien.UI = {
             const claimed = !!s.achievements[a.id];
             const ok = TuTien.Systems.achDone(a);
             return `
-              <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+              <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
                 <div>
                   <div class="text-xs font-bold text-amber-300">${a.name}</div>
                   <div class="text-[10px] text-slate-400">${a.desc} (+${a.rewardStone} Đá)</div>
@@ -808,7 +809,7 @@ TuTien.UI = {
           const own = !!s.ownedFormations[f.id];
           const act = s.activeFormation === f.id;
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${f.name}</div>
                 <div class="text-[10px] text-slate-400">${f.desc}</div>
@@ -825,7 +826,7 @@ TuTien.UI = {
           const own = !!s.ownedPets[p.id];
           const act = s.activePet === p.id;
           return `
-            <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-100">${p.name}</div>
                 <div class="text-[10px] text-slate-400">${p.desc}</div>
@@ -836,7 +837,7 @@ TuTien.UI = {
         }).join('')}
         ${Object.values(s.capturedPets || {}).map(p => {
           const act = s.activePet === p.id;
-          return `<div class="bg-[#070c10] p-2.5 rounded-xl border border-emerald-700/50 flex justify-between items-center gap-2">
+          return `<div class="bg-[#070a1f] p-2.5 rounded-xl border border-emerald-700/50 flex justify-between items-center gap-2">
             <div><div class="text-xs font-bold text-emerald-300">${this.escapeHtml(p.name)}</div><div class="text-[10px] text-slate-400">Công +${p.atk} · Thủ +${p.def} · Tu vi +${Math.round(p.xpPct*100)}%</div></div>
             <button data-pet="${p.id}" class="pet-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${act ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white'}">${act ? 'Xuất Chiến' : 'Triệu Hồi'}</button>
           </div>`;
@@ -848,7 +849,7 @@ TuTien.UI = {
         ${(D.COMPANIONS || []).map(cp => {
           const act = s.companions && s.companions.active === cp.id;
           const aff = (s.companions && s.companions.affinity && s.companions.affinity[cp.id]) || 0;
-          return `<div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+          return `<div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-100">${cp.name} <span class="text-rose-300 text-[10px]">(Hảo cảm ${aff})</span></div>
               <div class="text-[10px] text-slate-400">${cp.desc}</div>
@@ -868,7 +869,7 @@ TuTien.UI = {
             const rk = (D.SECT_RANKS || [])[s.sectRank || 0] || { name: 'Ngoại Môn', salary: 35 };
             const nxt = (D.SECT_RANKS || [])[(s.sectRank || 0) + 1];
             const salDone = s.sectSalaryDate === (TuTien.Time ? TuTien.Time.todayKey() : '');
-            return `<div class="bg-[#070c10] p-3 rounded-xl border border-amber-500/40 text-xs space-y-2">
+            return `<div class="bg-[#070a1f] p-3 rounded-xl border border-amber-500/40 text-xs space-y-2">
               <div><b class="text-amber-300">${joinedSect.name}</b> · Chức vụ: <b class="text-sky-300">${rk.name}</b> · Cống hiến: <b class="text-emerald-300">${s.sectContribution}</b></div>
               <div class="text-[11px] text-slate-400">${joinedSect.desc} (+${sectBonusPct}%)</div>
               <div class="flex gap-2">
@@ -878,7 +879,7 @@ TuTien.UI = {
             </div>`;
           })()}
         ` : D.SECTS.map(sec => `
-          <div class="bg-[#070c10] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+          <div class="bg-[#070a1f] p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
             <div>
               <div class="text-xs font-bold text-slate-100">${sec.name}</div>
               <div class="text-[10px] text-slate-400">${sec.desc}</div>
@@ -907,8 +908,8 @@ TuTien.UI = {
         <div class="space-y-2">
           <label class="text-[11px] text-slate-300 block">Đạo Hiệu & Danh Hiệu</label>
           <div class="flex gap-2">
-            <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070c10] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            <select id="cust-title" class="min-w-0 max-w-[50%] bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+            <input id="cust-name" type="text" value="${this.escapeHtml(s.name)}" class="flex-1 bg-[#070a1f] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <select id="cust-title" class="min-w-0 max-w-[50%] bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.TITLES.map(t => `<option value="${t.id}" ${s.titleId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </div>
@@ -917,13 +918,13 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Kiểu Tóc 3D</label>
-            <select id="cust-hair" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-hair" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.APPEARANCES.hairStyles.map(h => `<option value="${h.id}" ${app.hairId === h.id ? 'selected' : ''}>${h.name}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Đạo Bào 3D</label>
-            <select id="cust-robe" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-robe" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.APPEARANCES.robeColors.map(r => `<option value="${r.id}" ${app.robeId === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
             </select>
           </div>
@@ -935,14 +936,14 @@ TuTien.UI = {
               <input id="cust-use-robe-hex" type="checkbox" ${app.customRobeHex ? 'checked' : ''} class="w-3.5 h-3.5" />
               Màu Áo Riêng
             </label>
-            <input id="cust-robe-hex" type="color" value="${app.customRobeHex || '#1e293b'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+            <input id="cust-robe-hex" type="color" value="${app.customRobeHex || '#1a2150'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
           </div>
           <div>
             <label class="flex items-center gap-1 text-[11px] text-slate-300 mb-1 cursor-pointer">
               <input id="cust-use-aura-hex" type="checkbox" ${app.customAuraHex ? 'checked' : ''} class="w-3.5 h-3.5" />
               Hào Quang Riêng
             </label>
-            <input id="cust-aura-hex" type="color" value="${app.customAuraHex || '#10b981'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
+            <input id="cust-aura-hex" type="color" value="${app.customAuraHex || '#1fd1a0'}" class="w-full h-8 rounded bg-transparent cursor-pointer" />
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Tỉ Lệ 3D (<span id="cust-scale-val">${(app.scale || 1).toFixed(2)}</span>)</label>
@@ -953,13 +954,13 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Ngũ Hành</label>
-            <select id="cust-element" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-element" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${Object.entries(D.ELEMENTS).map(([k, v]) => `<option value="${k}" ${s.element === k ? 'selected' : ''}>${v.name}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Phẩm Linh Căn</label>
-            <select id="cust-root" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-root" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.ROOT_QUALITIES.map((r, i) => `<option value="${i}" ${s.rootIdx === i ? 'selected' : ''}>${r.name}</option>`).join('')}
             </select>
           </div>
@@ -968,13 +969,13 @@ TuTien.UI = {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Thiên Phú</label>
-            <select id="cust-talent" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+            <select id="cust-talent" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
               ${D.TALENTS.map(t => `<option value="${t.id}" ${s.talentId === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">Cảnh Giới</label>
-            <select id="cust-realm" class="w-full bg-[#070c10] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
+            <select id="cust-realm" class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-300">
               ${D.REALMS.map((r, i) => `<option value="${i}" ${s.realmIdx === i ? 'selected' : ''}>${r.name}</option>`).join('')}
             </select>
           </div>
@@ -1046,7 +1047,31 @@ TuTien.UI = {
 
     this.bindEvents();
     this.updateHUD();
+    this.mountExtras(tab, main);
     main.scrollTop = top;
+  },
+
+  _q: { bag: '', arts: '' },
+  _norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); },
+  // Thanh tìm kiếm cho tab Túi & Đan, Công Pháp (lọc ngay tại chỗ, không dựng lại tab) + nút Tọa Hóa Chuyển Thế
+  mountExtras(tab, main) {
+    const eb = document.getElementById('btn-early-rebirth');
+    if (eb) eb.addEventListener('click', () => this.openModal('Tọa Hóa Chuyển Thế', '<p class="text-xs text-rose-300">Luân Hồi sớm: về Luyện Khí Tầng 1, chỉ nhận 75% Đạo Vận của cảnh giới hiện tại và phải chọn công pháp giữ lại. Đạo hữu chắc chứ?</p>', [
+      { label: 'Tọa Hóa', cls: 'bg-rose-600 text-white', onClick: () => { this.closeModal(); TuTien.Main.beginRebirth(true); } },
+      { label: 'Hủy', cls: 'bg-slate-700 text-white', onClick: () => this.closeModal() }
+    ]));
+    if (tab !== 'bag' && tab !== 'arts') return;
+    const box = document.createElement('div');
+    box.className = 'sticky top-0 z-10 pb-1';
+    box.innerHTML = '<input type="search" autocomplete="off" placeholder="Tìm kiếm / lọc..." class="w-full bg-[#070a1f] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100">';
+    main.insertBefore(box, main.firstChild);
+    const inp = box.firstChild; inp.value = this._q[tab] || '';
+    const apply = () => {
+      const q = this._norm(this._q[tab]);
+      main.querySelectorAll('div.rounded-xl.border-slate-800').forEach(r => { r.style.display = (!q || this._norm(r.textContent).includes(q)) ? '' : 'none'; });
+    };
+    inp.addEventListener('input', () => { this._q[tab] = inp.value; apply(); });
+    apply();
   },
 
   renderAll() {
@@ -1134,7 +1159,7 @@ TuTien.UI = {
     }));
     document.querySelectorAll('.use-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.useItem(b.dataset.use)));
     document.querySelectorAll('.buy-item-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.buyItem(b.dataset.buyItem)));
-    document.querySelectorAll('.craft-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.craftPill(b.dataset.craft)));
+    document.querySelectorAll('.craft-btn').forEach(b => b.addEventListener('click', () => TuTien.Systems.craftPill(b.dataset.craft, b.dataset.n === 'all' ? 'all' : (parseInt(b.dataset.n, 10) || 1))));
 
     document.querySelectorAll('.dg-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.dungeon, false)));
     document.querySelectorAll('.boss-btn').forEach(b => b.addEventListener('click', () => TuTien.Combat.startDungeon(b.dataset.boss, true)));
@@ -1218,7 +1243,7 @@ TuTien.UI = {
 
     on('btn-export-save', () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(TuTien.State.data))));
-      this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
+      this.openModal('Xuất Mã Sao Lưu', `<textarea id="exp-txt" readonly class="w-full h-28 bg-[#070a1f] border border-slate-700 rounded-lg p-2 text-[11px] text-emerald-300">${code}</textarea>`, [
         { label: 'Tải .json', cls: 'bg-sky-600 text-white', onClick: () => {
           const blob = new Blob([JSON.stringify(TuTien.State.data)], { type: 'application/json' });
           const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -1288,7 +1313,7 @@ TuTien.UI = {
     });
 
     on('btn-import-save', () => {
-      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070c10] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã Base64 hoặc nội dung .json..."></textarea><input type="file" accept=".json,application/json" class="mt-2 text-[10px] text-slate-300" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>{document.getElementById('imp-txt').value=r.result};r.readAsText(f)}">`, [
+      this.openModal('Nhập Mã Khôi Phục', `<textarea id="imp-txt" class="w-full h-28 bg-[#070a1f] border border-slate-700 rounded-lg p-2 text-[11px] text-white" placeholder="Dán mã Base64 hoặc nội dung .json..."></textarea><input type="file" accept=".json,application/json" class="mt-2 text-[10px] text-slate-300" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>{document.getElementById('imp-txt').value=r.result};r.readAsText(f)}">`, [
         { label: 'Khôi Phục', cls: 'bg-amber-500 text-slate-950', onClick: () => {
           try {
             const raw = document.getElementById('imp-txt').value.trim();
