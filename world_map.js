@@ -53,35 +53,23 @@ Object.assign(TuTien.World, {
   drawMap() {
     const c = this.map, S = this.S, R = this.R;
     if (!c || !S || !R) return;
-    const x = c.getContext('2d'), W = c.width, h = W / 2, k = (h - 8) / R, s = TuTien.State.data, now = Date.now();
+    const x = c.getContext('2d'), W = c.width, h = W / 2, k = (h - 8) / Math.min(R, 150), cx = R > 150 ? S.pos.x : 0, cz = R > 150 ? S.pos.z : 0, s = TuTien.State.data, now = Date.now();
     x.clearRect(0, 0, W, W);
     x.fillStyle = 'rgba(6,12,16,.82)'; x.beginPath(); x.arc(h, h, h - 1, 0, 6.283); x.fill();
-    x.save(); x.beginPath(); x.arc(h, h, h - 2, 0, 6.283); x.clip();
+    x.save(); x.beginPath(); x.arc(h, h, h - 2, 0, 6.283); x.clip(); x.translate(-cx * k, -cz * k); // khu rộng: bản đồ bám theo người chơi (tầm nhìn 150)
 
-    // Sương mù khám phá 24x24 (cache ra canvas phụ, chỉ vẽ lại khi có ô mới)
+    // Sương mù khám phá 24x24 (vẽ trực tiếp các ô trong tầm nhìn)
     if (!this.instance && s && s.fogMap && s.fogMap[s.placeId]) {
-      const grid = s.fogMap[s.placeId];
-      const fKey = `${s.placeId}:${W}:${R}:${grid}`;
-      if (!this._fogCanvas || this._fogCanvas.width !== W) {
-        this._fogCanvas = document.createElement('canvas');
-        this._fogCanvas.width = this._fogCanvas.height = W;
-        this._fogKey = '';
-      }
-      if (this._fogKey !== fKey) {
-        this._fogKey = fKey;
-        const fx = this._fogCanvas.getContext('2d');
-        fx.clearRect(0, 0, W, W);
-        const cw = (2 * R * k) / 24;
-        fx.fillStyle = 'rgba(2, 6, 12, 0.72)';
-        for (let gz = 0; gz < 24; gz++) {
-          for (let gx = 0; gx < 24; gx++) {
-            if (grid[gz * 24 + gx] === '0') {
-              fx.fillRect(h - R * k + gx * cw, h - R * k + gz * cw, cw + 0.5, cw + 0.5);
-            }
-          }
+      const grid = s.fogMap[s.placeId], cw = (2 * R * k) / 24;
+      x.fillStyle = 'rgba(2, 6, 12, 0.72)';
+      for (let gz = 0; gz < 24; gz++) {
+        for (let gx = 0; gx < 24; gx++) {
+          if (grid[gz * 24 + gx] !== '0') continue;
+          const fx = h - R * k + gx * cw, fz = h - R * k + gz * cw;
+          if (fx + cw < cx * k || fx > cx * k + W || fz + cw < cz * k || fz > cz * k + W) continue;
+          x.fillRect(fx, fz, cw + 0.5, cw + 0.5);
         }
       }
-      x.drawImage(this._fogCanvas, 0, 0);
     }
     x.fillStyle = 'rgba(250,204,21,.12)'; x.beginPath(); x.arc(h, h, 8.5 * k, 0, 6.283); x.fill();
     const dot = (px, pz, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(h + px * k, h + pz * k, r, 0, 6.283); x.fill(); };

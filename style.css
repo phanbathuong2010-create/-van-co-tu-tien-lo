@@ -685,3 +685,7 @@ body.photo-mode .stage-3d-wrap { height: calc(100dvh - 16px) !important; }
   .app-shell .stage-3d-wrap { height: clamp(300px, calc(100dvh - 230px), 720px); }
   body.stage-compact .stage-3d-wrap { height: 140px; }
 }
+
+/* Nút đổi tốc độ ngự kiếm (cạnh nút 飛) */
+.fly-spd { left: calc(1.25rem + 92px + 0.6rem + 52px); bottom: 1.55rem; width: 34px; height: 34px; font-size: 0.95rem; }
+body.ctrl-left .fly-spd { left: auto; right: calc(1.25rem + 92px + 0.6rem + 52px); }

@@ -19,8 +19,8 @@ Object.assign(TuTien.World, {
 
   spawnRandEvent() {
     if (!this.dyn) return;
-    const R = this.R || 22, a = Math.random() * 6.283, d = 9.5 + Math.random() * (R - 12);
-    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const R = this.R || 22, a = Math.random() * 6.283, big = R > 120, d = 9.5 + Math.random() * (big ? 60 : R - 12), P = big && this.S && this.S.pos ? this.S.pos : { x: 0, z: 0 };
+    let x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; const rr = Math.hypot(x, z); if (rr > R - 4) { x *= (R - 4) / rr; z *= (R - 4) / rr; } // khu rộng: sự kiện xuất hiện quanh người chơi
     const kinds = [
       { kind: 'meteor', name: 'Sao Băng Rơi', hint: 'Nhặt Linh Thạch Sao Băng', color: 0x38bdf8 },
       { kind: 'lost_merchant', name: 'Thương Nhân Lạc Đường', hint: 'Mua Giảm 30%', color: 0xfbbf24 },

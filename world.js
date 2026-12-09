@@ -13,8 +13,8 @@ TuTien.World = {
   },
   items: [], grp: null, near: null, btn: null, S: null, theme: null, decorGrp: {}, _anim: null, _place: null, _tick: 0, _kd: null,
 
-  AREA: { base: 36, step: 6 },
-  FLY: { speed: 1.8, cost: 2, minMp: 10 },
+  AREA: { base: 36, step: 6, scale: 30 }, // scale: hệ số nhân bán kính mỗi khu (30 = cỡ hành tinh; giảm nếu thấy quá rộng)
+  FLY: { speed: 1.8, cost: 2, minMp: 10, tiers: [6, 14, 30, 60], costs: [2, 3, 5, 8], tier: 1 }, // tiers: bội số tốc độ đi bộ theo 4 tầng; costs: linh lực/giây
   EXTRA: {
     linhson: [['moc_linh_chi', 0.06], ['bang_phach_tinh', 0.05]],
     tientri: [['moc_linh_chi', 0.1], ['chien_hon_tinh', 0.06]],
@@ -64,6 +64,7 @@ TuTien.World = {
         if (TuTien.isTyping(e)) return;
         if (e.code === 'KeyE' && this.near) this.act(this.near.sp);
         else if (e.code === 'KeyF') this.toggleFly();
+        else if (e.code === 'KeyG') this.cycleFlyTier();
       };
       window.addEventListener('keydown', this._kd);
       this.applyPlace();
@@ -366,16 +367,16 @@ TuTien.World = {
     if (!S || !s || !this.grp || !this.sc) return;
     if (this.instance) { this.populateInstance(); return; }
 
-    const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = this.AREA.base + this.AREA.step * idx;
+    const idx = Math.max(0, D.PLACES.findIndex(p => p.id === s.placeId)), place = D.PLACES[idx], R = (this.AREA.base + this.AREA.step * idx) * (this.AREA.scale || 1);
     this.R = R; S.MOVE_R = R; const AK = Math.min(3, Math.pow(R / 22, 1.5)), LK = Math.min(2.6, R / 22);
     if (this.tide) { this._tideIn = 240 + Math.random() * 120; this.tide = null; this.paintTide(); }
     if (this.dyn) { this.grp.remove(this.dyn); S.disposeObject3D(this.dyn); }
     this.items = this.items.filter(it => !it.dyn); this.mon = []; this.haz = []; this.obs = []; this.veins = []; this.islands = []; this.near = null; S.slip = 0;
     const dyn = (this.dyn = new THREE.Group()); dyn.userData.noShadow = true; this.grp.add(dyn);
-    const rnd = this.rng(101 + idx * 37), occ = [[0, 0, 8.5]];
+    const rnd = this.rng(101 + idx * 37), occ = [[0, 0, 8.5]], BI = R > 120 ? 2.4 : 1, bz = (lo, hi) => lo + Math.pow(rnd(), BI) * (hi - lo); // khu rộng: vật thể dày gần trung tâm, thưa dần ra xa
     const free = (x, z, r) => !occ.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
     const put = (a0, a1, r) => {
-      for (let k = 0; k < 40; k++) { const a = rnd() * 6.283, d = a0 + rnd() * (a1 - a0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, r)) { occ.push([x, z, r]); return { x, z }; } }
+      for (let k = 0; k < 40; k++) { const a = rnd() * 6.283, d = bz(a0, a1), x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, r)) { occ.push([x, z, r]); return { x, z }; } }
       return null;
     };
     const add = (sp, i) => { const it = this.addSpot(sp, i, dyn); it.dyn = true; return it; };
@@ -488,17 +489,17 @@ TuTien.World = {
     for (let i = 0; i < 8; i++) { const k = 1.8 + rnd() * 0.8, p = put(10, R - 4, 0.6 * k); if (!p) continue; set(sc.rock, nr++, p.x, p.z, k, k * (0.7 + rnd() * 0.4), rnd() * 6.283); this.obs.push([p.x, p.z, 0.55 * k, 1]); }
     for (let i = 0; i < 6; i++) { const k = 1.7 + rnd() * 0.5, p = put(10, R - 4, 0.7 * k); if (!p) continue; const ry = rnd() * 6.283; set(sc.leaf, nt, p.x, p.z, k, k, ry); set(sc.trunk, nt, p.x, p.z, k, k, ry); nt++; this.obs.push([p.x, p.z, 0.5 * k, 1]); }
     for (let i = 0; i < NT; i++) {
-      const edge = i < NT * 0.5, a = rnd() * 6.283, d = edge ? R - 0.6 + rnd() * 4 : 9.5 + rnd() * (R - 11), x = Math.cos(a) * d, z = Math.sin(a) * d;
+      const edge = i < NT * (R > 120 ? 0.1 : 0.5), a = rnd() * 6.283, d = edge ? R - 0.6 + rnd() * 4 : bz(9.5, R - 1.5), x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (edge ? Math.abs(z) < 3.4 && Math.abs(x) > R - 5 : !free(x, z, 0.9)) continue;
       const k = 0.7 + rnd() * 0.8, h = k * (0.85 + rnd() * 0.5), ry = rnd() * 6.283;
       set(sc.leaf, nt, x, z, k, h, ry); set(sc.trunk, nt, x, z, k, h, ry); nt++;
       if (d < R + 1) this.obs.push([x, z, 0.3 * k]);
     }
     for (let i = 0; i < NR; i++) {
-      const a = rnd() * 6.283, d = 9 + rnd() * (R - 6), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.8)) continue;
+      const a = rnd() * 6.283, d = bz(9, R + 3), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.8)) continue;
       const k = 0.5 + rnd() * 1.1; set(sc.rock, nr++, x, z, k, k * (0.6 + rnd() * 0.7), rnd() * 6.283); if (d < R + 1) this.obs.push([x, z, 0.5 * k]);
     }
-    for (let i = 0; i < NG; i++) { const a = rnd() * 6.283, d = 8.8 + rnd() * (R - 7), k = 0.7 + rnd(); set(sc.tuft, ng++, Math.cos(a) * d, Math.sin(a) * d, k, k, rnd() * 6.283); }
+    for (let i = 0; i < NG; i++) { const a = rnd() * 6.283, d = bz(8.8, R + 1.8), k = 0.7 + rnd(); set(sc.tuft, ng++, Math.cos(a) * d, Math.sin(a) * d, k, k, rnd() * 6.283); }
     sc.leaf.count = sc.trunk.count = nt; sc.rock.count = nr; sc.tuft.count = ng;
     Object.keys(sc).forEach(k => { sc[k].instanceMatrix.needsUpdate = true; });
     const C = h => new THREE.Color(h);
@@ -830,7 +831,7 @@ TuTien.World = {
   drain(dt) {
     const s = TuTien.State.data;
     if (s.custom && s.custom.godMode) return;
-    this._mp += this.FLY.cost * dt;
+    this._mp += (this.FLY.costs[this.FLY.tier] || this.FLY.cost) * dt;
     const n = Math.floor(this._mp);
     if (n >= 1) { this._mp -= n; s.mp = Math.max(0, s.mp - n); TuTien.UI.updateHUD(); }
     if (s.mp <= 0) { this.land(); TuTien.UI.toast('Hết linh lực, ngự kiếm hạ xuống.', 'rose'); }
@@ -845,6 +846,12 @@ TuTien.World = {
     if (sw.visible) { sw.position.set(S.pos.x, this.lift + 0.2 + Math.sin(t * 3) * 0.02, S.pos.z); sw.rotation.y = S.facing; }
   },
 
+  flySpeed() { return this.FLY.tiers[this.FLY.tier] || this.FLY.speed; },
+  cycleFlyTier() {
+    const F = this.FLY; F.tier = (F.tier + 1) % F.tiers.length; this.paintFly();
+    TuTien.UI.toast(`Ngự kiếm tầng ${F.tier + 1}/${F.tiers.length}: ${Math.round((this.S ? this.S.SPEED : 2.4) * F.tiers[F.tier])} đơn vị/giây, tốn ${F.costs[F.tier]} linh lực/giây`);
+  },
+
   makeFly() {
     const wrap = document.getElementById('stage-wrap');
     if (!wrap) return;
@@ -852,7 +859,10 @@ TuTien.World = {
     const b = document.createElement('button');
     b.id = 'fly-btn'; b.className = 'han fly-btn'; b.textContent = '飛'; b.title = 'Ngự kiếm phi hành (phím F)'; b.setAttribute('aria-label', 'Ngự kiếm phi hành');
     b.addEventListener('click', () => this.toggleFly());
-    wrap.appendChild(b); this.flyBtn = b; this.paintFly();
+    const oq = document.getElementById('fly-spd'); if (oq) oq.remove();
+    const q = document.createElement('button'); q.id = 'fly-spd'; q.className = 'han fly-btn fly-spd'; q.setAttribute('aria-label', 'Đổi tốc độ ngự kiếm');
+    q.addEventListener('click', () => this.cycleFlyTier());
+    wrap.appendChild(b); wrap.appendChild(q); this.flyBtn = b; this.spdBtn = q; this.paintFly();
   },
 
   paintFly() {
@@ -861,6 +871,8 @@ TuTien.World = {
     b.style.display = s.realmIdx >= this.flyRealm() ? '' : 'none';
     b.classList.toggle('on', this.fly);
     b.classList.toggle('dim', !this.fly && s.mp < this.FLY.minMp && !(s.custom && s.custom.godMode));
+    const q = this.spdBtn;
+    if (q) { q.style.display = b.style.display; q.textContent = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][this.FLY.tier] || '?'; q.title = 'Tốc độ ngự kiếm (phím G)'; q.classList.toggle('on', this.fly); }
   },
   themeOf(id) {
     const T = TuTien.DATA.PLACE_THEMES;
@@ -1061,7 +1073,7 @@ TuTien.World = {
     if (this.S && this.S.container) this.S.container.style.background = '';
     this.grp = null; this.items = []; this.near = null; this.btn = null; this.map = null; this.S = null; this._place = null;
     this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null;
-    this.haz = []; this.obs = []; this.veins = []; this.islands = []; this.fly = false; this.lift = 0; this.sword = null; this.flyBtn = null;
+    this.haz = []; this.obs = []; this.veins = []; this.islands = []; this.fly = false; this.lift = 0; this.sword = null; this.flyBtn = null; this.spdBtn = null;
     this.tide = null; this.zone = null; this.bs = {}; this.banner = null; this.dgs = []; this.instance = null; this.randEvt = null; this.trib = null;
   }
 };

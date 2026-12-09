@@ -330,7 +330,7 @@ TuTien.Scene3D = {
     // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
     const slip = this.slip || 0, kv = slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1;
     const Wd = TuTien.World, flying = !!(Wd && Wd.fly), snowSlow = (!flying && TuTien.Fx4D && TuTien.Fx4D.on && TuTien.Fx4D.weather === 'snow') ? 0.9 : 1;
-    const spd = this.SPEED * (flying ? Wd.FLY.speed : 1) * snowSlow;
+    const spd = this.SPEED * (flying ? (Wd.flySpeed ? Wd.flySpeed() : Wd.FLY.speed) : 1) * snowSlow;
     this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
     const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
     if (moving) {

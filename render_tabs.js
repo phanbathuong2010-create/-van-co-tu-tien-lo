@@ -19,7 +19,7 @@ Object.assign(TuTien.UI, {
       ${sec('Khu rộng và cổng', 'Mỗi địa điểm là một khu rộng. Cổng tím ở hai bên đưa sang địa điểm trước hoặc sau (cần đủ cảnh giới). Nút 歸 về sân giữa. Bản đồ nhỏ ở góc trên phải, chạm để phóng to.')}
       ${sec('Điểm tương tác', 'Đi tới gần bụi Linh Thảo, mỏ quặng thì hiện nút hành động ở góc dưới phải sân khấu (hoặc phím E). Đan Lô, Lò Rèn, Cổng Bí Cảnh ở sân giữa. Điểm vừa hái sẽ hồi sau một lúc, có thể xem trên bản đồ.')}
       ${sec('Quái và nguy hiểm', 'Chấm đỏ trên bản đồ là quái lang thang, chạm vào là vào trận. Vùng màu trên nền: Đầm Độc và Nham Nóng trừ sinh lực mỗi giây, Băng Trơn làm nhân vật trượt.')}
-      ${sec('Ngự kiếm', 'Từ cảnh giới Trúc Cơ có nút 飛 (phím F): bay nhanh, xuyên vật cản, quái không chạm được, tốn linh lực mỗi giây.')}
+      ${sec('Ngự kiếm', 'Từ cảnh giới Trúc Cơ có nút 飛 (phím F): bay nhanh, xuyên vật cản, quái không chạm được, tốn linh lực mỗi giây. Nút số La Mã cạnh đó (phím G) đổi 4 tầng tốc độ: càng nhanh càng tốn linh lực/giây.')}
       ${sec('Điểm bất ngờ', 'Chấm hồng trên bản đồ: Rương Cổ (linh thạch, nguyên liệu), Linh Tuyền (hồi đầy sinh lực và linh lực), Bia Đá (cộng tu vi bằng 3 phút tu luyện). Dùng xong hồi sau 20 phút.')}
       ${sec('Thủ lĩnh và Thú Triều', 'Hạ 10 quái lang thang trong một khu thì thủ lĩnh xuất hiện (chấm vàng lớn trên bản đồ, rơi nhiều nguyên liệu hơn). Mỗi 6–8 phút có Thú Triều 90 giây: 12 quái đổ ra từ cổng, thắng thì linh thạch gấp đôi.')}
       ${sec('Tu luyện', 'Thanh Pháp Quyết dưới khung nhân vật: Bế Quan, Vận Công, Ngộ Đạo, Đột Phá, Trấn Ma, Hồi Huyết, Hồi Linh. Chấm đỏ trên thanh tab nghĩa là có việc cần làm.')}

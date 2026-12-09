@@ -151,3 +151,9 @@ Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.j
 ## Bản 5.0: màu và không gian
 - Bảng màu mới theo ảnh minh họa: đêm sao tím lam, ngọc quang, kim bát quái, lửa lò đan; mỗi địa điểm một sắc riêng (bảng PLACE_THEMES trong data.js).
 - Khu rộng hơn: bán kính 36 đến 60 (AREA trong world.js), vật thể, quái, điểm hái thuốc, đào quặng, vùng nguy hiểm tăng theo diện tích; sương mỏng hơn, tầm nhìn xa hơn.
+
+## Bản v7: khu cỡ hành tinh và 4 tầng ngự kiếm
+
+- Bán kính mỗi khu nhân với `World.AREA.scale` (đang là 30, trong world.js). Muốn thế giới nhỏ lại thì giảm số này.
+- Khu rộng: vật thể dày gần trung tâm, thưa dần ra xa; sự kiện ngẫu nhiên xuất hiện quanh người chơi; bản đồ nhỏ bám theo người chơi (tầm nhìn 150).
+- Ngự kiếm có 4 tầng tốc độ (`World.FLY.tiers` và `World.FLY.costs`): nút số La Mã cạnh nút 飛, hoặc phím G. Tầng càng cao càng nhanh và tốn nhiều linh lực mỗi giây hơn.
