@@ -342,7 +342,8 @@ TuTien.UI = {
       setTimeout(() => { if (S._onResize) S._onResize(); }, 30);
     });
     on('btn-3d-home', () => {
-      S.pos.x = S.pos.z = 0;
+      const W = TuTien.World;
+      if (W && W.goHome && !W.instance) W.goHome(); else { S.pos.x = S.pos.z = 0; } // trong hang/bí cảnh chỉ về giữa khu
       S.target = null;
       if (S.keys) S.keys.x = S.keys.y = 0;
       if (S.triggerBurst) S.triggerBurst(0xfacc15, 1.6);

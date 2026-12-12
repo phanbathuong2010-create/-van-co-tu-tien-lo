@@ -9,7 +9,9 @@ Tất cả file nằm chung một cấp, `index.html` mở thẳng được từ
 - `state.js` (lưu/tải), `stats.js` (tính chỉ số), `mods.js` (ghi đè dữ liệu game).
 - `scene3d.js`: nhân vật 3D, xoay 360°, phóng to/thu nhỏ, hào quang, hiệu ứng kỹ năng và Thiên Lôi.
 - `cultivation.js` (tu luyện, Tâm Ma Kiếp, Độ Kiếp), `combat.js`, `crafting.js`, `audio.js`.
-- `world.js` (điểm tương tác, bầu trời và trang trí theo địa điểm trong cảnh 3D).
+- `world.js` (điểm tương tác, bầu trời và trang trí theo địa điểm trong cảnh 3D), cùng các phần mở rộng của World:
+  `planet.js` (toán hành tinh và sinh cảnh, không phụ thuộc Three.js), `world_planet.js` (luồng cảnh theo ô, gốc toạ độ nổi, Sân Giữa di động, kết giới),
+  `world_fly.js` (ngự kiếm 6 tầng, tự bay, HUD), `world_map.js` (bản đồ nhỏ, Bản Đồ Tinh Cầu), `world_events.js`, `world_npc.js`.
 - `render.js` (các tab), `studio.js` (Thiên Đạo Xưởng), `main.js` (khởi động, vòng lặp).
 - `tu-tien-3d.html`: bản MỘT FILE (đã nhúng sẵn CSS và JS), mở ở đâu cũng chạy được.
 - `package.json`, `tailwind.config.js`, `tailwind-input.css`, `capacitor.config.json`, `bundle-single.js`, `copy-libs.js`, `make-www.js`: công cụ build.
@@ -157,3 +159,34 @@ Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.j
 - Bán kính mỗi khu nhân với `World.AREA.scale` (đang là 30, trong world.js). Muốn thế giới nhỏ lại thì giảm số này.
 - Khu rộng: vật thể dày gần trung tâm, thưa dần ra xa; sự kiện ngẫu nhiên xuất hiện quanh người chơi; bản đồ nhỏ bám theo người chơi (tầm nhìn 150).
 - Ngự kiếm có 4 tầng tốc độ (`World.FLY.tiers` và `World.FLY.costs`): nút số La Mã cạnh nút 飛, hoặc phím G. Tầng càng cao càng nhanh và tốn nhiều linh lực mỗi giây hơn.
+
+## Bản v8: hành tinh thật và ngự kiếm 6 tầng
+
+**Thế giới cỡ Trái Đất** (1 đơn vị = 1 mét): bán kính 6.371 km, chu vi 40.030 km. Bản v7 chỉ nhân bán kính mỗi khu lên (vẫn chỉ cỡ 1 đến 2 km), nay thế giới là một hành tinh liền mạch:
+- Chiều Đông-Tây cuốn vòng: bay hết 40.030 km thì về đúng chỗ cũ. Chiều Bắc-Nam đi từ cực Bắc tới cực Nam (mỗi nửa 10.007 km), hai cực có Cực Quang Kết Giới chặn.
+- Địa điểm là các dải vĩ độ: Phàm Trần ở xích đạo (±1.451 km), rồi Tông Môn, Thái Cổ Linh Sơn, Dao Trì Tiên Mạch, Hư Không Đạo Tràng ra tới hai cực. Bay ngang ranh giới mà chưa đủ cảnh giới thì kết giới đẩy lại (thấy bức tường sáng ở ranh giới); đủ cảnh giới thì tự đổi địa điểm, trời và sương đổi theo.
+- Mỗi địa điểm có Sân Giữa (Đan Lô, Lò Rèn, Linh Điền, Động Phủ, thương nhân, trưởng lão, Cổng Bí Cảnh, cửa hang). Cổng tím đưa sang Sân Giữa của địa điểm trước/sau, nút 歸 về Sân Giữa gần nhất, chọn địa điểm ở tab cũng dịch chuyển tới Sân Giữa.
+- Cảnh vật không lưu trong bộ nhớ mà sinh từ hàm băm theo ô 128 m (`planet.js`): cùng một chỗ luôn ra cùng một cảnh, đi đâu cũng có rừng, đá, cỏ, hồ, điểm hái thuốc, quặng, điểm bất ngờ, vùng nguy hiểm, quái, Linh Huyệt, hang động, đảo nổi. Chỉ 5x5 ô quanh người chơi được dựng (4 InstancedMesh), 3x3 ô có vật tương tác.
+- Gốc toạ độ nổi: vị trí toàn cầu là số thực 64 bit, còn cảnh luôn dựng quanh gốc nhỏ (dưới ~640 m) nên không bị rung hình dù ở xa gốc tới hàng chục nghìn km.
+- Thủ lĩnh xuất hiện quanh người chơi khi hạ đủ 10 quái; Thú Triều ập tới từ bốn phía; sự kiện ngẫu nhiên quanh người chơi.
+
+**Ngự kiếm 6 tầng** (`Planet.TIERS` trong planet.js; tốc độ, linh lực/giây, độ cao, cảnh giới mở khoá):
+
+| Tầng | Tên | Tốc độ | Linh lực/giây | Độ cao | Mở khoá | Một vòng xích đạo |
+|---|---|---|---|---|---|---|
+| Ⅰ | Đạp Kiếm | 30 m/s | 2 | 3 m | Trúc Cơ | 15 ngày |
+| Ⅱ | Ngự Phong | 150 m/s | 4 | 14 m | Trúc Cơ | 3 ngày |
+| Ⅲ | Lăng Vân | 1,2 km/s | 9 | 90 m | Kim Đan | 9 giờ |
+| Ⅳ | Phá Không | 10 km/s | 22 | 700 m | Nguyên Anh | 1 giờ 6 phút |
+| Ⅴ | Tinh Hà | 80 km/s | 55 | 5 km | Hóa Thần | 8 phút |
+| Ⅵ | Thuấn Di Vạn Lý | 600 km/s | 140 | 40 km | Luyện Hư | 67 giây |
+
+- Tầng càng cao thì kiếm bay càng cao, tầm nhìn xa tới 480 km, trời tối dần về phía vũ trụ có sao, góc nhìn mở rộng khi bay nhanh. Cảnh tự chuyển sang lớp thô theo độ cao (đồi, núi, rừng, hồ cỡ lớn, `Planet.LODS`) nên bay nhanh vẫn thấy hành tinh trượt qua.
+- Đứng yên trên kiếm chỉ tốn 25% linh lực; mới cất cánh tốc độ bị kìm theo độ cao để cảnh kịp nạp; tăng và giảm tốc êm. Linh lực thấp thì tự hạ về tầng vừa sức.
+- Nút 圖 (phím M): Bản Đồ Tinh Cầu, cả hành tinh với vùng đã đi qua (sương mù khám phá toàn cầu 96x48 ô, lưu trong `planetFog`). Chạm để chọn điểm đến hoặc bấm tên Sân Giữa, xem quãng đường, thời gian, linh lực cần, và kết giới chặn đường.
+- Nút 導 (phím H): tự bay tới điểm đến, giảm tốc êm khi gần tới, chạm cần điều khiển để dừng. HUD hiện tốc độ, độ cao, toạ độ, còn bao xa và bao lâu.
+- Vị trí trên hành tinh và tầng ngự kiếm được lưu (`planet`); Luân Hồi đưa về Sân Giữa Phàm Trần.
+
+**Sửa lỗi**: vào hang động và Bí Cảnh dùng `S.pos.set(...)` nhưng `S.pos` là đối tượng thường nên báo lỗi; nay đã sửa. Hang động và Bí Cảnh cất cảnh hành tinh rồi trả người chơi về đúng chỗ cũ khi thoát.
+
+**Chỉnh số liệu**: `Planet.TIERS` (tầng ngự kiếm), `Planet.EDGE_POW` (độ rộng các dải vùng), `Planet.LODS` (lớp cảnh theo độ cao), hệ số mật độ trong `Planet.chunk`. Kích thước hành tinh cố định `Planet.C` (chia hết cho các cỡ ô nên cuốn vòng liền mạch; nếu đổi phải giữ tính chia hết).

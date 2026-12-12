@@ -4,7 +4,7 @@ TuTien.World = TuTien.World || {};
 Object.assign(TuTien.World, {
   // ---------- 11. Sự kiện ngẫu nhiên ----------
   eventTick(S, dt, inB) {
-    if (inB || !this.dyn) return;
+    if (inB || !this.dyn || this.lod > 0) return;
     if (this.randEvt) {
       this.randEvt.t -= dt;
       if (this.randEvt.t <= 0) this.clearRandEvent();
@@ -19,8 +19,8 @@ Object.assign(TuTien.World, {
 
   spawnRandEvent() {
     if (!this.dyn) return;
-    const R = this.R || 22, a = Math.random() * 6.283, big = R > 120, d = 9.5 + Math.random() * (big ? 60 : R - 12), P = big && this.S && this.S.pos ? this.S.pos : { x: 0, z: 0 };
-    let x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; const rr = Math.hypot(x, z); if (rr > R - 4) { x *= (R - 4) / rr; z *= (R - 4) / rr; } // khu rộng: sự kiện xuất hiện quanh người chơi
+    const a = Math.random() * 6.283, d = 9.5 + Math.random() * 60, P = this.S.pos;
+    const x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; // sự kiện xuất hiện quanh người chơi
     const kinds = [
       { kind: 'meteor', name: 'Sao Băng Rơi', hint: 'Nhặt Linh Thạch Sao Băng', color: 0x38bdf8 },
       { kind: 'lost_merchant', name: 'Thương Nhân Lạc Đường', hint: 'Mua Giảm 30%', color: 0xfbbf24 },
@@ -129,21 +129,21 @@ Object.assign(TuTien.World, {
   },
 
   tideTick(S, dt, inB) {
-    if (inB || !this.dyn) return;
+    if (inB || !this.dyn || this.lod > 0) return;
     if (!this.tide) { this._tideIn -= dt; if (this._tideIn <= 0) this.startTide(); return; }
     this.tide.t -= dt; this.paintTide();
     if (this.tide.t <= 0) this.endTide();
   },
 
   startTide() {
-    const gs = this.items.filter(it => it.sp.gate);
-    if (!gs.length || !this.dgs.length) { this._tideIn = 60; return; }
+    if (!this.dgs.length || this.fly) { this._tideIn = 60; return; }
     this.tide = { t: 90, wins: 0 };
+    const S = this.S, a0 = Math.random() * 6.283;
     for (let i = 0; i < 12; i++) {
-      const g = gs[i % gs.length].sp;
-      this.spawn(this.dgs[i % this.dgs.length], { x: g.x - Math.sign(g.x) * (1.2 + Math.random() * 3), z: (Math.random() - 0.5) * 12 }, this.dyn, { tide: true });
+      const a = a0 + (i / 12) * 6.283, d = 26 + Math.random() * 14;
+      this.spawn(this.dgs[i % this.dgs.length], { x: S.pos.x + Math.cos(a) * d, z: S.pos.z + Math.sin(a) * d }, this.dyn, { tide: true });
     }
-    TuTien.UI.toast('Thú Triều ập tới từ cổng! Cầm cự 90 giây hoặc hạ cả 12 con.', 'rose');
+    TuTien.UI.toast('Thú Triều ập tới từ bốn phía! Cầm cự 90 giây hoặc hạ cả 12 con.', 'rose');
     if (TuTien.Audio && TuTien.Audio.playTone) TuTien.Audio.playTone(110, 0.5, 'sawtooth', 0.1);
     this.paintTide();
   },

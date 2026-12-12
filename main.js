@@ -239,6 +239,7 @@ TuTien.Main = {
     s.karma = 0;
     s.breakBonus = 0;
     s.placeId = 'thon';
+    if (TuTien.World && TuTien.World.goPlace) TuTien.World.goPlace('thon', 0); // đời mới bắt đầu ở Sân Giữa Phàm Trần
     TuTien.State.activeBattle = null;
     const st = TuTien.Stats.getDerived();
     s.hp = st.maxHp;

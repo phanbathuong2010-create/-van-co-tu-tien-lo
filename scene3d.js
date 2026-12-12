@@ -256,7 +256,7 @@ TuTien.Scene3D = {
         }
 
         if (this.petGroup) {
-          this.petGroup.position.y = 1.2 + Math.sin(t * 2.8) * 0.14;
+          this.petGroup.position.y = 1.2 + Math.sin(t * 2.8) * 0.14 + ((TuTien.World && TuTien.World.lift) || 0);
           this.petGroup.rotation.y = Math.sin(t * 1.2) * 0.25;
         }
 
@@ -297,17 +297,29 @@ TuTien.Scene3D = {
       };
       animate();
     } catch (e) {
+      console.error(e);
       containerEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-rose-300 pl-4 pr-14 text-center">Thiết bị không hỗ trợ WebGL 3D.</div>';
     }
   },
 
   updateCameraPos() {
     if (!this.camera) return;
-    const x = this.pos.x + this.radius * Math.sin(this.phi) * Math.sin(this.theta);
-    const y = this.targetY + this.radius * Math.cos(this.phi);
-    const z = this.pos.z + this.radius * Math.sin(this.phi) * Math.cos(this.theta);
+    const W = TuTien.World, lift = (W && W.lift) || 0, rad = Math.max(this.radius * (1 + ((W && W.pull) || 0)), (W && W.minRad) || 0);
+    const x = this.pos.x + rad * Math.sin(this.phi) * Math.sin(this.theta);
+    const y = this.targetY + lift + rad * Math.cos(this.phi);
+    const z = this.pos.z + rad * Math.sin(this.phi) * Math.cos(this.theta);
     this.camera.position.set(x, Math.max(0.35, y), z);
-    this.camera.lookAt(this.pos.x, this.targetY, this.pos.z);
+    this.camera.lookAt(this.pos.x, this.targetY + lift, this.pos.z);
+  },
+
+  // Dời gốc toạ độ (World.rebase): trừ (dx, dz) khỏi mọi vật gắn với vị trí tuyệt đối, để toạ độ luôn nhỏ và không bị lệch số thực
+  shiftWorld(dx, dz) {
+    this.pos.x -= dx; this.pos.z -= dz;
+    if (this.target) { this.target.x -= dx; this.target.z -= dz; }
+    const sh = o => { if (o) { o.position.x -= dx; o.position.z -= dz; } };
+    [this.charGroup, this.auraGroup, this.formationGroup, this.auraRing, this.auraRing2, this.particles, this.petGroup, this.companionGroup].forEach(sh);
+    (this.fxList || []).forEach(f => sh(f.mesh));
+    (this.burstFx || []).forEach(f => sh(f.mesh));
   },
 
   // Đi bộ theo hướng nhìn của camera: cần điều khiển + phím, hoặc tự đi tới điểm đã chạm.
@@ -319,18 +331,22 @@ TuTien.Scene3D = {
     let dx = 0, dz = 0;
     if (len > 0.12) {
       this.target = null;
+      if (this.auto && TuTien.World && TuTien.World.cancelAuto) TuTien.World.cancelAuto(); // chạm cần điều khiển thì huỷ tự bay
       if (len > 1) { ix /= len; iy /= len; }
       const fx = -Math.sin(this.theta), fz = -Math.cos(this.theta);
       dx = fx * iy - fz * ix; dz = fz * iy + fx * ix;
+    } else if (this.auto && TuTien.World && TuTien.World.fly) {
+      dx = this.auto.x; dz = this.auto.z;
     } else if (this.target) {
       const tx = this.target.x - this.pos.x, tz = this.target.z - this.pos.z, d = Math.hypot(tx, tz);
       if (d < 0.06) this.target = null;
       else { const k = Math.min(1, d / 0.35); dx = (tx / d) * k; dz = (tz / d) * k; }
     }
     // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
-    const slip = this.slip || 0, kv = slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1;
+    const slip = this.slip || 0;
     const Wd = TuTien.World, flying = !!(Wd && Wd.fly), snowSlow = (!flying && TuTien.Fx4D && TuTien.Fx4D.on && TuTien.Fx4D.weather === 'snow') ? 0.9 : 1;
-    const spd = this.SPEED * (flying ? (Wd.flySpeed ? Wd.flySpeed() : Wd.FLY.speed) : 1) * snowSlow;
+    const kv = flying || (Wd && Wd.gliding) ? Math.min(1, dt * 2.6) : slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1; // ngự kiếm tăng/giảm tốc êm
+    const spd = flying && Wd.flyMps ? Wd.flyMps() : this.SPEED * snowSlow;  // ngự kiếm: tốc độ (m/s) theo tầng
     this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
     const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
     if (moving) {
@@ -354,8 +370,9 @@ TuTien.Scene3D = {
       P.footL.position.z = 0.36 + sw * 0.14; P.footR.position.z = 0.36 - sw * 0.14;
       P.skirt.rotation.z = sw * 0.04;
     }
-    const at = o => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; } };
-    at(this.auraGroup); at(this.formationGroup); at(this.auraRing); at(this.auraRing2); at(this.particles);
+    const lift = (Wd && Wd.lift) || 0;
+    const at = (o, up) => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; if (up) { if (o.userData.by === undefined) o.userData.by = o.position.y; o.position.y = o.userData.by + lift; } } };
+    at(this.auraGroup); at(this.formationGroup, 1); at(this.auraRing, 1); at(this.auraRing2, 1); at(this.particles, 1);
     if (this.petGroup) { const k = Math.min(1, dt * 3), p = this.petGroup.position; p.x += (this.pos.x - 1.15 - p.x) * k; p.z += (this.pos.z + 0.3 - p.z) * k; }
     if (this.companionGroup) { const k = Math.min(1, dt * 3), p = this.companionGroup.position; const tx = this.pos.x + 1.15, tz = this.pos.z + 0.45; p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y = 0.16 + Math.sin(t * 2.4) * 0.06 + ((Wd && Wd.lift) || 0); this.companionGroup.rotation.y = this.facing || 0; }
     return moving;
@@ -436,6 +453,7 @@ TuTien.Scene3D = {
       grp.add(L);
     }
     this.scene.add(grp);
+    if (this.hubObjs) this.hubObjs.push(grp);
   },
 
   zoom(delta) {
@@ -530,6 +548,7 @@ TuTien.Scene3D = {
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.16;
     this.scene.add(rim);
+    this.hubObjs = [base, rim]; // World (v8) dời các vật này theo Sân Giữa gần nhất
 
     // Hào quang xoay dưới chân
     const auraGeo = new THREE.RingGeometry(1.55, 1.68, 36);

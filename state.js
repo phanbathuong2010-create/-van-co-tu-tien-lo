@@ -88,6 +88,8 @@ TuTien.State = {
       bestiaryClaimed: {},
       fogMap: {},
       fogRewarded: {},
+      planet: null,      // v8: vị trí trên hành tinh { gx, gz, tier } (mét, tầng ngự kiếm)
+      planetFog: '',     // v8: bản đồ khám phá toàn cầu 96x48 ô, mã hoá hex
       dungeonDaily: { date: '', counts: {} },
       npcShop: { date: '', items: [] },
       elderQuest: null,
@@ -147,6 +149,8 @@ TuTien.State = {
       bestiaryClaimed: { ...(parsed.bestiaryClaimed || {}) },
       fogMap: { ...(parsed.fogMap || {}) },
       fogRewarded: { ...(parsed.fogRewarded || {}) },
+      planet: (parsed.planet && isFinite(parsed.planet.gx) && isFinite(parsed.planet.gz)) ? { gx: +parsed.planet.gx, gz: +parsed.planet.gz, tier: Math.max(0, Math.min(5, Math.floor(+parsed.planet.tier) || 0)) } : null,
+      planetFog: typeof parsed.planetFog === 'string' && /^[0-9a-f]*$/.test(parsed.planetFog) ? parsed.planetFog.slice(0, 1152) : '',
       dungeonDaily: { ...base.dungeonDaily, ...(parsed.dungeonDaily || {}), counts: { ...((parsed.dungeonDaily && parsed.dungeonDaily.counts) || {}) } },
       npcShop: { ...base.npcShop, ...(parsed.npcShop || {}) },
       farmPlots: Array.isArray(parsed.farmPlots) && parsed.farmPlots.length ? parsed.farmPlots : base.farmPlots,
@@ -200,6 +204,7 @@ TuTien.State = {
     s.natalTreasure = prev.natalTreasure || s.natalTreasure;
     s.fogMap = prev.fogMap || {};
     s.fogRewarded = prev.fogRewarded || {};
+    s.planetFog = prev.planetFog || ''; // bản đồ tinh cầu giữ qua Luân Hồi (vị trí thì về Phàm Trần)
     s.checkin = prev.checkin || s.checkin;
     const st = TuTien.Stats.getDerived();
     s.maxAge += st.dao.lifeStart;

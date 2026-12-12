@@ -1,8 +1,8 @@
-const CACHE = 'vanco-tutien-3d-v20';
+const CACHE = 'vanco-tutien-3d-v21';
 const SHELL = [
   './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
   './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js',
-  './world.js', './world_map.js', './world_events.js', './world_npc.js',
+  './planet.js', './world.js', './world_planet.js', './world_fly.js', './world_map.js', './world_events.js', './world_npc.js',
   './cultivation.js', './combat.js', './crafting.js',
   './render.js', './render_tabs.js', './studio.js', './main.js',
   './icon-192.png', './icon-512.png'
