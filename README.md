@@ -190,3 +190,11 @@ Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `world.j
 **Sửa lỗi**: vào hang động và Bí Cảnh dùng `S.pos.set(...)` nhưng `S.pos` là đối tượng thường nên báo lỗi; nay đã sửa. Hang động và Bí Cảnh cất cảnh hành tinh rồi trả người chơi về đúng chỗ cũ khi thoát.
 
 **Chỉnh số liệu**: `Planet.TIERS` (tầng ngự kiếm), `Planet.EDGE_POW` (độ rộng các dải vùng), `Planet.LODS` (lớp cảnh theo độ cao), hệ số mật độ trong `Planet.chunk`. Kích thước hành tinh cố định `Planet.C` (chia hết cho các cỡ ô nên cuốn vòng liền mạch; nếu đổi phải giữ tính chia hết).
+
+
+## v9 — Thế giới chân thực (file mới: `realism.js`)
+Giữ nguyên cấu trúc phẳng. File mới: `realism.js` (bọc lên World và Scene3D, không sửa code cũ). File sửa: `index.html`, `sw.js`.
+- Cây: thân thon có rễ nổi và cành, tán lùm nhiều tầng tô sáng tối; số mặt giảm theo mức chất lượng để chạy mượt trên Android.
+- Quái ngoài thế giới: 5 dáng (thú bốn chân, rắn, chim, khôi lỗi đá, nhện) chọn theo tên, màu theo hệ, có hoạt ảnh đi và đứng.
+- Nhân vật: tóc bạc dựng, hai cọng dài, mái bù xù, mắt đỏ xếch phát sáng, khăn cổ đen, áo đen, đai tím, hào quang tím.
+- Nút chiêu: dãy nút tròn ở góc phải màn hình thế giới (góc trái nếu bật tay trái), có vòng hồi chiêu; bấm để tung chiêu mở màn vào yêu thú gần nhất trong 9 bước.
