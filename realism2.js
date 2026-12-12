@@ -136,38 +136,57 @@
     m.beast.userData.v10 = 1;
   }
 
-  /* ----- nhân vật: tóc bạc từng lọn, mắt đỏ, khăn đen ----- */
+  /* ----- nhân vật: tóc xám tro dựng 2 chỏm cao, mái tỉa, 2 lọn mai dài, mắt đỏ sắc, khăn cổ đen ----- */
   function hero() {
     const g = S.charGroup; if (!g || g.userData.v10) return; g.userData.v10 = 1;
-    g.children.forEach(o => {
-      if (!o.isMesh) return;
-      const p = o.geometry.parameters || {}, c = o.material.color && o.material.color.getHex();
-      if ((o.geometry.type === 'ConeGeometry' && c === 0xbfc6d4) || c === 0xff2233 || (o.geometry.type === 'BoxGeometry' && p.height === 0.62)) o.visible = false;
-    });
     const std = (c, r, m, side) => new V.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0, side: side || V.FrontSide });
-    const hairs = [std(0xc3cad6, 0.4, 0.2), std(0x9aa2b2, 0.45, 0.2), std(0xe4e8ef, 0.35, 0.2)];
+    const hairs = [std(0x6c717e, 0.5, 0.12), std(0x555a66, 0.55, 0.1), std(0x888e9e, 0.45, 0.15)];
     function strand(pts, r, i) {
-      const c = new V.CatmullRomCurve3(pts.map(a => V3(a[0], a[1], a[2]))), geo = new V.TubeGeometry(c, 10, r, 5), p = geo.attributes.position, v = V3();
-      for (let s = 0; s <= 10; s++) { const o = c.getPointAt(s / 10), k = 1 - 0.93 * Math.pow(s / 10, 1.5); for (let j = 0; j <= 5; j++) { const q = s * 6 + j; v.fromBufferAttribute(p, q).sub(o).multiplyScalar(k).add(o); p.setXYZ(q, v.x, v.y, v.z); } }
+      const c = new V.CatmullRomCurve3(pts.map(a => V3(a[0], a[1], a[2]))), geo = new V.TubeGeometry(c, 12, r, 5), p = geo.attributes.position, v = V3();
+      for (let s = 0; s <= 12; s++) { const o = c.getPointAt(s / 12), k = 1 - 0.94 * Math.pow(s / 12, 1.4); for (let j = 0; j <= 5; j++) { const q = s * 6 + j; v.fromBufferAttribute(p, q).sub(o).multiplyScalar(k).add(o); p.setXYZ(q, v.x, v.y, v.z); } }
       M(g, geo, hairs[i % 3], 0, 0, 0);
     }
-    for (let i = 0; i < 9; i++) { const x = (i - 4) * 0.042; strand([[x * 0.3, 2.03, -0.02], [x, 2, 0.18], [x * 1.25 + 0.02, 1.9 - (i % 3) * 0.018, 0.23]], 0.032, i); }
-    for (let i = 0; i < 26; i++) { const a = 0.95 + i / 25 * 4.38, x = Math.sin(a), z = Math.cos(a); strand([[x * 0.05, 2.03, z * 0.05], [x * 0.24, 1.9, z * 0.23], [x * 0.27, 1.65, z * 0.26 - 0.03], [x * (0.26 + rnd() * 0.1), 1.2 - rnd() * 0.3, z * 0.25 - 0.1 - rnd() * 0.1]], 0.038, i); }
-    for (let i = 0; i < 10; i++) { const a = rnd() * 6.3; strand([[0, 2.02, 0], [Math.cos(a) * 0.14, 2.1 + rnd() * 0.05, Math.sin(a) * 0.12], [Math.cos(a) * 0.28, 2 + rnd() * 0.1, Math.sin(a) * 0.2 - 0.05]], 0.024, i); }
-    const flat = c => new V.MeshBasicMaterial({ color: c }), white = std(0xf2eef0, 0.4), iris = flat(0xe0162b), ink = flat(0x14070a), glint = flat(0xffffff), skin = std(0xf0cbb0, 0.65);
-    const cloth = std(0x15151d, 0.85), trim = std(0x8a6ad8, 0.35, 0.6), silver = std(0xcfd6e4, 0.3, 0.8);
+    // 2 chỏm tóc dựng cao đặc trưng trên đỉnh đầu (giống ảnh) + các chỏm phụ
+    strand([[-0.07, 1.98, 0.01], [-0.12, 2.16, 0.0], [-0.11, 2.34, -0.02]], 0.042, 2);
+    strand([[0.05, 1.98, 0.0], [0.11, 2.17, -0.01], [0.16, 2.33, -0.03]], 0.040, 0);
+    strand([[0.12, 1.96, -0.02], [0.21, 2.12, -0.03], [0.26, 2.22, -0.05]], 0.032, 2);
+    strand([[-0.13, 1.95, -0.02], [-0.21, 2.08, -0.04], [-0.25, 2.16, -0.06]], 0.030, 1);
+    strand([[0.0, 1.99, -0.04], [0.02, 2.14, -0.08], [0.05, 2.22, -0.11]], 0.030, 1);
+    // Tóc mái nhọn tỉa lớp che trán xuống gần mắt
+    for (let i = 0; i < 11; i++) {
+      const x = (i - 5) * 0.035;
+      strand([[x * 0.35, 2.02, 0.01], [x * 0.95, 1.96, 0.18], [x * 1.15, 1.845 - (i % 3) * 0.016, 0.225]], 0.026, i);
+    }
+    // 2 lọn tóc mai dài rủ hai bên mặt xuống trước khăn cổ
+    [-1, 1].forEach((s, idx) => {
+      strand([[s * 0.16, 1.95, 0.05], [s * 0.21, 1.76, 0.14], [s * 0.185, 1.54, 0.20], [s * 0.155, 1.32, 0.23]], 0.030, idx);
+      strand([[s * 0.18, 1.92, 0.0], [s * 0.23, 1.74, 0.06], [s * 0.215, 1.56, 0.10]], 0.024, idx + 1);
+    });
+    // Tóc sau gáy & hai bên tỉa nhọn nhiều tầng
+    for (let i = 0; i < 20; i++) {
+      const a = 1.2 + (i / 19) * 3.88, x = Math.sin(a), z = Math.cos(a);
+      strand([[x * 0.06, 2.01, z * 0.06], [x * 0.23, 1.88, z * 0.22], [x * 0.25, 1.66, z * 0.24 - 0.02], [x * (0.23 + rnd() * 0.06), 1.48 - rnd() * 0.12, z * 0.23 - 0.04]], 0.032, i);
+    }
+
+    const flat = c => new V.MeshBasicMaterial({ color: c }), white = std(0xf4f0f2, 0.35), iris = flat(0xe11d2e), ink = flat(0x0b0b10), glint = flat(0xffffff), skin = std(0xf2d5c4, 0.62);
+    const coat = std(0x111319, 0.88), lapel = std(0x1b1e27, 0.85);
     [-1, 1].forEach(s => {
       const x = s * 0.072;
-      M(g, SP(0.03), white, x, 1.815, 0.184, [1.25, 0.7, 0.5]); M(g, SP(0.018), iris, x, 1.815, 0.2, [1, 1, 0.4]); M(g, SP(0.008), ink, x, 1.815, 0.208); M(g, SP(0.004), glint, x + 0.007, 1.822, 0.216);
-      M(g, BX(0.078, 0.01, 0.012), ink, x, 1.838, 0.205, 0, [0, 0, s * 0.17]); M(g, SP(0.04), skin, s * 0.208, 1.8, 0, [0.5, 1, 0.75]);
-      M(g, SP(0.13), cloth, s * 0.29, 1.5, 0, [1, 0.6, 1.1], [0, 0, -s * 0.35]); M(g, new V.TorusGeometry(0.125, 0.012, 6, 18), silver, s * 0.3, 1.47, 0, 0, [1.57, s * 0.35, 0]);
-      M(g, BX(0.028, 0.46, 0.015), trim, s * 0.08, 1.2, 0.25, 0, [0, 0, -s * 0.2]);
-      const tail = G(), geo = new V.PlaneGeometry(0.14, 0.8, 1, 6); geo.translate(0, -0.4, 0); tail.position.set(s * 0.12, 1.53, -0.25); g.add(tail);
-      M(tail, geo, std(0x1b1b24, 0.95, 0, V.DoubleSide), 0, 0, 0).onBeforeRender = () => { tail.rotation.x = 0.32 + Math.sin(performance.now() / 380 + s) * 0.12; tail.rotation.z = s * 0.12; };
+      // Mắt đỏ sắc bén + mí mắt đen đậm hơi xếch
+      M(g, SP(0.028), white, x, 1.812, 0.186, [1.35, 0.58, 0.45]);
+      M(g, SP(0.017), iris, x, 1.812, 0.201, [0.95, 0.95, 0.4]);
+      M(g, SP(0.008), ink, x, 1.812, 0.209);
+      M(g, SP(0.0038), glint, x + 0.006, 1.819, 0.215);
+      M(g, BX(0.082, 0.012, 0.014), ink, x, 1.830, 0.204, 0, [0, 0, s * 0.14]);
+      M(g, BX(0.070, 0.007, 0.010), ink, x, 1.797, 0.202, 0, [0, 0, -s * 0.05]);
+      // Tai & vai áo đen
+      M(g, SP(0.036), skin, s * 0.206, 1.80, 0, [0.45, 0.95, 0.7]);
+      M(g, SP(0.125), coat, s * 0.27, 1.48, 0, [1.0, 0.55, 1.05], [0, 0, -s * 0.3]);
+      // Cổ áo khoác đen chữ V dưới khăn quàng
+      M(g, BX(0.045, 0.44, 0.025), lapel, s * 0.075, 1.18, 0.24, 0, [0, 0, -s * 0.18]);
     });
-    M(g, CN(0.017, 0.055), skin, 0, 1.775, 0.212, 0, [0.35, 0, 0]);
-    M(g, new V.OctahedronGeometry(0.04), new V.MeshStandardMaterial({ color: 0xd61f33, emissive: 0x7a0c18 }), 0, 1.33, 0.29);
-    M(g, new V.TorusGeometry(0.055, 0.009, 6, 16), silver, 0, 1.33, 0.285);
+    // Sống mũi thanh tú
+    M(g, CN(0.014, 0.05), skin, 0, 1.775, 0.212, 0, [0.35, 0, 0]);
   }
 
   /* ----- 6 chiêu mới ----- */

@@ -1067,9 +1067,9 @@ TuTien.Fx4D = {
   shake: 0, flash: 0, tilt: { x: 0, y: 0 }, _tt: { x: 0, y: 0 }, _o: null, _tx: {}, _S: null, ready: false,
   W: {
     clear: { n: 0, fog: 0, label: 'Quang' },
-    petal: { n: 150, v: 0.32, sw: 0.7, c: 0xffb4d2, s: 0.1, fog: 0, label: 'Hoa' },
-    rain: { n: 380, v: 6, sw: 0, c: 0x9fd6ff, s: 0.05, fog: 0.012, label: 'Mưa' },
-    snow: { n: 280, v: 0.55, sw: 0.5, c: 0xffffff, s: 0.09, fog: 0.008, label: 'Tuyết' }
+    petal: { n: 150, v: 0.32, sw: 0.7, c: 0xffb4d2, s: 0.14, fog: 0, label: 'Hoa' },
+    rain: { n: 380, v: 6.5, sw: 0, c: 0x9fd6ff, s: 0.16, fog: 0.012, label: 'Mưa' },
+    snow: { n: 280, v: 0.55, sw: 0.5, c: 0xffffff, s: 0.11, fog: 0.008, label: 'Tuyết' }
   },
 
   load() {
@@ -1123,6 +1123,7 @@ TuTien.Fx4D = {
       L.castShadow = true; L.shadow.mapSize.set(m, m); L.shadow.bias = -0.0008;
       Object.assign(L.shadow.camera, { left: -3.5, right: 3.5, top: 4, bottom: -3, near: 1, far: 20 });
       L.shadow.camera.updateProjectionMatrix();
+      if (L.target && !L.target.parent) sn.add(L.target);
     }
     const root = (this.root = new THREE.Group()); sn.add(root);
     const add = o => { root.add(o); return o; };
@@ -1131,10 +1132,11 @@ TuTien.Fx4D = {
 
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b0f2e }), new THREE.MeshBasicMaterial({ color: 0x141a48 })];
+    this.mtnMeshes = [];
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * 6.283 + rnd() * 0.2, d = 17 + rnd() * 9, h = 5 + rnd() * 9, r = 2.6 + rnd() * 3;
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), this.mtn[i % 2]);
-      m.position.set(Math.cos(a) * d, h / 2 - 1.4, Math.sin(a) * d); m.rotation.y = rnd() * 3; add(m);
+      m.position.set(Math.cos(a) * d, h / 2 - 1.4, Math.sin(a) * d); m.rotation.y = rnd() * 3; this.mtnMeshes.push(add(m));
     }
     const pm = o => new THREE.PointsMaterial(Object.assign({ map: this.tex('soft'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true }, o));
     const pts = (n, fill, mat) => {
@@ -1177,6 +1179,19 @@ TuTien.Fx4D = {
   },
 
   world(S, dt, t) {
+    const Wd = TuTien.World, lift = (Wd && Wd.lift) || 0, inPlanet = !!(Wd && Wd.chunks && !Wd.instance);
+    if (this.root && S && S.pos) this.root.position.set(S.pos.x, 0, S.pos.z);
+    if (this.mtnMeshes) { const showMtn = !inPlanet; this.mtnMeshes.forEach(m => { if (m.visible !== showMtn) m.visible = showMtn; }); }
+    if (this.ground && S && S.pos) { this.ground.position.set(S.pos.x, 0.04, S.pos.z); this.ground.visible = !!(this.on && this.shadowOn && lift < 8); }
+    if (this.key && this.shadowOn && S && S.pos) {
+      this.key.position.set(S.pos.x + 5, 9 + lift, S.pos.z + 6);
+      if (this.key.target) { this.key.target.position.set(S.pos.x, lift, S.pos.z); this.key.target.updateMatrixWorld(); }
+    }
+    if (this.stars) this.stars.position.y = lift;
+    if (this.motes) this.motes.position.y = lift;
+    if (this.precip) this.precip.position.y = lift;
+    this.shafts.forEach(m => { m.position.y = 3.2 + lift; });
+    this.mist.forEach((m, i) => { m.visible = lift < 30; });
     const h = this.hour(), k = Math.max(0, Math.min(1, (Math.sin((h - 6) * Math.PI / 12) + 0.25) / 1.25));
     const dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18), Math.abs(h - 6)) / 1.8);
     const W = this.W[this.weather] || this.W.clear, c = this._c || (this._c = { a: new THREE.Color(), b: new THREE.Color() });
@@ -1187,7 +1202,7 @@ TuTien.Fx4D = {
     this.mtn.forEach((m, i) => m.color.setHex(i ? 0x4a58c8 : 0x6d7fe0).lerp(c.b.setHex(0x7a2f6e), dusk * 0.5));
     this.stars.material.opacity = (1 - k) * 0.9;
     const day = h >= 6 && h < 18, a = ((day ? h - 6 : h >= 18 ? h - 18 : h + 6) / 12) * Math.PI;
-    this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5, -16); this.orb.scale.setScalar(day ? 8 : 5);
+    this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5 + lift, -16); this.orb.scale.setScalar(day ? 8 : 5);
     this.orb.material.color.setHex(day ? 0xfff1c0 : 0xcfe3ff).lerp(c.b.setHex(0xff9a5a), dusk);
     this.shafts.forEach((m, i) => { m.material.opacity = (0.03 + 0.1 * k) * (0.6 + 0.4 * Math.sin(t * 0.6 + i * 1.7)); m.material.color.setHex(0x9db4ff).lerp(c.b.setHex(0xfff1c0), k); });
     this.mist.forEach((m, i) => { m.rotation.z += dt * (i ? -0.04 : 0.03); m.material.opacity = 0.12 + 0.06 * Math.sin(t * 0.5 + i); m.material.color.setHex(0x6fb5b0).lerp(c.b.setHex(0xe8d6c0), dusk); });
@@ -1200,7 +1215,12 @@ TuTien.Fx4D = {
     MP.needsUpdate = true;
     if (this._wk !== this.weather) {
       this._wk = this.weather;
-      if (W.n) { this.precip.material.color.setHex(W.c); this.precip.material.size = W.s; }
+      if (W.n) {
+        this.precip.material.color.setHex(W.c);
+        this.precip.material.size = W.s;
+        this.precip.material.map = this.tex(this.weather === 'rain' ? 'beam' : 'soft');
+        this.precip.material.needsUpdate = true;
+      }
       this.precip.geometry.setDrawRange(0, Math.min(W.n, this.pN)); this.precip.visible = W.n > 0;
     }
     if (W.n) {
@@ -1221,7 +1241,7 @@ TuTien.Fx4D = {
     let ox = this.tilt.x * 0.55 + Math.sin(t * 0.9) * 0.012, oy = this.tilt.y * 0.35 + Math.cos(t * 1.3) * 0.01;
     if (this.shake > 0.002) { ox += (Math.random() - 0.5) * this.shake * 0.18; oy += (Math.random() - 0.5) * this.shake * 0.18; this.shake *= Math.pow(0.02, dt); }
     this.flash = Math.max(0, this.flash - dt * 2.4); S.renderer.toneMappingExposure = this.exp + this.flash * 1.2;
-    this._o = [ox, oy]; S.camera.position.x += ox; S.camera.position.y += oy;
+    const ny = Math.max(0.3, S.camera.position.y + oy), dy = ny - S.camera.position.y; this._o = [ox, dy]; S.camera.position.x += ox; S.camera.position.y = ny;
   },
   post(S) {
     if (this._o && S && S.camera) { S.camera.position.x -= this._o[0]; S.camera.position.y -= this._o[1]; }
@@ -1249,9 +1269,13 @@ TuTien.Fx4D = {
   applyOn() {
     const S = this._S;
     if (this.root) this.root.visible = this.on;
+    if (this.ground) this.ground.visible = !!(this.on && this.shadowOn && (!TuTien.World || TuTien.World.lift < 8));
     if (!this.on && S && S.scene && S.renderer) {
-      S.scene.fog.color.setHex(0x070e14); S.scene.fog.density = 0.065; S.renderer.toneMappingExposure = this.exp;
-      if (this.key) { this.key.intensity = this.keyI; this.key.color.setHex(0xfef3c7); }
+      const wt = TuTien.World && TuTien.World.theme;
+      if (wt) { S.scene.fog.color.copy(wt.fog); S.scene.fog.density = wt.fogD || 0.024; }
+      else { S.scene.fog.color.setHex(0x1a2350); S.scene.fog.density = 0.017; }
+      S.renderer.toneMappingExposure = this.exp;
+      if (this.key) { this.key.intensity = wt ? wt.sun[1] : this.keyI; this.key.color.setHex(wt ? wt.sun[0] : 0xfef3c7); }
       if (this.amb) this.amb.intensity = this.ambI;
       this.shake = this.flash = 0;
     }

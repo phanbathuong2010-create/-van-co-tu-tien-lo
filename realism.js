@@ -154,7 +154,7 @@
     });
   }
 
-  /* ---------- NHÂN VẬT: tóc bạc dựng, mắt đỏ, khăn cổ đen, áo đen, hào quang tím ---------- */
+  /* ---------- NHÂN VẬT: tóc xám tro dựng 2 chỏm, mắt đỏ sắc, khăn cổ đen cao, áo đen ---------- */
   function hero(S) {
     const g = S && S.charGroup; if (!g || g.userData.anime) return; g.userData.anime = 1;
     const s = T.State.data, custom = s && s.appearance && s.appearance.customRobeHex;
@@ -162,22 +162,27 @@
       if (!o.isMesh) return;
       const h = o.material && o.material.color && o.material.color.getHex(), gp = o.geometry.parameters || {};
       if (o.position.y >= 2.0 && o.position.y < 2.2) o.visible = false;                 // bỏ búi tóc, trâm, mão
-      if (h === 0x111827) o.material.color.setHex(0xbfc6d4);                           // tóc bạc
-      if (h === 0x0f172a) { o.material.color.setHex(0xff2233); o.scale.set(2, 0.7, 0.5); o.rotation.z = o.position.x > 0 ? -0.22 : 0.22; } // mắt đỏ xếch
-      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.92 && !custom) o.material.color.setHex(0x14141c); // áo đen
-      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.1) o.material.color.setHex(0x6d4fd0);            // đai tím
+      if (h === 0xfacc15 || h === 0x0f172a) o.visible = false;                         // bỏ ấn đường & mắt tròn cũ
+      if (h === 0x111827) o.material.color.setHex(0x636875);                           // tóc xám tro
+      if (h === 0xf5d0b5) o.material.color.setHex(0xf2d5c4);                           // da sáng lạnh
+      if (o.geometry.type === 'CylinderGeometry' && (gp.height === 0.92 || gp.height === 0.68) && !custom) o.material.color.setHex(0x111319); // áo khoác đen
+      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.1 && !custom) o.material.color.setHex(0x1a1c24); // đai đen xám
+      if (o.geometry.type === 'TorusGeometry' && !custom) o.visible = false;           // ẩn cổ chữ V vàng cũ
+      if (o.geometry.type === 'BoxGeometry' && gp.height === 0.34 && !custom) o.visible = false; // ẩn dải đai trước
+      if (o.geometry.type === 'SphereGeometry' && gp.radius === 0.025 && !custom) o.visible = false;
     });
-    const hm = new V.MeshStandardMaterial({ color: 0xbfc6d4, roughness: 0.5, metalness: 0.15 }), sc = new V.MeshStandardMaterial({ color: 0x23232c, roughness: 0.95 });
+    const sc = new V.MeshStandardMaterial({ color: 0x20232c, roughness: 0.92, metalness: 0.05 });
+    const scDark = new V.MeshStandardMaterial({ color: 0x171921, roughness: 0.95 });
     const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new V.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); g.add(m); return m; };
-    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, r = 0.09 + (i % 3) * 0.03, long = i === 2 || i === 7; add(new V.ConeGeometry(0.035, long ? 0.62 : 0.2 + (i % 4) * 0.05, 4), hm, Math.cos(a) * r, long ? 2.12 : 2.0, Math.sin(a) * r - 0.02, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); }
-    for (let i = -3; i <= 3; i++) { const len = 0.16 + (i === 0 ? 0.1 : 0) + (Math.abs(i) === 1 ? 0.06 : 0); add(new V.ConeGeometry(0.05, len, 4), hm, i * 0.05, 2.05 - len / 2, 0.2 - Math.abs(i) * 0.012, Math.PI - 0.25, 0, i * -0.12); }
-    [-1, 1].forEach(x => { add(new V.ConeGeometry(0.04, 0.62, 4), hm, x * 0.2, 1.62, 0.1, Math.PI, 0, x * 0.12); add(new V.ConeGeometry(0.03, 0.4, 4), hm, x * 0.22, 1.72, 0, Math.PI, 0, x * 0.18); });
-    [[0.19, 0.06, 1.58], [0.225, 0.075, 1.5], [0.26, 0.08, 1.42]].forEach(([R, r, y]) => add(new V.TorusGeometry(R, r, 8, 20), sc, 0, y, 0.01, Math.PI / 2));
-    add(new V.BoxGeometry(0.2, 0.34, 0.05), sc, 0.06, 1.22, 0.24, 0.12, 0, -0.08); add(new V.BoxGeometry(0.16, 0.5, 0.04), sc, -0.14, 1.2, -0.27, -0.12, 0, 0.1);
+    // Khăn cổ cao quấn nhiều lớp che cổ (giống ảnh)
+    [[0.185, 0.052, 1.62], [0.215, 0.062, 1.54], [0.245, 0.068, 1.46]].forEach(([R, r, y], idx) => add(new V.TorusGeometry(R, r, 10, 24), idx === 1 ? scDark : sc, 0, y, 0.015, Math.PI / 2));
+    // Nếp khăn vắt chéo trước ngực & cổ áo dựng
+    add(new V.BoxGeometry(0.28, 0.24, 0.06), sc, 0.02, 1.38, 0.22, 0.14, 0, -0.18);
+    add(new V.BoxGeometry(0.26, 0.20, 0.05), scDark, -0.04, 1.34, 0.23, 0.12, 0, 0.22);
     const soft = T.Fx4D && T.Fx4D.tex ? T.Fx4D.tex('soft') : null;
     if (soft) {
       const glow = (c, w, h, x, y, z, o) => { const sp = new V.Sprite(new V.SpriteMaterial({ map: soft, color: c, transparent: true, depthWrite: false, blending: V.AdditiveBlending, opacity: o, fog: false })); sp.scale.set(w, h, 1); sp.position.set(x, y, z); g.add(sp); };
-      glow(0xff2030, 0.16, 0.1, -0.075, 1.82, 0.2, 0.85); glow(0xff2030, 0.16, 0.1, 0.075, 1.82, 0.2, 0.85); glow(0x7c3aed, 2.2, 2.6, 0, 1.2, -0.3, 0.4);
+      glow(0xff1e34, 0.14, 0.08, -0.072, 1.815, 0.21, 0.7); glow(0xff1e34, 0.14, 0.08, 0.072, 1.815, 0.21, 0.7); glow(0x7c3aed, 2.2, 2.6, 0, 1.25, -0.35, 0.32);
     }
   }
 

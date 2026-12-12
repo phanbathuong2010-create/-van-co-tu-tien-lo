@@ -306,19 +306,19 @@ body.stage-compact .stage-tag {
   display: none;
 }
 
-/* 1.3.0: thanh điều khiển 4D trên sân khấu */
-.fx4d-bar { position: absolute; top: 1rem; left: 1.25rem; display: flex; gap: 6px; z-index: 5; }
-.fx4d-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.84); border: 1.5px solid rgba(146, 64, 14, 0.72); box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.15); color: #efe8d4; font-size: 10px; font-weight: 700; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* 1.3.0: thanh điều khiển 4D trên sân khấu (gọn hơn) */
+.fx4d-bar { position: absolute; top: 0.75rem; left: 1.15rem; display: flex; gap: 4px; z-index: 5; }
+.fx4d-btn { height: 24px; padding: 0 7px; border-radius: 7px; background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(146, 64, 14, 0.72); box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.15); color: #efe8d4; font-size: 9.5px; font-weight: 700; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .fx4d-btn.on { border-color: rgba(63, 232, 184, 0.75); color: var(--jade-300); }
 
-/* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển */
+/* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển gọn */
 body.stage-full .stage-3d-wrap { height: clamp(380px, 64dvh, 640px); }
-.joy { position: absolute; left: 1.25rem; bottom: 0.9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(31, 209, 160, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(122, 245, 207, 0.45); }
-.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #b4fbe6, #0e8467); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(31, 209, 160, 0.62); }
+.joy { position: absolute; left: 1.1rem; bottom: 0.75rem; width: 78px; height: 78px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(31, 209, 160, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(122, 245, 207, 0.45); }
+.joy-knob { width: 32px; height: 32px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #b4fbe6, #0e8467); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(31, 209, 160, 0.62); }
 body.stage-compact .joy { display: none; }
 
 /* 1.5.0: nút hành động khi đứng gần điểm tương tác */
-.act-btn { position: absolute; right: 1.25rem; bottom: 0.9rem; z-index: 6; max-width: 48%; padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #ffe6a0, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 16px rgba(255, 201, 74, 0.45); }
+.act-btn { position: absolute; right: 1.15rem; bottom: 0.75rem; z-index: 7; max-width: 46%; padding: 7px 11px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #ffe6a0, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 14px rgba(255, 201, 74, 0.45); }
 .act-btn.cool { background-image: none; background-color: #1b2d36; color: #c3c9bd; border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
 .act-btn[hidden], body.stage-compact .act-btn { display: none; }
 
@@ -327,17 +327,17 @@ body.stage-compact .joy { display: none; }
 .minimap.big { width: 176px; height: 176px; }
 body.stage-compact .minimap { display: none; }
 
-/* ---------- 1.8.0: thanh Pháp Quyết Nhanh (dưới khung nhân vật, tab nào cũng thấy) ---------- */
+/* ---------- 1.8.0: thanh Pháp Quyết Nhanh (gọn nhỏ, có thể gói gọn vào 1 nút) ---------- */
 .quick-dock {
   flex: 0 0 auto;
   display: flex;
-  gap: 3px;
-  margin: 8px 8px 0;
-  padding: 4px;
-  border-radius: 16px;
+  gap: 2px;
+  margin: 4px 10px 0;
+  padding: 3px;
+  border-radius: 12px;
   background-image: linear-gradient(180deg, rgba(20, 38, 45, 0.96), rgba(11, 21, 27, 0.96));
   border: 1px solid rgba(240, 169, 42, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 14px -10px rgba(0, 0, 0, 0.9);
   position: relative;
   z-index: 2;
   --el: #5ff0c4; /* màu hệ của nhân vật, JS đặt lại */
@@ -347,27 +347,32 @@ body.stage-compact .minimap { display: none; }
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: 46px;
+  height: 34px;
   padding: 0 1px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border-radius: 11px;
+  gap: 1px;
+  border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
   color: var(--mist);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0;
   --qd-c: var(--mist);
 }
+.qd-btn.qd-toggle { flex: 0 0 36px; --qd-c: var(--gold-300); border-color: rgba(240, 169, 42, 0.35); }
+body.qd-min .quick-dock { width: fit-content; align-self: flex-end; margin: 4px 12px 0; padding: 2px; border-radius: 999px; }
+body.qd-min .quick-dock .qd-btn:not(.qd-toggle) { display: none; }
+body.qd-min .quick-dock .qd-toggle { flex: 0 0 auto; flex-direction: row; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 10px; }
+body.qd-min .quick-dock .qd-toggle .qd-ic { font-size: 13px; }
 .qd-btn[hidden] { display: none; }
 .qd-ic {
   font-family: 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'Noto Serif', Georgia, serif;
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1;
   font-weight: 700;
   color: var(--qd-c);
@@ -643,7 +648,7 @@ body .border-\[\#2c3a78\]{border-color:#2c3a78}
 
 
 /* 1.10.0: nút Ngự kiếm phi hành cạnh cần điều khiển */
-.fly-btn { position: absolute; left: calc(1.25rem + 92px + 0.6rem); bottom: 1.2rem; width: 46px; height: 46px; border-radius: 50%; z-index: 6; font-size: 1.35rem; line-height: 1; color: #bae6fd; background: rgba(8, 20, 32, 0.78); border: 1.5px solid rgba(125, 211, 252, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.35); touch-action: manipulation; }
+.fly-btn { position: absolute; left: calc(1.1rem + 78px + 0.45rem); bottom: 0.9rem; width: 36px; height: 36px; border-radius: 50%; z-index: 6; font-size: 1.05rem; line-height: 1; color: #bae6fd; background: rgba(8, 20, 32, 0.78); border: 1.5px solid rgba(125, 211, 252, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.35); touch-action: manipulation; }
 .fly-btn.on { color: #fff; background: rgba(14, 116, 144, 0.88); box-shadow: 0 0 16px rgba(56, 189, 248, 0.9); }
 .fly-btn.dim { opacity: 0.45; }
 body.stage-compact .fly-btn { display: none; }
@@ -661,7 +666,7 @@ body.stage-compact .tide-banner { display: none; }
 .act-btn { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.96); transform-origin: bottom right; border: 1.5px solid rgba(253, 224, 71, 0.8); }
 
 body.ctrl-left .joy { left: auto; right: 1.25rem; transform-origin: bottom right; }
-body.ctrl-left .fly-btn { left: auto; right: calc(1.25rem + 92px + 0.6rem); }
+body.ctrl-left .fly-btn { left: auto; right: calc(1.1rem + 78px + 0.45rem); }
 body.ctrl-left .act-btn { right: auto; left: 1.25rem; transform-origin: bottom left; }
 
 body.photo-mode header, body.photo-mode nav, body.photo-mode #quick-dock, body.photo-mode #main-content,
@@ -687,12 +692,12 @@ body.photo-mode .stage-3d-wrap { height: calc(100dvh - 16px) !important; }
 }
 
 /* Nút đổi tốc độ ngự kiếm (cạnh nút 飛) */
-.fly-spd { left: calc(1.25rem + 92px + 0.6rem + 52px); bottom: 1.55rem; width: 34px; height: 34px; font-size: 0.95rem; }
-body.ctrl-left .fly-spd { left: auto; right: calc(1.25rem + 92px + 0.6rem + 52px); }
+.fly-spd { left: calc(1.1rem + 78px + 0.45rem + 42px); bottom: 1.05rem; width: 28px; height: 28px; font-size: 0.8rem; }
+body.ctrl-left .fly-spd { left: auto; right: calc(1.1rem + 78px + 0.45rem + 42px); }
 
 /* ---------- v8: Hành tinh. HUD ngự kiếm, nút tự bay, nút và cửa sổ Bản Đồ Tinh Cầu ---------- */
-.fly-auto { left: calc(1.25rem + 92px + 0.6rem + 52px); bottom: calc(1.55rem + 40px); width: 34px; height: 34px; font-size: 0.95rem; }
-body.ctrl-left .fly-auto { left: auto; right: calc(1.25rem + 92px + 0.6rem + 52px); }
+.fly-auto { left: calc(1.1rem + 78px + 0.45rem + 42px); bottom: calc(1.05rem + 34px); width: 28px; height: 28px; font-size: 0.8rem; }
+body.ctrl-left .fly-auto { left: auto; right: calc(1.1rem + 78px + 0.45rem + 42px); }
 .fly-auto.on { color: #fff; background: rgba(8, 145, 178, 0.92); box-shadow: 0 0 16px rgba(34, 211, 238, 0.95); }
 .fly-auto.dim { opacity: 0.5; }
 

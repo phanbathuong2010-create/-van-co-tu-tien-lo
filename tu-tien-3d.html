@@ -555,19 +555,19 @@ body.stage-compact .stage-tag {
   display: none;
 }
 
-/* 1.3.0: thanh điều khiển 4D trên sân khấu */
-.fx4d-bar { position: absolute; top: 1rem; left: 1.25rem; display: flex; gap: 6px; z-index: 5; }
-.fx4d-btn { height: 28px; padding: 0 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.84); border: 1.5px solid rgba(146, 64, 14, 0.72); box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.15); color: #efe8d4; font-size: 10px; font-weight: 700; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* 1.3.0: thanh điều khiển 4D trên sân khấu (gọn hơn) */
+.fx4d-bar { position: absolute; top: 0.75rem; left: 1.15rem; display: flex; gap: 4px; z-index: 5; }
+.fx4d-btn { height: 24px; padding: 0 7px; border-radius: 7px; background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(146, 64, 14, 0.72); box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.15); color: #efe8d4; font-size: 9.5px; font-weight: 700; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .fx4d-btn.on { border-color: rgba(63, 232, 184, 0.75); color: var(--jade-300); }
 
-/* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển */
+/* 1.4.0: khung nhân vật rộng hơn + cần điều khiển di chuyển gọn */
 body.stage-full .stage-3d-wrap { height: clamp(380px, 64dvh, 640px); }
-.joy { position: absolute; left: 1.25rem; bottom: 0.9rem; width: 92px; height: 92px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(31, 209, 160, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(122, 245, 207, 0.45); }
-.joy-knob { width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #b4fbe6, #0e8467); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(31, 209, 160, 0.62); }
+.joy { position: absolute; left: 1.1rem; bottom: 0.75rem; width: 78px; height: 78px; border-radius: 50%; z-index: 6; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; background: radial-gradient(circle, rgba(31, 209, 160, 0.15), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(122, 245, 207, 0.45); }
+.joy-knob { width: 32px; height: 32px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #b4fbe6, #0e8467); border: 1px solid #c9f1e0; box-shadow: 0 0 10px rgba(31, 209, 160, 0.62); }
 body.stage-compact .joy { display: none; }
 
 /* 1.5.0: nút hành động khi đứng gần điểm tương tác */
-.act-btn { position: absolute; right: 1.25rem; bottom: 0.9rem; z-index: 6; max-width: 48%; padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #ffe6a0, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 16px rgba(255, 201, 74, 0.45); }
+.act-btn { position: absolute; right: 1.15rem; bottom: 0.75rem; z-index: 7; max-width: 46%; padding: 7px 11px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #1d1405; background-image: linear-gradient(180deg, #ffe6a0, #d6a63c 55%, #ad7d25); background-color: var(--gold-500); border: 1px solid rgba(255, 236, 170, 0.6); box-shadow: 0 0 14px rgba(255, 201, 74, 0.45); }
 .act-btn.cool { background-image: none; background-color: #1b2d36; color: #c3c9bd; border-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
 .act-btn[hidden], body.stage-compact .act-btn { display: none; }
 
@@ -576,17 +576,17 @@ body.stage-compact .joy { display: none; }
 .minimap.big { width: 176px; height: 176px; }
 body.stage-compact .minimap { display: none; }
 
-/* ---------- 1.8.0: thanh Pháp Quyết Nhanh (dưới khung nhân vật, tab nào cũng thấy) ---------- */
+/* ---------- 1.8.0: thanh Pháp Quyết Nhanh (gọn nhỏ, có thể gói gọn vào 1 nút) ---------- */
 .quick-dock {
   flex: 0 0 auto;
   display: flex;
-  gap: 3px;
-  margin: 8px 8px 0;
-  padding: 4px;
-  border-radius: 16px;
+  gap: 2px;
+  margin: 4px 10px 0;
+  padding: 3px;
+  border-radius: 12px;
   background-image: linear-gradient(180deg, rgba(20, 38, 45, 0.96), rgba(11, 21, 27, 0.96));
   border: 1px solid rgba(240, 169, 42, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 14px -10px rgba(0, 0, 0, 0.9);
   position: relative;
   z-index: 2;
   --el: #5ff0c4; /* màu hệ của nhân vật, JS đặt lại */
@@ -596,27 +596,32 @@ body.stage-compact .minimap { display: none; }
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: 46px;
+  height: 34px;
   padding: 0 1px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border-radius: 11px;
+  gap: 1px;
+  border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
   color: var(--mist);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0;
   --qd-c: var(--mist);
 }
+.qd-btn.qd-toggle { flex: 0 0 36px; --qd-c: var(--gold-300); border-color: rgba(240, 169, 42, 0.35); }
+body.qd-min .quick-dock { width: fit-content; align-self: flex-end; margin: 4px 12px 0; padding: 2px; border-radius: 999px; }
+body.qd-min .quick-dock .qd-btn:not(.qd-toggle) { display: none; }
+body.qd-min .quick-dock .qd-toggle { flex: 0 0 auto; flex-direction: row; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 10px; }
+body.qd-min .quick-dock .qd-toggle .qd-ic { font-size: 13px; }
 .qd-btn[hidden] { display: none; }
 .qd-ic {
   font-family: 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'Noto Serif', Georgia, serif;
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1;
   font-weight: 700;
   color: var(--qd-c);
@@ -892,7 +897,7 @@ body .border-\[\#2c3a78\]{border-color:#2c3a78}
 
 
 /* 1.10.0: nút Ngự kiếm phi hành cạnh cần điều khiển */
-.fly-btn { position: absolute; left: calc(1.25rem + 92px + 0.6rem); bottom: 1.2rem; width: 46px; height: 46px; border-radius: 50%; z-index: 6; font-size: 1.35rem; line-height: 1; color: #bae6fd; background: rgba(8, 20, 32, 0.78); border: 1.5px solid rgba(125, 211, 252, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.35); touch-action: manipulation; }
+.fly-btn { position: absolute; left: calc(1.1rem + 78px + 0.45rem); bottom: 0.9rem; width: 36px; height: 36px; border-radius: 50%; z-index: 6; font-size: 1.05rem; line-height: 1; color: #bae6fd; background: rgba(8, 20, 32, 0.78); border: 1.5px solid rgba(125, 211, 252, 0.6); box-shadow: 0 0 10px rgba(56, 189, 248, 0.35); touch-action: manipulation; }
 .fly-btn.on { color: #fff; background: rgba(14, 116, 144, 0.88); box-shadow: 0 0 16px rgba(56, 189, 248, 0.9); }
 .fly-btn.dim { opacity: 0.45; }
 body.stage-compact .fly-btn { display: none; }
@@ -910,7 +915,7 @@ body.stage-compact .tide-banner { display: none; }
 .act-btn { transform: scale(var(--ctrl-scale, 1)); opacity: var(--ctrl-opacity, 0.96); transform-origin: bottom right; border: 1.5px solid rgba(253, 224, 71, 0.8); }
 
 body.ctrl-left .joy { left: auto; right: 1.25rem; transform-origin: bottom right; }
-body.ctrl-left .fly-btn { left: auto; right: calc(1.25rem + 92px + 0.6rem); }
+body.ctrl-left .fly-btn { left: auto; right: calc(1.1rem + 78px + 0.45rem); }
 body.ctrl-left .act-btn { right: auto; left: 1.25rem; transform-origin: bottom left; }
 
 body.photo-mode header, body.photo-mode nav, body.photo-mode #quick-dock, body.photo-mode #main-content,
@@ -936,12 +941,12 @@ body.photo-mode .stage-3d-wrap { height: calc(100dvh - 16px) !important; }
 }
 
 /* Nút đổi tốc độ ngự kiếm (cạnh nút 飛) */
-.fly-spd { left: calc(1.25rem + 92px + 0.6rem + 52px); bottom: 1.55rem; width: 34px; height: 34px; font-size: 0.95rem; }
-body.ctrl-left .fly-spd { left: auto; right: calc(1.25rem + 92px + 0.6rem + 52px); }
+.fly-spd { left: calc(1.1rem + 78px + 0.45rem + 42px); bottom: 1.05rem; width: 28px; height: 28px; font-size: 0.8rem; }
+body.ctrl-left .fly-spd { left: auto; right: calc(1.1rem + 78px + 0.45rem + 42px); }
 
 /* ---------- v8: Hành tinh. HUD ngự kiếm, nút tự bay, nút và cửa sổ Bản Đồ Tinh Cầu ---------- */
-.fly-auto { left: calc(1.25rem + 92px + 0.6rem + 52px); bottom: calc(1.55rem + 40px); width: 34px; height: 34px; font-size: 0.95rem; }
-body.ctrl-left .fly-auto { left: auto; right: calc(1.25rem + 92px + 0.6rem + 52px); }
+.fly-auto { left: calc(1.1rem + 78px + 0.45rem + 42px); bottom: calc(1.05rem + 34px); width: 28px; height: 28px; font-size: 0.8rem; }
+body.ctrl-left .fly-auto { left: auto; right: calc(1.1rem + 78px + 0.45rem + 42px); }
 .fly-auto.on { color: #fff; background: rgba(8, 145, 178, 0.92); box-shadow: 0 0 16px rgba(34, 211, 238, 0.95); }
 .fly-auto.dim { opacity: 0.5; }
 
@@ -999,7 +1004,7 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-mute" class="px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-[10px] text-slate-300">Âm Thanh</button>
+          <button id="btn-mute" class="px-2 py-0.5 rounded-lg bg-slate-800/80 border border-slate-700 text-[10px] text-slate-300">Âm Thanh</button>
           <div class="text-right">
             <div class="text-xs font-bold text-cyan-300"><span id="hdr-stones">0</span> Đá</div>
             <div id="save-indicator" class="text-[9px] text-emerald-400">Đã lưu</div>
@@ -1032,16 +1037,17 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
         </div>
       </div>
       <div id="stage-controls" class="absolute top-4 right-5 flex flex-col gap-1.5">
-        <button id="btn-3d-zoom-in" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">+</button>
-        <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
-        <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
-        <button id="btn-3d-auto" class="w-8 h-8 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
+        <button id="btn-3d-zoom-in" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">+</button>
+        <button id="btn-3d-zoom-out" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
+        <button id="btn-3d-reset" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
+        <button id="btn-3d-auto" class="w-7 h-7 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
         <button id="btn-3d-home" title="Về sân giữa động phủ" aria-label="Về sân giữa động phủ" class="han w-8 h-8 rounded-lg bg-black/60 border border-amber-500/40 text-amber-300 text-sm font-bold">歸</button>
-        <button id="btn-3d-size" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
+        <button id="btn-3d-size" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
       </div>
     </section>
 
     <div id="quick-dock" class="quick-dock" role="toolbar" aria-label="Pháp quyết nhanh">
+      <button id="qd-toggle" type="button" class="qd-btn qd-toggle" title="Thu gọn / Mở rộng thanh Pháp Quyết"><span class="qd-ic">訣</span><span class="qd-lb">Thu gọn</span><i class="qd-badge"></i></button>
       <button id="qd-med" class="qd-btn qd-med" title="Bế quan: tu vi nhanh hơn, tản tu: chậm hơn"><span class="qd-ic">坐</span><span class="qd-lb">Bế Quan</span></button>
       <button id="qd-tap" class="qd-btn qd-tap" title="Vận công hấp thu linh khí"><span class="qd-ic">氣</span><span class="qd-lb">Vận Công</span></button>
       <button id="qd-enl" class="qd-btn qd-enl" title="Ngộ đạo (tốn Linh lực)"><span class="qd-ic">悟</span><span class="qd-lb">Ngộ Đạo</span></button>
@@ -1051,29 +1057,29 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
       <button id="qd-mp" class="qd-btn qd-mp" title="Dùng đan hồi Linh Lực"><span class="qd-ic">靈</span><span class="qd-lb">Hồi Linh</span><i class="qd-badge">0</i></button>
     </div>
 
-    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-24 space-y-3"></main>
+    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-16 space-y-2.5"></main>
 
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-1.5 grid grid-cols-7 gap-0.5">
-      <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">修</span><span class="text-[9px] mt-0.5">Tu Luyện</span>
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-0.5 grid grid-cols-6 gap-0.5">
+      <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">修</span><span class="text-[8.5px] mt-0.5 leading-tight">Tu Luyện</span>
       </button>
-      <button data-tab="arts" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">法</span><span class="text-[9px] mt-0.5">Công Pháp</span>
+      <button data-tab="arts" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">法</span><span class="text-[8.5px] mt-0.5 leading-tight">Công Pháp</span>
       </button>
-      <button data-tab="equip" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">器</span><span class="text-[9px] mt-0.5">Trang Bị</span>
+      <button data-tab="equip" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">器</span><span class="text-[8.5px] mt-0.5 leading-tight">Trang Bị</span>
       </button>
-      <button data-tab="bag" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">囊</span><span class="text-[9px] mt-0.5">Túi & Đan</span>
+      <button data-tab="bag" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">囊</span><span class="text-[8.5px] mt-0.5 leading-tight">Túi & Đan</span>
       </button>
-      <button data-tab="world" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">境</span><span class="text-[9px] mt-0.5">Bí Cảnh</span>
+      <button data-tab="world" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">境</span><span class="text-[8.5px] mt-0.5 leading-tight">Bí Cảnh</span>
       </button>
-      <button data-tab="extra" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">宗</span><span class="text-[9px] mt-0.5">Tông & Thú</span>
+      <button data-tab="extra" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">宗</span><span class="text-[8.5px] mt-0.5 leading-tight">Tông & Thú</span>
       </button>
-      <button data-tab="custom" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">道</span><span class="text-[9px] mt-0.5">Tùy Chỉnh</span>
+      <button data-tab="custom" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">道</span><span class="text-[8.5px] mt-0.5 leading-tight">Tùy Chỉnh</span>
       </button>
     </nav>
 
@@ -1750,6 +1756,7 @@ TuTien.State = {
         dropMult: 1.0,
         godMode: false,
         autoBreakthrough: false,
+        freeTeleport: false,
         muted: false,
         quality: 'mid',
         bgmVol: 0.35,
@@ -2183,7 +2190,8 @@ TuTien.Stats = {
     const timeXp = TuTien.Time ? (TuTien.Time.getCanhGio().xpMult + TuTien.Time.getMoonPhase().xpMult) : 0;
     artXpMult += timeXp;
 
-    const basePerSec = 2.5 * (1 + s.realmIdx * 0.5);
+    const IDLE_DIV = 5; // Treo máy (tu vi tự chảy mỗi giây + bế quan ngoại tuyến) chỉ nhận 1/5; thao tác chủ động giữ nguyên
+    const basePerSec = 2.5 * (1 + s.realmIdx * 0.5) / IDLE_DIV;
     const compMult = 1 + s.comprehension * 0.015;
     const medMult = s.isMeditating ? 1.5 : 0.7;
     const veinMult = (TuTien.World && TuTien.World.inVein) ? (D.PLACES.findIndex(p => p.id === s.placeId) >= 2 ? 3.0 : 2.0) : 1.0;
@@ -2196,7 +2204,7 @@ TuTien.Stats = {
     const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
 
     const res = {
-      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate, veinMult, natalSkill,
+      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, xpActive: xpPerSec * IDLE_DIV, breakRate, veinMult, natalSkill,
       nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
     };
     this._cacheKey = cKey;
@@ -3408,9 +3416,9 @@ TuTien.Fx4D = {
   shake: 0, flash: 0, tilt: { x: 0, y: 0 }, _tt: { x: 0, y: 0 }, _o: null, _tx: {}, _S: null, ready: false,
   W: {
     clear: { n: 0, fog: 0, label: 'Quang' },
-    petal: { n: 150, v: 0.32, sw: 0.7, c: 0xffb4d2, s: 0.1, fog: 0, label: 'Hoa' },
-    rain: { n: 380, v: 6, sw: 0, c: 0x9fd6ff, s: 0.05, fog: 0.012, label: 'Mưa' },
-    snow: { n: 280, v: 0.55, sw: 0.5, c: 0xffffff, s: 0.09, fog: 0.008, label: 'Tuyết' }
+    petal: { n: 150, v: 0.32, sw: 0.7, c: 0xffb4d2, s: 0.14, fog: 0, label: 'Hoa' },
+    rain: { n: 380, v: 6.5, sw: 0, c: 0x9fd6ff, s: 0.16, fog: 0.012, label: 'Mưa' },
+    snow: { n: 280, v: 0.55, sw: 0.5, c: 0xffffff, s: 0.11, fog: 0.008, label: 'Tuyết' }
   },
 
   load() {
@@ -3464,6 +3472,7 @@ TuTien.Fx4D = {
       L.castShadow = true; L.shadow.mapSize.set(m, m); L.shadow.bias = -0.0008;
       Object.assign(L.shadow.camera, { left: -3.5, right: 3.5, top: 4, bottom: -3, near: 1, far: 20 });
       L.shadow.camera.updateProjectionMatrix();
+      if (L.target && !L.target.parent) sn.add(L.target);
     }
     const root = (this.root = new THREE.Group()); sn.add(root);
     const add = o => { root.add(o); return o; };
@@ -3472,10 +3481,11 @@ TuTien.Fx4D = {
 
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     this.mtn = [new THREE.MeshBasicMaterial({ color: 0x0b0f2e }), new THREE.MeshBasicMaterial({ color: 0x141a48 })];
+    this.mtnMeshes = [];
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * 6.283 + rnd() * 0.2, d = 17 + rnd() * 9, h = 5 + rnd() * 9, r = 2.6 + rnd() * 3;
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), this.mtn[i % 2]);
-      m.position.set(Math.cos(a) * d, h / 2 - 1.4, Math.sin(a) * d); m.rotation.y = rnd() * 3; add(m);
+      m.position.set(Math.cos(a) * d, h / 2 - 1.4, Math.sin(a) * d); m.rotation.y = rnd() * 3; this.mtnMeshes.push(add(m));
     }
     const pm = o => new THREE.PointsMaterial(Object.assign({ map: this.tex('soft'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true }, o));
     const pts = (n, fill, mat) => {
@@ -3518,6 +3528,19 @@ TuTien.Fx4D = {
   },
 
   world(S, dt, t) {
+    const Wd = TuTien.World, lift = (Wd && Wd.lift) || 0, inPlanet = !!(Wd && Wd.chunks && !Wd.instance);
+    if (this.root && S && S.pos) this.root.position.set(S.pos.x, 0, S.pos.z);
+    if (this.mtnMeshes) { const showMtn = !inPlanet; this.mtnMeshes.forEach(m => { if (m.visible !== showMtn) m.visible = showMtn; }); }
+    if (this.ground && S && S.pos) { this.ground.position.set(S.pos.x, 0.04, S.pos.z); this.ground.visible = !!(this.on && this.shadowOn && lift < 8); }
+    if (this.key && this.shadowOn && S && S.pos) {
+      this.key.position.set(S.pos.x + 5, 9 + lift, S.pos.z + 6);
+      if (this.key.target) { this.key.target.position.set(S.pos.x, lift, S.pos.z); this.key.target.updateMatrixWorld(); }
+    }
+    if (this.stars) this.stars.position.y = lift;
+    if (this.motes) this.motes.position.y = lift;
+    if (this.precip) this.precip.position.y = lift;
+    this.shafts.forEach(m => { m.position.y = 3.2 + lift; });
+    this.mist.forEach((m, i) => { m.visible = lift < 30; });
     const h = this.hour(), k = Math.max(0, Math.min(1, (Math.sin((h - 6) * Math.PI / 12) + 0.25) / 1.25));
     const dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18), Math.abs(h - 6)) / 1.8);
     const W = this.W[this.weather] || this.W.clear, c = this._c || (this._c = { a: new THREE.Color(), b: new THREE.Color() });
@@ -3528,7 +3551,7 @@ TuTien.Fx4D = {
     this.mtn.forEach((m, i) => m.color.setHex(i ? 0x4a58c8 : 0x6d7fe0).lerp(c.b.setHex(0x7a2f6e), dusk * 0.5));
     this.stars.material.opacity = (1 - k) * 0.9;
     const day = h >= 6 && h < 18, a = ((day ? h - 6 : h >= 18 ? h - 18 : h + 6) / 12) * Math.PI;
-    this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5, -16); this.orb.scale.setScalar(day ? 8 : 5);
+    this.orb.position.set(Math.cos(a) * 22, Math.sin(a) * 13 + 1.5 + lift, -16); this.orb.scale.setScalar(day ? 8 : 5);
     this.orb.material.color.setHex(day ? 0xfff1c0 : 0xcfe3ff).lerp(c.b.setHex(0xff9a5a), dusk);
     this.shafts.forEach((m, i) => { m.material.opacity = (0.03 + 0.1 * k) * (0.6 + 0.4 * Math.sin(t * 0.6 + i * 1.7)); m.material.color.setHex(0x9db4ff).lerp(c.b.setHex(0xfff1c0), k); });
     this.mist.forEach((m, i) => { m.rotation.z += dt * (i ? -0.04 : 0.03); m.material.opacity = 0.12 + 0.06 * Math.sin(t * 0.5 + i); m.material.color.setHex(0x6fb5b0).lerp(c.b.setHex(0xe8d6c0), dusk); });
@@ -3541,7 +3564,12 @@ TuTien.Fx4D = {
     MP.needsUpdate = true;
     if (this._wk !== this.weather) {
       this._wk = this.weather;
-      if (W.n) { this.precip.material.color.setHex(W.c); this.precip.material.size = W.s; }
+      if (W.n) {
+        this.precip.material.color.setHex(W.c);
+        this.precip.material.size = W.s;
+        this.precip.material.map = this.tex(this.weather === 'rain' ? 'beam' : 'soft');
+        this.precip.material.needsUpdate = true;
+      }
       this.precip.geometry.setDrawRange(0, Math.min(W.n, this.pN)); this.precip.visible = W.n > 0;
     }
     if (W.n) {
@@ -3562,7 +3590,7 @@ TuTien.Fx4D = {
     let ox = this.tilt.x * 0.55 + Math.sin(t * 0.9) * 0.012, oy = this.tilt.y * 0.35 + Math.cos(t * 1.3) * 0.01;
     if (this.shake > 0.002) { ox += (Math.random() - 0.5) * this.shake * 0.18; oy += (Math.random() - 0.5) * this.shake * 0.18; this.shake *= Math.pow(0.02, dt); }
     this.flash = Math.max(0, this.flash - dt * 2.4); S.renderer.toneMappingExposure = this.exp + this.flash * 1.2;
-    this._o = [ox, oy]; S.camera.position.x += ox; S.camera.position.y += oy;
+    const ny = Math.max(0.3, S.camera.position.y + oy), dy = ny - S.camera.position.y; this._o = [ox, dy]; S.camera.position.x += ox; S.camera.position.y = ny;
   },
   post(S) {
     if (this._o && S && S.camera) { S.camera.position.x -= this._o[0]; S.camera.position.y -= this._o[1]; }
@@ -3590,9 +3618,13 @@ TuTien.Fx4D = {
   applyOn() {
     const S = this._S;
     if (this.root) this.root.visible = this.on;
+    if (this.ground) this.ground.visible = !!(this.on && this.shadowOn && (!TuTien.World || TuTien.World.lift < 8));
     if (!this.on && S && S.scene && S.renderer) {
-      S.scene.fog.color.setHex(0x070e14); S.scene.fog.density = 0.065; S.renderer.toneMappingExposure = this.exp;
-      if (this.key) { this.key.intensity = this.keyI; this.key.color.setHex(0xfef3c7); }
+      const wt = TuTien.World && TuTien.World.theme;
+      if (wt) { S.scene.fog.color.copy(wt.fog); S.scene.fog.density = wt.fogD || 0.024; }
+      else { S.scene.fog.color.setHex(0x1a2350); S.scene.fog.density = 0.017; }
+      S.renderer.toneMappingExposure = this.exp;
+      if (this.key) { this.key.intensity = wt ? wt.sun[1] : this.keyI; this.key.color.setHex(wt ? wt.sun[0] : 0xfef3c7); }
       if (this.amb) this.amb.intensity = this.ambI;
       this.shake = this.flash = 0;
     }
@@ -5726,7 +5758,7 @@ Object.assign(TuTien.World, {
   openPlanetMap() {
     const U = TuTien.UI, P = TuTien.Planet, D = TuTien.DATA, s = TuTien.State.data;
     if (!this.S || !s) return;
-    if (this.instance) { U.toast('Trong hang động và bí cảnh không mở được bản đồ tinh cầu.', 'amber'); return; }
+    if (this.instance && !(s.custom && s.custom.freeTeleport)) { U.toast('Trong hang động và bí cảnh không mở được bản đồ tinh cầu.', 'amber'); return; }
     const god = this.isGod();
     const hubs = D.PLACES.map((p, i) => `<button class="pm-hub${!god && s.realmIdx < p.minRealm ? ' lock' : ''}" data-k="${i}">${this.escapeName(p.name)}</button>`).join('');
     const html = `<div class="pm-wrap">
@@ -5946,7 +5978,7 @@ Object.assign(TuTien.World, {
       if (s.hp >= st.maxHp && s.mp >= st.maxMp) { U.toast('Sinh lực và linh lực còn đầy, chưa cần uống.', 'amber'); return; }
       s.hp = st.maxHp; s.mp = st.maxMp; msg = 'sinh lực và linh lực hồi đầy.';
     } else if (e.type === 'cultivate') {
-      const g = Math.max(0, Math.min(st.realm.reqXp - s.xp, Math.round(st.xpPerSec * 60 * (+e.minutes || 3))));
+      const g = Math.max(0, Math.min(st.realm.reqXp - s.xp, Math.round((st.xpActive || st.xpPerSec) * 60 * (+e.minutes || 3))));
       if (g <= 0) { U.toast('Tu vi đã viên mãn, hãy đột phá trước.', 'amber'); return; }
       s.xp += g; msg = `+${g.toLocaleString('vi-VN')} tu vi.`;
     } else {
@@ -6145,7 +6177,7 @@ TuTien.Cultivation = {
       TuTien.UI.toast('Tu vi đã viên mãn! Hãy Đột Phá bình cảnh.', 'amber');
       return;
     }
-    const gain = Math.max(4, Math.round(stats.xpPerSec * 1.6));
+    const gain = Math.max(4, Math.round((stats.xpActive || stats.xpPerSec) * 3.0));
     s.xp = Math.min(stats.realm.reqXp, s.xp + gain);
     s.stats.taps = (s.stats.taps || 0) + 1;
 
@@ -7622,6 +7654,7 @@ TuTien.UI = {
       const brk = q('qd-brk');
       brk.classList.toggle('is-ready', ready);
       brk.querySelector('.qd-badge').textContent = brkTxt;
+      const qt = q('qd-toggle'); if (qt) { qt.classList.toggle('is-ready', ready); const qb = qt.querySelector('.qd-badge'); if (qb) qb.textContent = ready ? '破' : ''; }
     }
 
     const karmaRound = Math.round(s.karma);
@@ -7828,6 +7861,26 @@ TuTien.UI = {
         this.renderAll();
         return this.toast('Đã thêm +10 toàn bộ vật phẩm!', 'emerald');
       }
+      if (id === 'btn-cust-tp-go') {
+        const s = TuTien.State.data, W = TuTien.World;
+        if (!s.custom.freeTeleport) return this.toast('Hãy bật Dịch Chuyển Tự Do trước.', 'amber');
+        if (TuTien.State.activeBattle) return this.toast('Đang giao chiến, không thể dịch chuyển.', 'rose');
+        const pid = document.getElementById('cust-tp-place')?.value;
+        if (pid && W && W.goPlace) {
+          if (W.instance && W.exitInstance) W.exitInstance();
+          if (W.fly) W.land();
+          W.goPlace(pid, 0);
+          TuTien.State.save(); this.renderAll();
+          if (TuTien.Scene3D && TuTien.Scene3D.skillFx) TuTien.Scene3D.skillFx('pillar', 0x5eead4);
+          const pl = TuTien.DATA.PLACES.find(p => p.id === pid);
+          return this.toast('Đã dịch chuyển tới ' + (pl ? pl.name : pid) + '!');
+        }
+        return;
+      }
+      if (id === 'btn-cust-tp-map') {
+        if (TuTien.World && TuTien.World.openPlanetMap) TuTien.World.openPlanetMap();
+        return;
+      }
       if (id === 'btn-cust-save') {
         const s = TuTien.State.data;
         s.name = (document.getElementById('cust-name').value || '').trim() || s.name;
@@ -7843,6 +7896,7 @@ TuTien.UI = {
         s.realmIdx = parseInt(document.getElementById('cust-realm').value, 10) || 0;
         s.custom.xpMult = parseFloat(document.getElementById('cust-xpmult').value) || 1;
         s.custom.godMode = document.getElementById('cust-god').checked;
+        s.custom.freeTeleport = !!document.getElementById('cust-teleport')?.checked;
         const st = TuTien.Stats.getDerived();
         s.xp = Math.min(s.xp, st.realm.reqXp);
         s.hp = st.maxHp;
@@ -7991,7 +8045,12 @@ TuTien.UI = {
 
     main.addEventListener('change', e => {
       const t = e.target;
-      if (t.id === 'cust-auto-q') {
+      if (t.id === 'cust-teleport') {
+        TuTien.State.data.custom.freeTeleport = t.checked;
+        TuTien.State.save();
+        this.renderCurrentTab();
+        this.toast(t.checked ? 'Đã bật Dịch Chuyển Tự Do!' : 'Đã tắt Dịch Chuyển Tự Do.', t.checked ? 'emerald' : 'amber');
+      } else if (t.id === 'cust-auto-q') {
         TuTien.State.data.custom.autoQuality = t.checked;
         TuTien.State.save();
       } else if (t.id === 'ctrl-left') {
@@ -8131,7 +8190,7 @@ Object.assign(TuTien.UI, {
         <div class="flex items-center justify-between">
           <div>
             <div class="text-[11px] text-slate-400">Động phủ: <b class="text-emerald-300">${this.escapeHtml(stats.place.name)} (x${stats.place.mult})</b></div>
-            <div class="text-[11px] text-slate-400">Tốc độ: <b class="text-emerald-300">+${stats.xpPerSec.toFixed(1)} Tu vi/s</b> · Tâm ma: <b class="${s.karma > 0 ? 'text-rose-400' : 'text-slate-300'}">${s.karma}%</b></div>
+            <div class="text-[11px] text-slate-400">Treo máy: <b class="text-emerald-300">+${stats.xpPerSec.toFixed(2)} Tu vi/s</b> · Tâm ma: <b class="${s.karma > 0 ? 'text-rose-400' : 'text-slate-300'}">${s.karma}%</b></div>
           </div>
           <button id="btn-toggle-med" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ${s.isMeditating ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60' : 'bg-slate-800 text-slate-300 border-slate-600'}">
             ${s.isMeditating ? 'Đang Bế Quan' : 'Tản Tu'}
@@ -8830,6 +8889,22 @@ Object.assign(TuTien.UI, {
           </label>
         </div>
 
+        <div class="p-2.5 rounded-xl bg-slate-900/60 border border-cyan-500/30 space-y-2">
+          <label class="flex items-center gap-2 text-xs text-cyan-300 font-semibold cursor-pointer">
+            <input id="cust-teleport" type="checkbox" ${s.custom.freeTeleport ? 'checked' : ''} class="w-4 h-4" />
+            Bật Dịch Chuyển Tự Do (đến mọi nơi)
+          </label>
+          ${s.custom.freeTeleport ? `
+            <div class="flex gap-1.5 items-center">
+              <select id="cust-tp-place" class="flex-1 bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white">
+                ${D.PLACES.map(p => `<option value="${p.id}" ${s.placeId === p.id ? 'selected' : ''}>${this.escapeHtml(p.name)}</option>`).join('')}
+              </select>
+              <button id="btn-cust-tp-go" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-bold shrink-0">⚡ Tới</button>
+              <button id="btn-cust-tp-map" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold shrink-0">Bản Đồ</button>
+            </div>
+          ` : '<p class="text-[10px] text-slate-400">Khi bật, có thể dịch chuyển tức thời tới mọi vùng đất và mọi tọa độ trên Bản Đồ Tinh Cầu.</p>'}
+        </div>
+
         <div class="space-y-2 pt-2 border-t border-slate-800">
           <div class="text-xs font-bold text-sky-300">Âm Thanh, Đồ Họa & Điều Khiển Android</div>
           <div class="grid grid-cols-2 gap-2 items-center text-[11px]">
@@ -9148,7 +9223,7 @@ TuTien.Studio = {
     });
   }
 
-  /* ---------- NHÂN VẬT: tóc bạc dựng, mắt đỏ, khăn cổ đen, áo đen, hào quang tím ---------- */
+  /* ---------- NHÂN VẬT: tóc xám tro dựng 2 chỏm, mắt đỏ sắc, khăn cổ đen cao, áo đen ---------- */
   function hero(S) {
     const g = S && S.charGroup; if (!g || g.userData.anime) return; g.userData.anime = 1;
     const s = T.State.data, custom = s && s.appearance && s.appearance.customRobeHex;
@@ -9156,22 +9231,27 @@ TuTien.Studio = {
       if (!o.isMesh) return;
       const h = o.material && o.material.color && o.material.color.getHex(), gp = o.geometry.parameters || {};
       if (o.position.y >= 2.0 && o.position.y < 2.2) o.visible = false;                 // bỏ búi tóc, trâm, mão
-      if (h === 0x111827) o.material.color.setHex(0xbfc6d4);                           // tóc bạc
-      if (h === 0x0f172a) { o.material.color.setHex(0xff2233); o.scale.set(2, 0.7, 0.5); o.rotation.z = o.position.x > 0 ? -0.22 : 0.22; } // mắt đỏ xếch
-      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.92 && !custom) o.material.color.setHex(0x14141c); // áo đen
-      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.1) o.material.color.setHex(0x6d4fd0);            // đai tím
+      if (h === 0xfacc15 || h === 0x0f172a) o.visible = false;                         // bỏ ấn đường & mắt tròn cũ
+      if (h === 0x111827) o.material.color.setHex(0x636875);                           // tóc xám tro
+      if (h === 0xf5d0b5) o.material.color.setHex(0xf2d5c4);                           // da sáng lạnh
+      if (o.geometry.type === 'CylinderGeometry' && (gp.height === 0.92 || gp.height === 0.68) && !custom) o.material.color.setHex(0x111319); // áo khoác đen
+      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.1 && !custom) o.material.color.setHex(0x1a1c24); // đai đen xám
+      if (o.geometry.type === 'TorusGeometry' && !custom) o.visible = false;           // ẩn cổ chữ V vàng cũ
+      if (o.geometry.type === 'BoxGeometry' && gp.height === 0.34 && !custom) o.visible = false; // ẩn dải đai trước
+      if (o.geometry.type === 'SphereGeometry' && gp.radius === 0.025 && !custom) o.visible = false;
     });
-    const hm = new V.MeshStandardMaterial({ color: 0xbfc6d4, roughness: 0.5, metalness: 0.15 }), sc = new V.MeshStandardMaterial({ color: 0x23232c, roughness: 0.95 });
+    const sc = new V.MeshStandardMaterial({ color: 0x20232c, roughness: 0.92, metalness: 0.05 });
+    const scDark = new V.MeshStandardMaterial({ color: 0x171921, roughness: 0.95 });
     const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new V.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); g.add(m); return m; };
-    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, r = 0.09 + (i % 3) * 0.03, long = i === 2 || i === 7; add(new V.ConeGeometry(0.035, long ? 0.62 : 0.2 + (i % 4) * 0.05, 4), hm, Math.cos(a) * r, long ? 2.12 : 2.0, Math.sin(a) * r - 0.02, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); }
-    for (let i = -3; i <= 3; i++) { const len = 0.16 + (i === 0 ? 0.1 : 0) + (Math.abs(i) === 1 ? 0.06 : 0); add(new V.ConeGeometry(0.05, len, 4), hm, i * 0.05, 2.05 - len / 2, 0.2 - Math.abs(i) * 0.012, Math.PI - 0.25, 0, i * -0.12); }
-    [-1, 1].forEach(x => { add(new V.ConeGeometry(0.04, 0.62, 4), hm, x * 0.2, 1.62, 0.1, Math.PI, 0, x * 0.12); add(new V.ConeGeometry(0.03, 0.4, 4), hm, x * 0.22, 1.72, 0, Math.PI, 0, x * 0.18); });
-    [[0.19, 0.06, 1.58], [0.225, 0.075, 1.5], [0.26, 0.08, 1.42]].forEach(([R, r, y]) => add(new V.TorusGeometry(R, r, 8, 20), sc, 0, y, 0.01, Math.PI / 2));
-    add(new V.BoxGeometry(0.2, 0.34, 0.05), sc, 0.06, 1.22, 0.24, 0.12, 0, -0.08); add(new V.BoxGeometry(0.16, 0.5, 0.04), sc, -0.14, 1.2, -0.27, -0.12, 0, 0.1);
+    // Khăn cổ cao quấn nhiều lớp che cổ (giống ảnh)
+    [[0.185, 0.052, 1.62], [0.215, 0.062, 1.54], [0.245, 0.068, 1.46]].forEach(([R, r, y], idx) => add(new V.TorusGeometry(R, r, 10, 24), idx === 1 ? scDark : sc, 0, y, 0.015, Math.PI / 2));
+    // Nếp khăn vắt chéo trước ngực & cổ áo dựng
+    add(new V.BoxGeometry(0.28, 0.24, 0.06), sc, 0.02, 1.38, 0.22, 0.14, 0, -0.18);
+    add(new V.BoxGeometry(0.26, 0.20, 0.05), scDark, -0.04, 1.34, 0.23, 0.12, 0, 0.22);
     const soft = T.Fx4D && T.Fx4D.tex ? T.Fx4D.tex('soft') : null;
     if (soft) {
       const glow = (c, w, h, x, y, z, o) => { const sp = new V.Sprite(new V.SpriteMaterial({ map: soft, color: c, transparent: true, depthWrite: false, blending: V.AdditiveBlending, opacity: o, fog: false })); sp.scale.set(w, h, 1); sp.position.set(x, y, z); g.add(sp); };
-      glow(0xff2030, 0.16, 0.1, -0.075, 1.82, 0.2, 0.85); glow(0xff2030, 0.16, 0.1, 0.075, 1.82, 0.2, 0.85); glow(0x7c3aed, 2.2, 2.6, 0, 1.2, -0.3, 0.4);
+      glow(0xff1e34, 0.14, 0.08, -0.072, 1.815, 0.21, 0.7); glow(0xff1e34, 0.14, 0.08, 0.072, 1.815, 0.21, 0.7); glow(0x7c3aed, 2.2, 2.6, 0, 1.25, -0.35, 0.32);
     }
   }
 
@@ -9377,38 +9457,57 @@ TuTien.Studio = {
     m.beast.userData.v10 = 1;
   }
 
-  /* ----- nhân vật: tóc bạc từng lọn, mắt đỏ, khăn đen ----- */
+  /* ----- nhân vật: tóc xám tro dựng 2 chỏm cao, mái tỉa, 2 lọn mai dài, mắt đỏ sắc, khăn cổ đen ----- */
   function hero() {
     const g = S.charGroup; if (!g || g.userData.v10) return; g.userData.v10 = 1;
-    g.children.forEach(o => {
-      if (!o.isMesh) return;
-      const p = o.geometry.parameters || {}, c = o.material.color && o.material.color.getHex();
-      if ((o.geometry.type === 'ConeGeometry' && c === 0xbfc6d4) || c === 0xff2233 || (o.geometry.type === 'BoxGeometry' && p.height === 0.62)) o.visible = false;
-    });
     const std = (c, r, m, side) => new V.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0, side: side || V.FrontSide });
-    const hairs = [std(0xc3cad6, 0.4, 0.2), std(0x9aa2b2, 0.45, 0.2), std(0xe4e8ef, 0.35, 0.2)];
+    const hairs = [std(0x6c717e, 0.5, 0.12), std(0x555a66, 0.55, 0.1), std(0x888e9e, 0.45, 0.15)];
     function strand(pts, r, i) {
-      const c = new V.CatmullRomCurve3(pts.map(a => V3(a[0], a[1], a[2]))), geo = new V.TubeGeometry(c, 10, r, 5), p = geo.attributes.position, v = V3();
-      for (let s = 0; s <= 10; s++) { const o = c.getPointAt(s / 10), k = 1 - 0.93 * Math.pow(s / 10, 1.5); for (let j = 0; j <= 5; j++) { const q = s * 6 + j; v.fromBufferAttribute(p, q).sub(o).multiplyScalar(k).add(o); p.setXYZ(q, v.x, v.y, v.z); } }
+      const c = new V.CatmullRomCurve3(pts.map(a => V3(a[0], a[1], a[2]))), geo = new V.TubeGeometry(c, 12, r, 5), p = geo.attributes.position, v = V3();
+      for (let s = 0; s <= 12; s++) { const o = c.getPointAt(s / 12), k = 1 - 0.94 * Math.pow(s / 12, 1.4); for (let j = 0; j <= 5; j++) { const q = s * 6 + j; v.fromBufferAttribute(p, q).sub(o).multiplyScalar(k).add(o); p.setXYZ(q, v.x, v.y, v.z); } }
       M(g, geo, hairs[i % 3], 0, 0, 0);
     }
-    for (let i = 0; i < 9; i++) { const x = (i - 4) * 0.042; strand([[x * 0.3, 2.03, -0.02], [x, 2, 0.18], [x * 1.25 + 0.02, 1.9 - (i % 3) * 0.018, 0.23]], 0.032, i); }
-    for (let i = 0; i < 26; i++) { const a = 0.95 + i / 25 * 4.38, x = Math.sin(a), z = Math.cos(a); strand([[x * 0.05, 2.03, z * 0.05], [x * 0.24, 1.9, z * 0.23], [x * 0.27, 1.65, z * 0.26 - 0.03], [x * (0.26 + rnd() * 0.1), 1.2 - rnd() * 0.3, z * 0.25 - 0.1 - rnd() * 0.1]], 0.038, i); }
-    for (let i = 0; i < 10; i++) { const a = rnd() * 6.3; strand([[0, 2.02, 0], [Math.cos(a) * 0.14, 2.1 + rnd() * 0.05, Math.sin(a) * 0.12], [Math.cos(a) * 0.28, 2 + rnd() * 0.1, Math.sin(a) * 0.2 - 0.05]], 0.024, i); }
-    const flat = c => new V.MeshBasicMaterial({ color: c }), white = std(0xf2eef0, 0.4), iris = flat(0xe0162b), ink = flat(0x14070a), glint = flat(0xffffff), skin = std(0xf0cbb0, 0.65);
-    const cloth = std(0x15151d, 0.85), trim = std(0x8a6ad8, 0.35, 0.6), silver = std(0xcfd6e4, 0.3, 0.8);
+    // 2 chỏm tóc dựng cao đặc trưng trên đỉnh đầu (giống ảnh) + các chỏm phụ
+    strand([[-0.07, 1.98, 0.01], [-0.12, 2.16, 0.0], [-0.11, 2.34, -0.02]], 0.042, 2);
+    strand([[0.05, 1.98, 0.0], [0.11, 2.17, -0.01], [0.16, 2.33, -0.03]], 0.040, 0);
+    strand([[0.12, 1.96, -0.02], [0.21, 2.12, -0.03], [0.26, 2.22, -0.05]], 0.032, 2);
+    strand([[-0.13, 1.95, -0.02], [-0.21, 2.08, -0.04], [-0.25, 2.16, -0.06]], 0.030, 1);
+    strand([[0.0, 1.99, -0.04], [0.02, 2.14, -0.08], [0.05, 2.22, -0.11]], 0.030, 1);
+    // Tóc mái nhọn tỉa lớp che trán xuống gần mắt
+    for (let i = 0; i < 11; i++) {
+      const x = (i - 5) * 0.035;
+      strand([[x * 0.35, 2.02, 0.01], [x * 0.95, 1.96, 0.18], [x * 1.15, 1.845 - (i % 3) * 0.016, 0.225]], 0.026, i);
+    }
+    // 2 lọn tóc mai dài rủ hai bên mặt xuống trước khăn cổ
+    [-1, 1].forEach((s, idx) => {
+      strand([[s * 0.16, 1.95, 0.05], [s * 0.21, 1.76, 0.14], [s * 0.185, 1.54, 0.20], [s * 0.155, 1.32, 0.23]], 0.030, idx);
+      strand([[s * 0.18, 1.92, 0.0], [s * 0.23, 1.74, 0.06], [s * 0.215, 1.56, 0.10]], 0.024, idx + 1);
+    });
+    // Tóc sau gáy & hai bên tỉa nhọn nhiều tầng
+    for (let i = 0; i < 20; i++) {
+      const a = 1.2 + (i / 19) * 3.88, x = Math.sin(a), z = Math.cos(a);
+      strand([[x * 0.06, 2.01, z * 0.06], [x * 0.23, 1.88, z * 0.22], [x * 0.25, 1.66, z * 0.24 - 0.02], [x * (0.23 + rnd() * 0.06), 1.48 - rnd() * 0.12, z * 0.23 - 0.04]], 0.032, i);
+    }
+
+    const flat = c => new V.MeshBasicMaterial({ color: c }), white = std(0xf4f0f2, 0.35), iris = flat(0xe11d2e), ink = flat(0x0b0b10), glint = flat(0xffffff), skin = std(0xf2d5c4, 0.62);
+    const coat = std(0x111319, 0.88), lapel = std(0x1b1e27, 0.85);
     [-1, 1].forEach(s => {
       const x = s * 0.072;
-      M(g, SP(0.03), white, x, 1.815, 0.184, [1.25, 0.7, 0.5]); M(g, SP(0.018), iris, x, 1.815, 0.2, [1, 1, 0.4]); M(g, SP(0.008), ink, x, 1.815, 0.208); M(g, SP(0.004), glint, x + 0.007, 1.822, 0.216);
-      M(g, BX(0.078, 0.01, 0.012), ink, x, 1.838, 0.205, 0, [0, 0, s * 0.17]); M(g, SP(0.04), skin, s * 0.208, 1.8, 0, [0.5, 1, 0.75]);
-      M(g, SP(0.13), cloth, s * 0.29, 1.5, 0, [1, 0.6, 1.1], [0, 0, -s * 0.35]); M(g, new V.TorusGeometry(0.125, 0.012, 6, 18), silver, s * 0.3, 1.47, 0, 0, [1.57, s * 0.35, 0]);
-      M(g, BX(0.028, 0.46, 0.015), trim, s * 0.08, 1.2, 0.25, 0, [0, 0, -s * 0.2]);
-      const tail = G(), geo = new V.PlaneGeometry(0.14, 0.8, 1, 6); geo.translate(0, -0.4, 0); tail.position.set(s * 0.12, 1.53, -0.25); g.add(tail);
-      M(tail, geo, std(0x1b1b24, 0.95, 0, V.DoubleSide), 0, 0, 0).onBeforeRender = () => { tail.rotation.x = 0.32 + Math.sin(performance.now() / 380 + s) * 0.12; tail.rotation.z = s * 0.12; };
+      // Mắt đỏ sắc bén + mí mắt đen đậm hơi xếch
+      M(g, SP(0.028), white, x, 1.812, 0.186, [1.35, 0.58, 0.45]);
+      M(g, SP(0.017), iris, x, 1.812, 0.201, [0.95, 0.95, 0.4]);
+      M(g, SP(0.008), ink, x, 1.812, 0.209);
+      M(g, SP(0.0038), glint, x + 0.006, 1.819, 0.215);
+      M(g, BX(0.082, 0.012, 0.014), ink, x, 1.830, 0.204, 0, [0, 0, s * 0.14]);
+      M(g, BX(0.070, 0.007, 0.010), ink, x, 1.797, 0.202, 0, [0, 0, -s * 0.05]);
+      // Tai & vai áo đen
+      M(g, SP(0.036), skin, s * 0.206, 1.80, 0, [0.45, 0.95, 0.7]);
+      M(g, SP(0.125), coat, s * 0.27, 1.48, 0, [1.0, 0.55, 1.05], [0, 0, -s * 0.3]);
+      // Cổ áo khoác đen chữ V dưới khăn quàng
+      M(g, BX(0.045, 0.44, 0.025), lapel, s * 0.075, 1.18, 0.24, 0, [0, 0, -s * 0.18]);
     });
-    M(g, CN(0.017, 0.055), skin, 0, 1.775, 0.212, 0, [0.35, 0, 0]);
-    M(g, new V.OctahedronGeometry(0.04), new V.MeshStandardMaterial({ color: 0xd61f33, emissive: 0x7a0c18 }), 0, 1.33, 0.29);
-    M(g, new V.TorusGeometry(0.055, 0.009, 6, 16), silver, 0, 1.33, 0.285);
+    // Sống mũi thanh tú
+    M(g, CN(0.014, 0.05), skin, 0, 1.775, 0.212, 0, [0.35, 0, 0]);
   }
 
   /* ----- 6 chiêu mới ----- */
@@ -9440,55 +9539,123 @@ TuTien.Studio = {
 
 </script>
   <script>
-/* v11: thanh nút đóng/mở (mỗi lúc chỉ một bảng nên không đè nhau) + dịch chuyển tức thời trên bản đồ. */
+/* v12: gói gọn thanh nút sân khấu vào 1 nút + gói gọn thanh Pháp Quyết + dịch chuyển tự do theo Tùy Chỉnh. */
 (function () {
   'use strict';
   const T = window.TuTien, wrap = document.getElementById('stage-wrap'); if (!T || !T.World || !T.Scene3D || !wrap) return;
   const W = T.World, S = T.Scene3D;
   const st = document.createElement('style');
   st.textContent = `
-#rail{position:absolute;top:16px;right:18px;z-index:9;display:flex;flex-direction:column;gap:5px}
-#rail button{width:40px;height:38px;border-radius:11px;background:rgba(15,23,42,.9);border:1.5px solid rgba(240,169,42,.55);color:#fde68a;font-size:15px;line-height:1}
-#rail button small{display:block;font:600 8px/1.3 sans-serif;color:#cbd5e1}
+#rail{position:absolute;top:12px;right:16px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#rail-menu{display:none;flex-direction:column;gap:4px}
+#rail.open #rail-menu{display:flex}
+#rail button{width:34px;height:32px;border-radius:9px;background:rgba(15,23,42,.9);border:1.5px solid rgba(240,169,42,.55);color:#fde68a;font-size:13px;line-height:1;padding:0}
+#rail button small{display:block;font:600 7.5px/1.15 sans-serif;color:#cbd5e1}
 #rail button[aria-pressed=true]{background:#92400e;border-color:#fde68a}
+#rail-toggle{width:34px!important;height:34px!important;border-radius:10px!important;background:rgba(15,23,42,.92)!important;border:1.5px solid rgba(240,169,42,.75)!important;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 body.stage-compact #rail,body.photo-mode #rail,body.photo-mode #skill-dock,body:not(.p-skill) #skill-dock{display:none!important}
-#skill-dock{top:16px;right:64px;bottom:auto;left:auto;display:grid;grid-template-columns:repeat(4,40px);gap:9px 6px;max-height:210px;overflow-y:auto;padding-bottom:7px;pointer-events:auto}
+#skill-dock{top:12px;right:56px;bottom:auto;left:auto;display:grid;grid-template-columns:repeat(4,34px);gap:6px 5px;max-height:190px;overflow-y:auto;padding-bottom:6px;pointer-events:auto}
+#skill-dock button{width:34px!important;height:34px!important;font-size:.95rem!important}
 body:not(.p-view):not(.stage-compact) #stage-controls{display:none!important}
-body.p-view:not(.stage-compact):not(.photo-mode) #stage-controls{display:grid!important;grid-template-columns:repeat(3,32px);gap:8px;top:16px;right:64px}
+body.p-view:not(.stage-compact):not(.photo-mode) #stage-controls{display:grid!important;grid-template-columns:repeat(3,28px);gap:5px;top:12px;right:56px}
 body:not(.p-map) .minimap,body:not(.p-map) .planet-btn,body:not(.p-fx) .fx4d-bar{display:none!important}
-.minimap,.planet-btn{right:4rem}
+.minimap,.planet-btn{right:3.5rem}
+.minimap{width:82px;height:82px}
+.minimap.big{width:156px;height:156px}
+.planet-btn{top:calc(1rem + 86px);width:26px;height:26px;font-size:.82rem}
+.minimap.big + .planet-btn{top:calc(1rem + 160px)}
 body.p-skill .stage-tag,body.p-view .stage-tag,body.p-skill .fly-hud,body.p-view .fly-hud{visibility:hidden}
 .act-btn{max-width:38%}
-body.ctrl-left #rail{right:auto;left:18px}
-body.ctrl-left #skill-dock{right:auto;left:64px}
-body.ctrl-left.p-view:not(.stage-compact) #stage-controls{right:auto;left:64px}
-body.ctrl-left .stage-tag,body.ctrl-left .fx4d-bar{left:4rem}`;
+body.ctrl-left #rail{right:auto;left:16px;align-items:flex-start}
+body.ctrl-left #skill-dock{right:auto;left:56px}
+body.ctrl-left.p-view:not(.stage-compact) #stage-controls{right:auto;left:56px}
+.quick-dock{gap:3px}.qd-btn{height:30px}.qd-btn .qd-lb{font-size:7.5px}
+.qd-btn.qd-enl,.qd-btn.qd-hp,.qd-btn.qd-mp,.qd-btn.qd-demon{flex:0 0 34px}
+.qd-btn.qd-tap,.qd-btn.qd-brk{flex:1.7 1 0;height:34px}.qd-btn.qd-med{flex:1.2 1 0}
+#rail button[data-k=tele]{opacity:.55}
+body.tele-on #rail button[data-k=tele]{opacity:1;border-color:#5eead4;color:#99f6e4;box-shadow:0 0 8px rgba(94,234,212,.55)}
+body.ctrl-left .stage-tag,body.ctrl-left .fx4d-bar{left:3.6rem}`;
   document.head.appendChild(st);
 
-  const KEY = 'vc_panel'; let open = 'map';
-  try { const v = localStorage.getItem(KEY); if (v !== null) open = v; } catch (e) { /* dùng mặc định */ }
-  const rail = document.createElement('div'); rail.id = 'rail'; wrap.appendChild(rail);
-  const ITEMS = [['skill', '技', 'Chiêu'], ['view', '視', 'Góc nhìn'], ['map', '地', 'Bản đồ'], ['fx', '幻', 'Hiệu ứng'], ['tele', '傳', 'Đi tới']];
+  // Gói gọn thanh nút sân khấu vào 1 nút #rail-toggle
+  const KEY = 'vc_panel', RKEY = 'vc_rail_open', QKEY = 'vc_qd_min';
+  let open = 'map', railOpen = false;
+  try { const v = localStorage.getItem(KEY); if (v !== null) open = v; } catch (e) {}
+  try { railOpen = localStorage.getItem(RKEY) === '1'; } catch (e) {}
+
+  const rail = document.createElement('div'); rail.id = 'rail';
+  if (railOpen) rail.classList.add('open');
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button'; toggleBtn.id = 'rail-toggle'; toggleBtn.className = 'han';
+  toggleBtn.title = 'Mở / Gói gọn các nút chức năng';
+  const menu = document.createElement('div'); menu.id = 'rail-menu';
+  rail.appendChild(toggleBtn); rail.appendChild(menu); wrap.appendChild(rail);
+
+  const ITEMS = [['skill', '技', 'Chiêu'], ['view', '視', 'Góc'], ['map', '地', 'Bản đồ'], ['fx', '幻', '4D'], ['tele', '傳', 'Đi tới']];
+  function paintToggle() {
+    const isOpen = rail.classList.contains('open');
+    toggleBtn.innerHTML = (isOpen ? '✕' : '☰') + '<small>' + (isOpen ? 'Gọn' : 'Nút') + '</small>';
+    toggleBtn.setAttribute('aria-expanded', isOpen);
+  }
+  toggleBtn.onclick = () => {
+    rail.classList.toggle('open');
+    paintToggle();
+    try { localStorage.setItem(RKEY, rail.classList.contains('open') ? '1' : '0'); } catch (e) {}
+  };
+  paintToggle();
+
   function apply() {
     ITEMS.forEach(([k]) => {
       if (k === 'tele') return;
       document.body.classList.toggle('p-' + k, open === k);
-      rail.querySelector('[data-k="' + k + '"]').setAttribute('aria-pressed', open === k);
+      const btn = menu.querySelector('[data-k="' + k + '"]');
+      if (btn) btn.setAttribute('aria-pressed', open === k);
     });
-    try { localStorage.setItem(KEY, open); } catch (e) { /* bỏ qua */ }
+    try { localStorage.setItem(KEY, open); } catch (e) {}
   }
   ITEMS.forEach(([k, glyph, label]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.className = 'han'; b.innerHTML = glyph + '<small>' + label + '</small>';
-    b.onclick = () => { if (k === 'tele') return W.openPlanetMap(); open = open === k ? '' : k; apply(); };
-    rail.appendChild(b);
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.className = 'han';
+    b.innerHTML = glyph + '<small>' + label + '</small>';
+    b.onclick = () => {
+      if (k === 'tele') {
+        if (!(T.State.data && T.State.data.custom && T.State.data.custom.freeTeleport)) {
+          return T.UI.toast('Hãy bật "Dịch chuyển tự do" trong tab Tùy Chỉnh trước!', 'amber');
+        }
+        return W.openPlanetMap();
+      }
+      open = open === k ? '' : k; apply();
+    };
+    menu.appendChild(b);
   });
   apply();
 
+  // Gói gọn thanh Pháp Quyết Nhanh (#quick-dock) thành 1 nút
+  const qdToggle = document.getElementById('qd-toggle');
+  function applyQd(min) {
+    document.body.classList.toggle('qd-min', !!min);
+    if (qdToggle) {
+      const lb = qdToggle.querySelector('.qd-lb');
+      if (lb) lb.textContent = min ? 'Pháp Quyết' : 'Gọn';
+    }
+    try { localStorage.setItem(QKEY, min ? '1' : '0'); } catch (e) {}
+  }
+  let qdMin = false;
+  try { qdMin = localStorage.getItem(QKEY) === '1'; } catch (e) {}
+  applyQd(qdMin);
+  if (qdToggle) {
+    qdToggle.addEventListener('click', () => applyQd(!document.body.classList.contains('qd-min')));
+  }
+
+  // Dịch chuyển tức thời: chỉ cho phép khi bật Dịch Chuyển Tự Do trong Tùy Chỉnh
   function tele(sel) {
-    const U = T.UI, P = T.Planet;
+    const U = T.UI, P = T.Planet, s = T.State.data;
+    if (!(s && s.custom && s.custom.freeTeleport)) {
+      return U.toast('Hãy bật "Dịch chuyển tự do" trong tab Tùy Chỉnh để dịch chuyển tới mọi nơi!', 'amber');
+    }
     if (!sel) return U.toast('Chạm vào bản đồ để chọn điểm đến trước.', 'amber');
     if (T.State.activeBattle) return U.toast('Đang giao chiến, không thể dịch chuyển.', 'rose');
     U.closeModal();
+    if (W.instance && W.exitInstance) W.exitInstance();
     if (W.fly) W.land();
     W.teleportTo(sel.gx, sel.gz); T.State.save(); U.renderAll(); S.skillFx('pillar', 0x5eead4);
     U.toast('Đã dịch chuyển tới ' + (sel.name || T.DATA.PLACES[P.region(P.clampZ(sel.gz), W.n())].name) + '.');
@@ -9499,12 +9666,16 @@ body.ctrl-left .stage-tag,body.ctrl-left .fx4d-bar{left:4rem}`;
   W.openPlanetMap = function () {
     this._sel = null;
     const r = openMap.apply(this, arguments), box = document.querySelector('#modal-body .pm-btns');
+    const canTp = !!(T.State.data && T.State.data.custom && T.State.data.custom.freeTeleport);
     if (box && !box.querySelector('.tele')) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'pm-act go tele'; b.textContent = '⚡ Dịch chuyển';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pm-act go tele';
+      b.textContent = canTp ? '⚡ Dịch chuyển' : '🔒 Dịch chuyển (Tùy chỉnh)';
+      if (!canTp) b.style.opacity = '0.55';
       b.onclick = () => tele(this._sel); box.prepend(b);
     }
     return r;
   };
+  setInterval(() => { const c = T.State.data && T.State.data.custom; document.body.classList.toggle('tele-on', !!(c && c.freeTeleport)); }, 600);
 })();
 
 </script>

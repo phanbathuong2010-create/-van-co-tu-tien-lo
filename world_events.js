@@ -174,7 +174,7 @@ Object.assign(TuTien.World, {
       if (s.hp >= st.maxHp && s.mp >= st.maxMp) { U.toast('Sinh lực và linh lực còn đầy, chưa cần uống.', 'amber'); return; }
       s.hp = st.maxHp; s.mp = st.maxMp; msg = 'sinh lực và linh lực hồi đầy.';
     } else if (e.type === 'cultivate') {
-      const g = Math.max(0, Math.min(st.realm.reqXp - s.xp, Math.round(st.xpPerSec * 60 * (+e.minutes || 3))));
+      const g = Math.max(0, Math.min(st.realm.reqXp - s.xp, Math.round((st.xpActive || st.xpPerSec) * 60 * (+e.minutes || 3))));
       if (g <= 0) { U.toast('Tu vi đã viên mãn, hãy đột phá trước.', 'amber'); return; }
       s.xp += g; msg = `+${g.toLocaleString('vi-VN')} tu vi.`;
     } else {

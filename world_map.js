@@ -211,7 +211,7 @@ Object.assign(TuTien.World, {
   openPlanetMap() {
     const U = TuTien.UI, P = TuTien.Planet, D = TuTien.DATA, s = TuTien.State.data;
     if (!this.S || !s) return;
-    if (this.instance) { U.toast('Trong hang động và bí cảnh không mở được bản đồ tinh cầu.', 'amber'); return; }
+    if (this.instance && !(s.custom && s.custom.freeTeleport)) { U.toast('Trong hang động và bí cảnh không mở được bản đồ tinh cầu.', 'amber'); return; }
     const god = this.isGod();
     const hubs = D.PLACES.map((p, i) => `<button class="pm-hub${!god && s.realmIdx < p.minRealm ? ' lock' : ''}" data-k="${i}">${this.escapeName(p.name)}</button>`).join('');
     const html = `<div class="pm-wrap">

@@ -8,7 +8,7 @@ TuTien.Cultivation = {
       TuTien.UI.toast('Tu vi đã viên mãn! Hãy Đột Phá bình cảnh.', 'amber');
       return;
     }
-    const gain = Math.max(4, Math.round(stats.xpPerSec * 1.6));
+    const gain = Math.max(4, Math.round((stats.xpActive || stats.xpPerSec) * 3.0));
     s.xp = Math.min(stats.realm.reqXp, s.xp + gain);
     s.stats.taps = (s.stats.taps || 0) + 1;
 

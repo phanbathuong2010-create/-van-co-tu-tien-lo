@@ -215,7 +215,8 @@ TuTien.Stats = {
     const timeXp = TuTien.Time ? (TuTien.Time.getCanhGio().xpMult + TuTien.Time.getMoonPhase().xpMult) : 0;
     artXpMult += timeXp;
 
-    const basePerSec = 2.5 * (1 + s.realmIdx * 0.5);
+    const IDLE_DIV = 5; // Treo máy (tu vi tự chảy mỗi giây + bế quan ngoại tuyến) chỉ nhận 1/5; thao tác chủ động giữ nguyên
+    const basePerSec = 2.5 * (1 + s.realmIdx * 0.5) / IDLE_DIV;
     const compMult = 1 + s.comprehension * 0.015;
     const medMult = s.isMeditating ? 1.5 : 0.7;
     const veinMult = (TuTien.World && TuTien.World.inVein) ? (D.PLACES.findIndex(p => p.id === s.placeId) >= 2 ? 3.0 : 2.0) : 1.0;
@@ -228,7 +229,7 @@ TuTien.Stats = {
     const breakRate = s.custom.godMode ? 100 : Math.max(5, Math.min(99, Math.round(rawBreakRate)));
 
     const res = {
-      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, breakRate, veinMult, natalSkill,
+      realm, root, talent, title, place, dao, maxHp, maxMp, atk, def, spd, xpPerSec, xpActive: xpPerSec * IDLE_DIV, breakRate, veinMult, natalSkill,
       nextRealm: nxt, karmaMult: Math.max(0.3, 1 - karmaCut), regenMult: 1 + regen
     };
     this._cacheKey = cKey;

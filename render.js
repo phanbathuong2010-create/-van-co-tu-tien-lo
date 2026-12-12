@@ -219,6 +219,7 @@ TuTien.UI = {
       const brk = q('qd-brk');
       brk.classList.toggle('is-ready', ready);
       brk.querySelector('.qd-badge').textContent = brkTxt;
+      const qt = q('qd-toggle'); if (qt) { qt.classList.toggle('is-ready', ready); const qb = qt.querySelector('.qd-badge'); if (qb) qb.textContent = ready ? '破' : ''; }
     }
 
     const karmaRound = Math.round(s.karma);
@@ -425,6 +426,26 @@ TuTien.UI = {
         this.renderAll();
         return this.toast('Đã thêm +10 toàn bộ vật phẩm!', 'emerald');
       }
+      if (id === 'btn-cust-tp-go') {
+        const s = TuTien.State.data, W = TuTien.World;
+        if (!s.custom.freeTeleport) return this.toast('Hãy bật Dịch Chuyển Tự Do trước.', 'amber');
+        if (TuTien.State.activeBattle) return this.toast('Đang giao chiến, không thể dịch chuyển.', 'rose');
+        const pid = document.getElementById('cust-tp-place')?.value;
+        if (pid && W && W.goPlace) {
+          if (W.instance && W.exitInstance) W.exitInstance();
+          if (W.fly) W.land();
+          W.goPlace(pid, 0);
+          TuTien.State.save(); this.renderAll();
+          if (TuTien.Scene3D && TuTien.Scene3D.skillFx) TuTien.Scene3D.skillFx('pillar', 0x5eead4);
+          const pl = TuTien.DATA.PLACES.find(p => p.id === pid);
+          return this.toast('Đã dịch chuyển tới ' + (pl ? pl.name : pid) + '!');
+        }
+        return;
+      }
+      if (id === 'btn-cust-tp-map') {
+        if (TuTien.World && TuTien.World.openPlanetMap) TuTien.World.openPlanetMap();
+        return;
+      }
       if (id === 'btn-cust-save') {
         const s = TuTien.State.data;
         s.name = (document.getElementById('cust-name').value || '').trim() || s.name;
@@ -440,6 +461,7 @@ TuTien.UI = {
         s.realmIdx = parseInt(document.getElementById('cust-realm').value, 10) || 0;
         s.custom.xpMult = parseFloat(document.getElementById('cust-xpmult').value) || 1;
         s.custom.godMode = document.getElementById('cust-god').checked;
+        s.custom.freeTeleport = !!document.getElementById('cust-teleport')?.checked;
         const st = TuTien.Stats.getDerived();
         s.xp = Math.min(s.xp, st.realm.reqXp);
         s.hp = st.maxHp;
@@ -588,7 +610,12 @@ TuTien.UI = {
 
     main.addEventListener('change', e => {
       const t = e.target;
-      if (t.id === 'cust-auto-q') {
+      if (t.id === 'cust-teleport') {
+        TuTien.State.data.custom.freeTeleport = t.checked;
+        TuTien.State.save();
+        this.renderCurrentTab();
+        this.toast(t.checked ? 'Đã bật Dịch Chuyển Tự Do!' : 'Đã tắt Dịch Chuyển Tự Do.', t.checked ? 'emerald' : 'amber');
+      } else if (t.id === 'cust-auto-q') {
         TuTien.State.data.custom.autoQuality = t.checked;
         TuTien.State.save();
       } else if (t.id === 'ctrl-left') {

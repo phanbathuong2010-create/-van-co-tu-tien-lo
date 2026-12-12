@@ -198,3 +198,8 @@ Giữ nguyên cấu trúc phẳng. File mới: `realism.js` (bọc lên World v�
 - Quái ngoài thế giới: 5 dáng (thú bốn chân, rắn, chim, khôi lỗi đá, nhện) chọn theo tên, màu theo hệ, có hoạt ảnh đi và đứng.
 - Nhân vật: tóc bạc dựng, hai cọng dài, mái bù xù, mắt đỏ xếch phát sáng, khăn cổ đen, áo đen, đai tím, hào quang tím.
 - Nút chiêu: dãy nút tròn ở góc phải màn hình thế giới (góc trái nếu bật tay trái), có vòng hồi chiêu; bấm để tung chiêu mở màn vào yêu thú gần nhất trong 9 bước.
+
+### v13
+- Treo máy: tu vi tự chảy và ngoại tuyến chỉ còn 1/5 (`IDLE_DIV` trong `stats.js`); Vận Công và phần thưởng sự kiện vẫn dùng tốc độ chủ động `xpActive`.
+- Thanh dưới sửa lưới 7 cột thành 6 cột (hết ô trống); thanh Pháp Quyết nhỏ gọn, Vận Công/Đột Phá/Bế Quan to hơn; nút 傳 sáng lên khi bật Dịch Chuyển Tự Do.
+Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `stats.js`, `cultivation.js`, `world_events.js`, `render_tabs.js`, `index.html`, `ui2.js`, `sw.js`, `package.json`.

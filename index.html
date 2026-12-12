@@ -29,7 +29,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-mute" class="px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-[10px] text-slate-300">Âm Thanh</button>
+          <button id="btn-mute" class="px-2 py-0.5 rounded-lg bg-slate-800/80 border border-slate-700 text-[10px] text-slate-300">Âm Thanh</button>
           <div class="text-right">
             <div class="text-xs font-bold text-cyan-300"><span id="hdr-stones">0</span> Đá</div>
             <div id="save-indicator" class="text-[9px] text-emerald-400">Đã lưu</div>
@@ -62,16 +62,17 @@
         </div>
       </div>
       <div id="stage-controls" class="absolute top-4 right-5 flex flex-col gap-1.5">
-        <button id="btn-3d-zoom-in" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">+</button>
-        <button id="btn-3d-zoom-out" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
-        <button id="btn-3d-reset" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
-        <button id="btn-3d-auto" class="w-8 h-8 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
+        <button id="btn-3d-zoom-in" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">+</button>
+        <button id="btn-3d-zoom-out" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-white text-sm font-bold">−</button>
+        <button id="btn-3d-reset" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-amber-300 text-[10px] font-bold">360°</button>
+        <button id="btn-3d-auto" class="w-7 h-7 rounded-lg bg-black/60 border border-emerald-500/60 text-emerald-300 text-sm font-bold">↻</button>
         <button id="btn-3d-home" title="Về sân giữa động phủ" aria-label="Về sân giữa động phủ" class="han w-8 h-8 rounded-lg bg-black/60 border border-amber-500/40 text-amber-300 text-sm font-bold">歸</button>
-        <button id="btn-3d-size" class="w-8 h-8 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
+        <button id="btn-3d-size" class="w-7 h-7 rounded-lg bg-black/60 border border-slate-600 text-slate-200 text-sm font-bold">⤢</button>
       </div>
     </section>
 
     <div id="quick-dock" class="quick-dock" role="toolbar" aria-label="Pháp quyết nhanh">
+      <button id="qd-toggle" type="button" class="qd-btn qd-toggle" title="Thu gọn / Mở rộng thanh Pháp Quyết"><span class="qd-ic">訣</span><span class="qd-lb">Thu gọn</span><i class="qd-badge"></i></button>
       <button id="qd-med" class="qd-btn qd-med" title="Bế quan: tu vi nhanh hơn, tản tu: chậm hơn"><span class="qd-ic">坐</span><span class="qd-lb">Bế Quan</span></button>
       <button id="qd-tap" class="qd-btn qd-tap" title="Vận công hấp thu linh khí"><span class="qd-ic">氣</span><span class="qd-lb">Vận Công</span></button>
       <button id="qd-enl" class="qd-btn qd-enl" title="Ngộ đạo (tốn Linh lực)"><span class="qd-ic">悟</span><span class="qd-lb">Ngộ Đạo</span></button>
@@ -81,29 +82,29 @@
       <button id="qd-mp" class="qd-btn qd-mp" title="Dùng đan hồi Linh Lực"><span class="qd-ic">靈</span><span class="qd-lb">Hồi Linh</span><i class="qd-badge">0</i></button>
     </div>
 
-    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-24 space-y-3"></main>
+    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-16 space-y-2.5"></main>
 
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-1.5 grid grid-cols-7 gap-0.5">
-      <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">修</span><span class="text-[9px] mt-0.5">Tu Luyện</span>
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-0.5 grid grid-cols-6 gap-0.5">
+      <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">修</span><span class="text-[8.5px] mt-0.5 leading-tight">Tu Luyện</span>
       </button>
-      <button data-tab="arts" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">法</span><span class="text-[9px] mt-0.5">Công Pháp</span>
+      <button data-tab="arts" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">法</span><span class="text-[8.5px] mt-0.5 leading-tight">Công Pháp</span>
       </button>
-      <button data-tab="equip" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">器</span><span class="text-[9px] mt-0.5">Trang Bị</span>
+      <button data-tab="equip" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">器</span><span class="text-[8.5px] mt-0.5 leading-tight">Trang Bị</span>
       </button>
-      <button data-tab="bag" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">囊</span><span class="text-[9px] mt-0.5">Túi & Đan</span>
+      <button data-tab="bag" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">囊</span><span class="text-[8.5px] mt-0.5 leading-tight">Túi & Đan</span>
       </button>
-      <button data-tab="world" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">境</span><span class="text-[9px] mt-0.5">Bí Cảnh</span>
+      <button data-tab="world" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">境</span><span class="text-[8.5px] mt-0.5 leading-tight">Bí Cảnh</span>
       </button>
-      <button data-tab="extra" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">宗</span><span class="text-[9px] mt-0.5">Tông & Thú</span>
+      <button data-tab="extra" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">宗</span><span class="text-[8.5px] mt-0.5 leading-tight">Tông & Thú</span>
       </button>
-      <button data-tab="custom" class="nav-btn flex flex-col items-center justify-center py-1 rounded-lg">
-        <span class="han text-base leading-none">道</span><span class="text-[9px] mt-0.5">Tùy Chỉnh</span>
+      <button data-tab="custom" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
+        <span class="han text-sm leading-none">道</span><span class="text-[8.5px] mt-0.5 leading-tight">Tùy Chỉnh</span>
       </button>
     </nav>
 

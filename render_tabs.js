@@ -117,7 +117,7 @@ Object.assign(TuTien.UI, {
         <div class="flex items-center justify-between">
           <div>
             <div class="text-[11px] text-slate-400">Động phủ: <b class="text-emerald-300">${this.escapeHtml(stats.place.name)} (x${stats.place.mult})</b></div>
-            <div class="text-[11px] text-slate-400">Tốc độ: <b class="text-emerald-300">+${stats.xpPerSec.toFixed(1)} Tu vi/s</b> · Tâm ma: <b class="${s.karma > 0 ? 'text-rose-400' : 'text-slate-300'}">${s.karma}%</b></div>
+            <div class="text-[11px] text-slate-400">Treo máy: <b class="text-emerald-300">+${stats.xpPerSec.toFixed(2)} Tu vi/s</b> · Tâm ma: <b class="${s.karma > 0 ? 'text-rose-400' : 'text-slate-300'}">${s.karma}%</b></div>
           </div>
           <button id="btn-toggle-med" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ${s.isMeditating ? 'bg-emerald-950 text-emerald-300 border-emerald-500/60' : 'bg-slate-800 text-slate-300 border-slate-600'}">
             ${s.isMeditating ? 'Đang Bế Quan' : 'Tản Tu'}
@@ -814,6 +814,22 @@ Object.assign(TuTien.UI, {
             <input id="cust-god" type="checkbox" ${s.custom.godMode ? 'checked' : ''} class="w-4 h-4" />
             Bật Đạo Tổ (God Mode)
           </label>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-900/60 border border-cyan-500/30 space-y-2">
+          <label class="flex items-center gap-2 text-xs text-cyan-300 font-semibold cursor-pointer">
+            <input id="cust-teleport" type="checkbox" ${s.custom.freeTeleport ? 'checked' : ''} class="w-4 h-4" />
+            Bật Dịch Chuyển Tự Do (đến mọi nơi)
+          </label>
+          ${s.custom.freeTeleport ? `
+            <div class="flex gap-1.5 items-center">
+              <select id="cust-tp-place" class="flex-1 bg-[#070a1f] border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white">
+                ${D.PLACES.map(p => `<option value="${p.id}" ${s.placeId === p.id ? 'selected' : ''}>${this.escapeHtml(p.name)}</option>`).join('')}
+              </select>
+              <button id="btn-cust-tp-go" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-bold shrink-0">⚡ Tới</button>
+              <button id="btn-cust-tp-map" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold shrink-0">Bản Đồ</button>
+            </div>
+          ` : '<p class="text-[10px] text-slate-400">Khi bật, có thể dịch chuyển tức thời tới mọi vùng đất và mọi tọa độ trên Bản Đồ Tinh Cầu.</p>'}
         </div>
 
         <div class="space-y-2 pt-2 border-t border-slate-800">

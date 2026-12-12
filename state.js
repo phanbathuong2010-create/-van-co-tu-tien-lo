@@ -119,6 +119,7 @@ TuTien.State = {
         dropMult: 1.0,
         godMode: false,
         autoBreakthrough: false,
+        freeTeleport: false,
         muted: false,
         quality: 'mid',
         bgmVol: 0.35,
