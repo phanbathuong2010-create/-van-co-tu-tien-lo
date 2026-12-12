@@ -8992,6 +8992,454 @@ TuTien.Studio = {
 
 </script>
   <script>
+/* v9 · Thế giới chân thực: cây cổ thụ có thân/rễ/cành, quái có hình dạng riêng, nhân vật theo ảnh, nút chiêu thức.
+   File này chỉ bọc thêm lên code cũ (World, Scene3D); lỗi ở đây không làm hỏng phần còn lại của game. */
+(function () {
+  'use strict';
+  const T = window.TuTien, V = window.THREE; if (!T || !V) return;
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+
+  /* ---------- hình học dùng chung ---------- */
+  function jit(g, a) { // làm méo nhẹ để thân/tán không tròn trịa như đồ chơi
+    const p = g.attributes.position, h = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s) - 0.5; };
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x + h(x, y, z) * a, y + h(y, z, x) * a, z + h(z, x, y) * a); }
+  }
+  function merge(parts, col) { // gộp thành một hình, tô sáng tối từng đỉnh (nhân với màu theme)
+    const P = [], N = [], C = [], I = []; let off = 0;
+    parts.forEach(({ g, t }) => {
+      g.computeVertexNormals();
+      const p = g.attributes.position, n = g.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        P.push(x, y, z); N.push(n.getX(i), n.getY(i), n.getZ(i)); C.push.apply(C, col(x, y, z, n.getY(i), t));
+      }
+      const ix = g.index ? g.index.array : null, cnt = ix ? ix.length : p.count;
+      for (let i = 0; i < cnt; i++) I.push(off + (ix ? ix[i] : i));
+      off += p.count;
+    });
+    const m = new V.BufferGeometry();
+    m.setAttribute('position', new V.Float32BufferAttribute(P, 3)); m.setAttribute('normal', new V.Float32BufferAttribute(N, 3));
+    m.setAttribute('color', new V.Float32BufferAttribute(C, 3)); m.setIndex(I); return m;
+  }
+
+  /* ---------- CÂY: tán lùm nhiều tầng, thân thon, rễ nổi, cành ---------- */
+  function leafGeo(q) {
+    const n = q >= 1 ? 7 : q >= 0.75 ? 5 : 4, ws = q >= 1 ? 9 : 7, hs = q >= 1 ? 7 : 5, P = [];
+    const blob = (r, x, y, z, t) => { const g = new V.SphereGeometry(r, ws, hs); g.scale(1, 0.8, 1); g.translate(x, y, z); jit(g, r * 0.22); P.push({ g, t }); };
+    blob(0.85, 0, 2.2, 0, 0.95);
+    for (let i = 0; i < n - 2; i++) { const a = i * 2.4 + 0.6; blob(0.58 + rnd() * 0.16, Math.cos(a) * 0.62, 1.6 + (i % 3) * 0.42 + rnd() * 0.15, Math.sin(a) * 0.62, 0.8 + rnd() * 0.3); }
+    blob(0.5, 0.05, 3.1, 0, 1.1);
+    return merge(P, (x, y, z, ny, t) => { const b = (0.46 + 0.54 * Math.min(1, Math.max(0, (y - 1.1) / 2.3))) * t + 0.2 * Math.max(0, ny); return [b * 0.9, b, b * 0.88]; });
+  }
+  function trunkGeo(q) {
+    const P = [], sdn = q >= 0.75 ? 8 : 6, tr = new V.CylinderGeometry(0.1, 0.2, 2.1, sdn, 4); tr.translate(0, 1.05, 0); jit(tr, 0.04); P.push({ g: tr, t: 1 });
+    for (let i = 0; i < 4; i++) { const g = new V.ConeGeometry(0.085, 0.46, 4); g.translate(0, 0.23, 0); g.rotateZ(-1.35); g.rotateY(i * 1.57 + 0.4); g.translate(0, 0.07, 0); P.push({ g, t: 1 }); }
+    for (let k = 0; k < 2; k++) { const g = new V.CylinderGeometry(0.03, 0.06, 0.8, 5); g.translate(0, 0.4, 0); g.rotateZ(-0.9); g.rotateY(k * 3.1 + 1); g.translate(0, 1.4 + k * 0.35, 0); P.push({ g, t: 1 }); }
+    return merge(P, (x, y, z, ny) => { const ridge = 0.72 + 0.28 * Math.abs(Math.sin(Math.atan2(z, x) * 6 + y * 4)), b = ridge * (0.74 + 0.3 * Math.min(1, y / 1.6)); return [b, b * 0.95, b * 0.88]; });
+  }
+  function upgradeTrees(W) {
+    const sc = W.sc; if (!sc || sc._real) return; sc._real = 1;
+    const q = W._q || 0.75;
+    [[sc.leaf, leafGeo(q)], [sc.trunk, trunkGeo(q)]].forEach(([m, g]) => {
+      if (!m) return; m.geometry.dispose(); m.geometry = g; m.material.vertexColors = true; m.material.flatShading = false; m.material.needsUpdate = true;
+    });
+  }
+
+  /* ---------- QUÁI: 5 dáng (thú bốn chân, rắn, chim, khôi lỗi đá, nhện) ---------- */
+  const L = (c, o) => new V.MeshLambertMaterial(Object.assign({ color: c }, o));
+  const SPH = (r, w, h) => new V.SphereGeometry(r, w || 10, h || 8), BOX = (x, y, z) => new V.BoxGeometry(x, y, z), CON = (r, h, s) => new V.ConeGeometry(r, h, s || 5), CYL = (a, b, h, s) => new V.CylinderGeometry(a, b, h, s || 6);
+  function P(geo, mat, x, y, z, sx, sy, sz) { const m = new V.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if (sx) m.scale.set(sx, sy || sx, sz || sx); return m; }
+  const G = () => new V.Group();
+
+  function quad(k, B) {
+    const g = G(), A = [], body = P(SPH(0.34), k.fur, 0, 0.58, 0, 0.85, 0.82, 1.55); g.add(body, P(SPH(0.28), k.fur, 0, 0.66, 0.34, 1, 1, 0.9), P(SPH(0.2), k.lite, 0, 0.5, 0.05, 0.9, 0.55, 1.5));
+    const head = G(); head.position.set(0, 0.74, 0.58);
+    head.add(P(SPH(0.2), k.fur, 0, 0, 0, 1, 0.92, 1.05), P(BOX(0.15, 0.12, 0.24), k.lite, 0, -0.05, 0.2), P(SPH(0.035, 6, 5), k.dark, 0, 0, 0.33));
+    [-1, 1].forEach(s => {
+      head.add(P(CON(0.06, 0.18, 4), k.dark, s * 0.12, 0.2, -0.04), P(SPH(0.03, 6, 5), k.eye, s * 0.09, 0.06, 0.16, 1.5, 0.8, 0.8));
+      const f = P(CON(0.02, 0.09, 4), k.bone, s * 0.05, -0.13, 0.27); f.rotation.x = Math.PI; head.add(f);
+      if (B) { const h = P(CON(0.05, 0.3, 5), k.bone, s * 0.11, 0.3, 0); h.rotation.z = -s * 0.45; head.add(h); }
+    });
+    g.add(head);
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => { const l = G(); l.position.set(sx * 0.21, 0.46, sz * 0.4); l.add(P(CYL(0.07, 0.045, 0.46), k.dark, 0, -0.23, 0), P(BOX(0.1, 0.05, 0.16), k.dark, 0, -0.46, 0.04)); g.add(l); A.push(l); });
+    const tail = G(); tail.position.set(0, 0.62, -0.5); const tc = P(CON(0.07, 0.5, 5), k.fur, 0, 0.2, -0.08); tc.rotation.x = -1.2; tail.add(tc); g.add(tail);
+    for (let i = 0; i < 6; i++) { const s = P(CON(0.045, B ? 0.26 : 0.15, 4), k.lite, 0, 0.9 - i * 0.012, 0.35 - i * 0.14); s.rotation.x = -0.25; g.add(s); }
+    g.userData.anim = (t, mv) => { A.forEach((l, i) => { l.rotation.x = mv ? Math.sin(t * 9 + (i % 3 ? Math.PI : 0)) * 0.6 : 0; }); tail.rotation.y = Math.sin(t * 4) * 0.4; head.rotation.x = Math.sin(t * 2) * 0.04; body.scale.y = 0.82 + Math.sin(t * 2.2) * 0.015; };
+    return g;
+  }
+  function snake(k, B) {
+    const g = G(), S = [], n = B ? 12 : 9;
+    for (let i = 0; i < n; i++) { const r = 0.2 - i * (0.13 / n), s = P(SPH(r, 9, 7), i % 2 ? k.fur : k.lite, 0, r * 0.95, 0.4 - i * 0.2); S.push(s); g.add(s); }
+    const head = G(); head.position.set(0, 0.3, 0.55); head.add(P(SPH(0.2), k.fur, 0, 0, 0, 1, 0.75, 1.3));
+    const tg = P(BOX(0.02, 0.01, 0.2), L(0xdc2626), 0, -0.04, 0.32); head.add(tg);
+    [-1, 1].forEach(s => { head.add(P(SPH(0.032, 6, 5), k.eye, s * 0.11, 0.06, 0.15)); const f = P(CON(0.015, 0.08, 4), k.bone, s * 0.05, -0.07, 0.2); f.rotation.x = Math.PI; head.add(f); });
+    g.add(head);
+    g.userData.anim = (t, mv) => { const w = mv ? 6 : 2.2; S.forEach((s, i) => { s.position.x = Math.sin(t * w - i * 0.7) * (0.04 + i * 0.012); }); head.position.x = Math.sin(t * w + 0.7) * 0.05; head.rotation.y = Math.sin(t * 2.2) * 0.2; tg.scale.z = 0.6 + Math.abs(Math.sin(t * 7)) * 0.8; };
+    return g;
+  }
+  function bird(k) {
+    const g = G(), Wg = [], gold = L(0xfbbf24), beak = P(CON(0.05, 0.2, 4), gold, 0, 0.88, 0.52); beak.rotation.x = Math.PI / 2;
+    g.add(P(SPH(0.22), k.fur, 0, 0.8, 0, 0.8, 0.8, 1.5), P(SPH(0.14), k.fur, 0, 0.9, 0.34), beak);
+    [-1, 1].forEach(s => {
+      g.add(P(SPH(0.025, 6, 5), k.eye, s * 0.07, 0.94, 0.42), P(CYL(0.012, 0.012, 0.25, 4), gold, s * 0.07, 0.55, 0));
+      const w = G(); w.position.set(s * 0.17, 0.86, 0.02);
+      for (let i = 0; i < 4; i++) w.add(P(BOX(0.5 - i * 0.07, 0.015, 0.14), i % 2 ? k.fur : k.lite, s * (0.25 - i * 0.03), 0, -i * 0.1));
+      g.add(w); Wg.push([w, s]);
+    });
+    const tail = G(); tail.position.set(0, 0.8, -0.3);
+    for (let i = -2; i <= 2; i++) { const f = P(BOX(0.05, 0.015, 0.34), k.lite, i * 0.05, 0, -0.17); f.rotation.y = i * 0.12; tail.add(f); }
+    g.add(tail);
+    g.userData.anim = (t, mv) => { const f = Math.sin(t * (mv ? 14 : 6)); Wg.forEach(([w, s]) => { w.rotation.z = s * f * 0.7; }); g.position.y = 0.25 + Math.abs(f) * 0.06; };
+    return g;
+  }
+  function golem(k) {
+    const g = G(), A = [];
+    g.add(P(BOX(0.5, 0.52, 0.34), k.stone, 0, 0.9, 0), P(BOX(0.26, 0.24, 0.26), k.stone, 0, 1.3, 0.03), P(BOX(0.2, 0.05, 0.03), k.eye, 0, 1.31, 0.17), P(BOX(0.34, 0.2, 0.26), k.dark, 0, 0.6, 0), P(SPH(0.07, 6, 5), k.eye, 0, 0.92, 0.18));
+    [-1, 1].forEach(s => {
+      const a = G(); a.position.set(s * 0.36, 1.08, 0); a.add(P(BOX(0.15, 0.5, 0.15), k.stone, 0, -0.22, 0), P(BOX(0.22, 0.2, 0.22), k.dark, 0, -0.52, 0.02)); g.add(a); A.push(a);
+      const l = G(); l.position.set(s * 0.14, 0.5, 0); l.add(P(BOX(0.17, 0.5, 0.17), k.stone, 0, -0.22, 0), P(BOX(0.2, 0.08, 0.28), k.dark, 0, -0.48, 0.04)); g.add(l); A.push(l);
+      const sp = P(CON(0.07, 0.24, 4), k.bone, s * 0.3, 1.25, -0.02); sp.rotation.z = -s * 0.5; g.add(sp);
+    });
+    g.userData.anim = (t, mv) => { A.forEach((o, i) => { o.rotation.x = mv ? Math.sin(t * 7 + i * 1.6) * 0.5 : Math.sin(t * 1.5 + i) * 0.04; }); };
+    return g;
+  }
+  function spider(k) {
+    const g = G(), Lg = [];
+    g.add(P(SPH(0.26), k.fur, 0, 0.42, -0.25, 1, 0.9, 1.25), P(SPH(0.18), k.dark, 0, 0.42, 0.18));
+    for (let i = 0; i < 6; i++) g.add(P(SPH(0.022, 5, 4), k.eye, (i % 3 - 1) * 0.06, 0.5 + (i > 2 ? 0.05 : 0), 0.34));
+    for (let i = 0; i < 8; i++) {
+      const s = i < 4 ? -1 : 1, a = G(); a.position.set(s * 0.14, 0.42, 0.18 - (i % 4) * 0.14);
+      const u = P(CYL(0.02, 0.016, 0.42, 4), k.dark, s * 0.2, 0.1, 0); u.rotation.z = -s * 1.0;
+      const d = P(CYL(0.016, 0.008, 0.46, 4), k.dark, s * 0.44, -0.12, 0); d.rotation.z = s * 0.45; a.add(u, d); g.add(a); Lg.push(a);
+    }
+    [-1, 1].forEach(s => { const f = P(CON(0.03, 0.14, 4), k.bone, s * 0.06, 0.34, 0.32); f.rotation.x = Math.PI * 0.8; g.add(f); });
+    g.userData.anim = (t, mv) => { Lg.forEach((a, i) => { a.rotation.y = mv ? Math.sin(t * 12 + i * 0.9) * 0.35 : Math.sin(t * 1.5 + i) * 0.03; }); };
+    return g;
+  }
+  const KINDS = { quad, snake, bird, golem, spider };
+  function kindOf(name) {
+    const n = String(name || '').toLowerCase();
+    if (/xà|rắn|mãng|trăn|giao|lươn/.test(n)) return 'snake';
+    if (/điểu|ưng|hạc|phượng|chim|bằng|quạ|dơi|bức|diều|thứu|cú/.test(n)) return 'bird';
+    if (/nhện|chu|rết|bò cạp|yết|bọ|ong|kiến|côn|trùng/.test(n)) return 'spider';
+    if (/lang|sói|hổ|báo|sư|cẩu|hồ|ly|khuyển|thú|gấu|ngưu|trư|heo/.test(n)) return 'quad';
+    if (/khôi|tượng|thạch|giáp|cốt|thi|quỷ|ma|hồn|linh|nhân|binh|vệ|tướng|tà/.test(n)) return 'golem';
+    let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+    return ['quad', 'golem', 'spider', 'bird', 'snake'][h % 5];
+  }
+  function beast(name, hx, boss) {
+    const c = new V.Color(hx), m = (f) => L(c.clone().multiplyScalar(f).getHex());
+    const k = { fur: m(0.62), dark: m(0.3), lite: L(c.clone().lerp(new V.Color(0xf5f0e0), 0.6).getHex()), bone: L(0xe8e2d0), stone: L(new V.Color(0x7c8089).lerp(c, 0.3).getHex(), { flatShading: true }), eye: new V.MeshBasicMaterial({ color: boss ? 0xfacc15 : 0xff3b30 }) };
+    return KINDS[kindOf(name)](k, boss);
+  }
+  function rebeast(W, m) {
+    if (!m || !m.tpl || !m.b) return;
+    if (m.beast) { m.g.remove(m.beast); W.S.disposeObject3D(m.beast); m.beast = null; }
+    m.b.visible = false;
+    m.g.children.forEach(o => { if (o.geometry && o.geometry.type === 'BoxGeometry' && o.material && o.material.type === 'MeshBasicMaterial') o.visible = false; });
+    const hx = (T.DATA.ELEMENTS[m.tpl.element] || {}).hex || 0xef4444;
+    m.beast = beast(m.tpl.name, hx, m.boss); m.g.add(m.beast);
+  }
+  function animateMobs(W, t) {
+    (W.mon || []).forEach(m => {
+      if (!m.beast || !m.g.visible) return;
+      const px = m._ax === undefined ? m.x : m._ax, pz = m._az === undefined ? m.z : m._az;
+      m._ax = m.x; m._az = m.z; m.beast.userData.anim(t + m.ph, Math.hypot(m.x - px, m.z - pz) > 1e-4);
+    });
+  }
+
+  /* ---------- NHÂN VẬT: tóc bạc dựng, mắt đỏ, khăn cổ đen, áo đen, hào quang tím ---------- */
+  function hero(S) {
+    const g = S && S.charGroup; if (!g || g.userData.anime) return; g.userData.anime = 1;
+    const s = T.State.data, custom = s && s.appearance && s.appearance.customRobeHex;
+    g.children.slice().forEach(o => {
+      if (!o.isMesh) return;
+      const h = o.material && o.material.color && o.material.color.getHex(), gp = o.geometry.parameters || {};
+      if (o.position.y >= 2.0 && o.position.y < 2.2) o.visible = false;                 // bỏ búi tóc, trâm, mão
+      if (h === 0x111827) o.material.color.setHex(0xbfc6d4);                           // tóc bạc
+      if (h === 0x0f172a) { o.material.color.setHex(0xff2233); o.scale.set(2, 0.7, 0.5); o.rotation.z = o.position.x > 0 ? -0.22 : 0.22; } // mắt đỏ xếch
+      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.92 && !custom) o.material.color.setHex(0x14141c); // áo đen
+      if (o.geometry.type === 'CylinderGeometry' && gp.height === 0.1) o.material.color.setHex(0x6d4fd0);            // đai tím
+    });
+    const hm = new V.MeshStandardMaterial({ color: 0xbfc6d4, roughness: 0.5, metalness: 0.15 }), sc = new V.MeshStandardMaterial({ color: 0x23232c, roughness: 0.95 });
+    const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new V.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); g.add(m); return m; };
+    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, r = 0.09 + (i % 3) * 0.03, long = i === 2 || i === 7; add(new V.ConeGeometry(0.035, long ? 0.62 : 0.2 + (i % 4) * 0.05, 4), hm, Math.cos(a) * r, long ? 2.12 : 2.0, Math.sin(a) * r - 0.02, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); }
+    for (let i = -3; i <= 3; i++) { const len = 0.16 + (i === 0 ? 0.1 : 0) + (Math.abs(i) === 1 ? 0.06 : 0); add(new V.ConeGeometry(0.05, len, 4), hm, i * 0.05, 2.05 - len / 2, 0.2 - Math.abs(i) * 0.012, Math.PI - 0.25, 0, i * -0.12); }
+    [-1, 1].forEach(x => { add(new V.ConeGeometry(0.04, 0.62, 4), hm, x * 0.2, 1.62, 0.1, Math.PI, 0, x * 0.12); add(new V.ConeGeometry(0.03, 0.4, 4), hm, x * 0.22, 1.72, 0, Math.PI, 0, x * 0.18); });
+    [[0.19, 0.06, 1.58], [0.225, 0.075, 1.5], [0.26, 0.08, 1.42]].forEach(([R, r, y]) => add(new V.TorusGeometry(R, r, 8, 20), sc, 0, y, 0.01, Math.PI / 2));
+    add(new V.BoxGeometry(0.2, 0.34, 0.05), sc, 0.06, 1.22, 0.24, 0.12, 0, -0.08); add(new V.BoxGeometry(0.16, 0.5, 0.04), sc, -0.14, 1.2, -0.27, -0.12, 0, 0.1);
+    const soft = T.Fx4D && T.Fx4D.tex ? T.Fx4D.tex('soft') : null;
+    if (soft) {
+      const glow = (c, w, h, x, y, z, o) => { const sp = new V.Sprite(new V.SpriteMaterial({ map: soft, color: c, transparent: true, depthWrite: false, blending: V.AdditiveBlending, opacity: o, fog: false })); sp.scale.set(w, h, 1); sp.position.set(x, y, z); g.add(sp); };
+      glow(0xff2030, 0.16, 0.1, -0.075, 1.82, 0.2, 0.85); glow(0xff2030, 0.16, 0.1, 0.075, 1.82, 0.2, 0.85); glow(0x7c3aed, 2.2, 2.6, 0, 1.2, -0.3, 0.4);
+    }
+  }
+
+  /* ---------- NÚT CHIÊU THỨC ngoài thế giới: bấm để tung chiêu đầu vào yêu thú gần nhất ---------- */
+  const EL = { kim: '金', moc: '木', thuy: '水', hoa: '火', tho: '土' }, cd = {};
+  const total = sk => (2 + 1.6 * (T.Combat && T.Combat.skillCd ? T.Combat.skillCd(sk) : 0)) * 1000;
+  const hex = v => typeof v === 'number' ? '#' + (v >>> 0).toString(16).padStart(6, '0') : (v || '#f0a92a');
+  function cast(sk) {
+    const W = T.World, S = W && W.S, s = T.State.data, U = T.UI, now = performance.now();
+    if (!W || !S || T.State.activeBattle || (cd[sk.id] || 0) > now) return;
+    if (!(s.mp >= sk.mpCost || (s.custom && s.custom.godMode))) { U.toast('Không đủ linh lực để thi triển.', 'rose'); return; }
+    let best = null, bd = 9;
+    (W.mon || []).forEach(m => { if (m.dead || m.off > 0 || !m.g.visible) return; const d = Math.hypot(m.x - S.pos.x, m.z - S.pos.z); if (d < bd) { bd = d; best = m; } });
+    if (!best) { U.toast('Chưa có yêu thú trong tầm 9 bước.', 'amber'); return; }
+    cd[sk.id] = now + total(sk);
+    W.encounter(best);
+    if (T.State.activeBattle) T.Combat.useSkill(sk.id); else S.skillFx(sk.fx || 'burst', sk.fxColor);
+    dock();
+  }
+  function dock() {
+    const wrap = document.getElementById('stage-wrap'), W = T.World, s = T.State && T.State.data; let d = document.getElementById('skill-dock');
+    if (!(wrap && W && W.dyn && s && !T.State.activeBattle)) { if (d) d.hidden = true; return; }
+    if (!d) { d = document.createElement('div'); d.id = 'skill-dock'; wrap.appendChild(d); }
+    d.hidden = false;
+    const list = T.DATA.SKILLS.filter(k => k.cat !== 'bi_dong' && (!k.reqArt || ((s.arts || {})[k.reqArt] || 0) > 0 || (s.custom && s.custom.godMode))), sig = list.map(k => k.id).join();
+    if (d._sig !== sig) {
+      d._sig = sig; d.innerHTML = '';
+      list.forEach(sk => {
+        const b = document.createElement('button'); b.dataset.id = sk.id; b.title = sk.name + ' · ' + sk.mpCost + ' linh lực'; b.setAttribute('aria-label', sk.name);
+        b.style.setProperty('--c', hex(sk.fxColor)); b.innerHTML = '<span class="han">' + (EL[sk.el] || '技') + '</span><i></i><b>' + sk.mpCost + '</b>';
+        b.addEventListener('click', () => cast(sk)); d.appendChild(b);
+      });
+    }
+    const now = performance.now();
+    Array.prototype.forEach.call(d.children, b => {
+      const sk = list.find(k => k.id === b.dataset.id), left = Math.max(0, (cd[b.dataset.id] || 0) - now);
+      b.firstChild.nextSibling.style.setProperty('--cd', sk && left ? (left / total(sk) * 360).toFixed(0) + 'deg' : '0deg');
+      b.style.opacity = s.mp >= (sk ? sk.mpCost : 0) || (s.custom && s.custom.godMode) ? 1 : 0.5;
+    });
+  }
+  function css() {
+    const st = document.createElement('style');
+    st.textContent = '#skill-dock{position:absolute;right:.8rem;bottom:1.2rem;z-index:6;display:flex;flex-direction:column-reverse;flex-wrap:wrap-reverse;gap:.55rem;max-height:72%;pointer-events:none}'
+      + '#skill-dock[hidden]{display:none}'
+      + '#skill-dock button{pointer-events:auto;position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--c);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.2),rgba(10,14,36,.92) 65%);color:#fff;font-size:1.3rem;line-height:1;text-shadow:0 0 8px var(--c);box-shadow:0 0 12px -2px var(--c),inset 0 0 10px rgba(0,0,0,.6);transition:transform .08s;transform:scale(var(--ctrl-scale,1))}'
+      + '#skill-dock button:active{transform:scale(.88)}'
+      + '#skill-dock button i{position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(rgba(2,6,23,.8) var(--cd,0deg),transparent 0);pointer-events:none}'
+      + '#skill-dock button b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:700 9px/1 sans-serif;color:#7dd3fc;background:#0b1026;border-radius:6px;padding:1px 4px}'
+      + 'body.ctrl-left #skill-dock{right:auto;left:.8rem}body.stage-compact #skill-dock,body.photo-mode #skill-dock{display:none}'
+      + '.skill-atk-btn{border:1px solid rgba(251,191,36,.35);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);transition:transform .08s}.skill-atk-btn:active{transform:scale(.96)}';
+    document.head.appendChild(st);
+  }
+
+  /* ---------- gắn vào code cũ ---------- */
+  function hook() {
+    const W = T.World, S = T.Scene3D; if (!W || !S || W._real) return;
+    W._real = 1;
+    const rs = W.respawn; W.respawn = function (m) { const r = rs.apply(this, arguments); try { rebeast(this, m); } catch (e) { /* giữ hình cũ */ } return r; };
+    const mo = W.monsters; W.monsters = function (Sc, dt, t) { try { upgradeTrees(this); } catch (e) { /* giữ cây cũ */ } const r = mo.apply(this, arguments); try { animateMobs(this, t); } catch (e) { /* bỏ qua */ } return r; };
+    const rc = S.rebuildCharacter; S.rebuildCharacter = function () { const r = rc.apply(this, arguments); try { hero(this); } catch (e) { /* giữ hình cũ */ } return r; };
+    try { hero(S); } catch (e) { /* chưa dựng nhân vật */ }
+  }
+  css(); hook(); setInterval(() => { try { hook(); dock(); } catch (e) { /* bỏ qua */ } }, 250);
+})();
+
+</script>
+  <script>
+/* v10: cây lá thật + cỏ, quái có vân da và dáng riêng, nhân vật chi tiết, thêm chiêu. Bọc thêm sau realism.js. */
+(function () {
+  'use strict';
+  const T = window.TuTien, V = window.THREE; if (!T || !V || !T.World || !T.Scene3D) return;
+  const W = T.World, S = T.Scene3D;
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const V3 = (x, y, z) => new V.Vector3(x, y, z);
+
+  /* ----- hoạ tiết vẽ bằng canvas ----- */
+  const tex = (draw, rep) => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new V.CanvasTexture(c); if (rep) { t.wrapS = t.wrapT = V.RepeatWrapping; t.repeat.set(rep, rep); } return t; };
+  const oval = (x, c, px, py, rx, ry, a) => { x.fillStyle = c; x.beginPath(); x.ellipse(px, py, rx, ry, a, 0, 6.3); x.fill(); };
+  const dab = (x, c, n, rx, ry, a) => { for (let i = 0; i < n; i++) oval(x, c, rnd() * 128, rnd() * 128, rx, ry, a == null ? rnd() * 3 : a); };
+  const fill = (x, c) => { x.fillStyle = c; x.fillRect(0, 0, 128, 128); };
+  const leafT = tex(x => { for (let i = 0; i < 95; i++) { const a = rnd() * 6.3, r = Math.sqrt(rnd()) * 52, v = 150 + rnd() * 105 | 0; oval(x, `rgb(${v * 0.85 | 0},${v},${v * 0.7 | 0})`, 64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 11, 5, rnd() * 3); } });
+  const barkT = tex(x => { fill(x, '#b9a58e'); dab(x, '#5b4632', 90, 2, 16, 0); dab(x, '#e3d4bb', 40, 1, 9, 0); }, 1);
+  const furT = tex(x => { fill(x, '#ddd'); dab(x, '#888', 260, 1, 6, 1.3); dab(x, '#fff', 180, 1, 5, 1.3); }, 2);
+  const tigerT = tex(x => { fill(x, '#fff'); for (let i = 0; i < 8; i++) { oval(x, '#1a1008', i * 16 + 4, 30, 3, 30, 0.2); oval(x, '#1a1008', i * 16 + 8, 95, 3, 27, -0.2); } }, 1);
+  const spotT = tex(x => { fill(x, '#fff'); dab(x, '#222', 38, 6, 5); dab(x, '#ccc', 38, 3, 2); }, 1);
+  const scaleT = tex(x => { fill(x, '#eee'); x.strokeStyle = '#555'; x.lineWidth = 2; for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) { x.beginPath(); x.arc(i * 14 + (j % 2) * 7, j * 13, 8, 0, 3.14); x.stroke(); } }, 2);
+
+  /* ----- cây và cỏ ----- */
+  function buf(P, N, U, C, I) { const g = new V.BufferGeometry(); [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]].forEach(a => g.setAttribute(a[0], new V.Float32BufferAttribute(a[1], a[2]))); g.setIndex(I); return g; }
+  function crown(n) {
+    const P = [], N = [], U = [], C = [], I = [], v = V3(), e = new V.Euler();
+    [[0, 2.5, 0, 0.85], [0.75, 2.05, 0.2, 0.6], [-0.7, 2.15, -0.25, 0.62], [0.15, 1.95, -0.75, 0.55], [-0.2, 2, 0.75, 0.55], [0, 3.2, 0, 0.55]].forEach(([cx, cy, cz, R]) => {
+      for (let i = 0; i < n; i++) {
+        const p = V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize().multiplyScalar(R * (0.55 + 0.45 * rnd())).add(V3(cx, cy, cz)), s = R * 0.55, o = P.length / 3;
+        const nm = p.clone().sub(V3(0, 2.2, 0)).normalize(), b = Math.min(1.15, 0.5 + (p.y - 1.5) * 0.28 + rnd() * 0.15);
+        e.set(rnd() * 3, rnd() * 3, rnd() * 3);
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c]) => { v.set(a * s, c * s, 0).applyEuler(e).add(p); P.push(v.x, v.y, v.z); N.push(nm.x, nm.y + 0.3, nm.z); U.push((a + 1) / 2, (c + 1) / 2); C.push(b, b, b * 0.9); });
+        I.push(o, o + 1, o + 2, o, o + 2, o + 3, o + 2, o + 1, o, o + 3, o + 2, o);
+      }
+    });
+    return buf(P, N, U, C, I);
+  }
+  function wood() {
+    const P = [], N = [], U = [], C = [], I = [], up = V3(0, 1, 0);
+    function limb(a, dir, len, r, depth) {
+      const g = new V.CylinderGeometry(r * 0.6, r, len, depth > 1 ? 8 : 5, 1, true);
+      g.translate(0, len / 2, 0); g.applyQuaternion(new V.Quaternion().setFromUnitVectors(up, dir)); g.translate(a.x, a.y, a.z);
+      const o = P.length / 3, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+      for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); U.push(u.getX(i) * 2, u.getY(i) * len * 1.5); C.push(1, 1, 1); }
+      for (const k of g.index.array) I.push(o + k);
+      g.dispose();
+      if (!depth) return;
+      const end = a.clone().addScaledVector(dir, len * 0.92);
+      for (let i = 0; i < 3; i++) { const q = i * 2.1 + depth + rnd(); limb(end, V3(Math.cos(q) * 0.8, 0.75 + rnd() * 0.5, Math.sin(q) * 0.8).add(dir).normalize(), len * 0.62, r * 0.55, depth - 1); }
+    }
+    limb(V3(0, 0, 0), up, 1.35, 0.2, 2);
+    for (let i = 0; i < 5; i++) limb(V3(0, 0.22, 0), V3(Math.cos(i * 1.26), -0.45, Math.sin(i * 1.26)).normalize(), 0.48, 0.09, 0);
+    return buf(P, N, U, C, I);
+  }
+  function grass() {
+    const P = [], N = [], U = [], C = [], I = [];
+    for (let i = 0; i < 9; i++) {
+      const a = rnd() * 6.3, r = rnd() * 0.25, x = Math.cos(a) * r, z = Math.sin(a) * r, o = P.length / 3;
+      P.push(x - 0.03, 0, z, x + 0.03, 0, z, x * 1.8, 0.25 + rnd() * 0.3, z * 1.8);
+      N.push(0, 1, 0, 0, 1, 0, 0, 1, 0); U.push(0, 0, 1, 0, 0, 1); C.push(0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 1.2, 1.2, 1);
+      I.push(o, o + 1, o + 2, o + 2, o + 1, o);
+    }
+    return buf(P, N, U, C, I);
+  }
+  function world() {
+    const sc = W.sc; if (!sc || !sc._real) return;
+    if (!sc._v10) {
+      sc._v10 = 1;
+      const set = (m, g, map, alpha) => { m.geometry.dispose(); m.geometry = g; Object.assign(m.material, { map, vertexColors: true, alphaTest: alpha || 0, needsUpdate: true }); };
+      set(sc.leaf, crown(W._q >= 0.75 ? 16 : 10), leafT, 0.5); set(sc.trunk, wood(), barkT); set(sc.tuft, grass(), null);
+    }
+    // kéo màu theo vùng về gần màu tự nhiên cho hài hoà
+    [[sc.leaf, 0x86b255, 0.6], [sc.tuft, 0x7fa650, 0.55], [sc.trunk, 0x9a7656, 0.8]].forEach(([m, nat, k]) => { const c = m.material.color; if (c.getHex() !== m._h) { c.lerp(new V.Color(nat), k); m._h = c.getHex(); } });
+  }
+
+  /* ----- quái ----- */
+  const L = (c, map) => new V.MeshLambertMaterial({ color: c, map: map || null });
+  function M(g, geo, mat, x, y, z, s, r) { const m = new V.Mesh(geo, mat); m.position.set(x, y, z); if (s) m.scale.set(s[0], s[1], s[2]); if (r) m.rotation.set(r[0], r[1], r[2]); g.add(m); return m; }
+  const SP = r => new V.SphereGeometry(r, 12, 9), CN = (r, h) => new V.ConeGeometry(r, h, 6), CY = (a, b, h) => new V.CylinderGeometry(a, b, h, 8), BX = (x, y, z) => new V.BoxGeometry(x, y, z);
+  const G = () => new V.Group(), eye = new V.MeshBasicMaterial({ color: 0xffc21c });
+  function dragon() {
+    const g = G(), body = L(0x6fc4e0, scaleT), belly = L(0xe8f4f8), horn = L(0xf0e6c8), seg = [];
+    for (let i = 0; i < 16; i++) { const r = 0.24 - i * 0.012, s = G(); M(s, SP(r), body, 0, 0, 0); M(s, SP(r * 0.75), belly, 0, -r * 0.4, 0); M(s, CN(r * 0.3, r), horn, 0, r, 0); s.position.z = 0.45 - i * 0.17; g.add(s); seg.push(s); }
+    const h = G(); g.add(h);
+    M(h, SP(0.22), body, 0, 0, 0, [1, 0.85, 1.15]); M(h, BX(0.24, 0.12, 0.32), body, 0, -0.02, 0.26); M(h, BX(0.2, 0.05, 0.28), belly, 0, -0.15, 0.22);
+    [-1, 1].forEach(k => {
+      M(h, SP(0.045), eye, k * 0.13, 0.07, 0.17); M(h, CN(0.05, 0.45), horn, k * 0.12, 0.28, -0.12, 0, [-0.8, 0, -k * 0.35]);
+      M(h, CY(0.006, 0.012, 0.55), horn, k * 0.2, -0.08, 0.42, 0, [1, 0, -k * 0.9]); M(h, CN(0.03, 0.1), horn, k * 0.07, -0.1, 0.4, 0, [3.14, 0, 0]);
+      [2, 8].forEach(i => { M(seg[i], CY(0.06, 0.04, 0.34), body, k * 0.22, -0.15, 0, 0, [0, 0, k * 0.7]); M(seg[i], CN(0.05, 0.14), horn, k * 0.36, -0.31, 0.05, 0, [2.2, 0, 0]); });
+    });
+    g.userData.anim = t => { seg.forEach((s, i) => { s.position.x = Math.sin(t * 3 - i * 0.55) * 0.18; s.position.y = 0.55 + Math.max(0, 4 - i) * 0.11 + Math.sin(t * 2 - i * 0.5) * 0.05; }); h.position.set(seg[0].position.x, seg[0].position.y + 0.16, 0.72); };
+    return g;
+  }
+  function ape() {
+    const g = G(), fur = L(0x9a4a32, furT), skin = L(0x5a3a30), rock = L(0x77726e), arms = [];
+    M(g, SP(0.34), fur, 0, 0.86, 0, [1.15, 1.1, 0.85]); M(g, SP(0.22), fur, 0, 0.52, -0.04); M(g, SP(0.2), fur, 0, 1.3, 0.12); M(g, SP(0.13), skin, 0, 1.26, 0.25, [1, 1, 0.7]);
+    [-1, 1].forEach(k => {
+      M(g, SP(0.03), eye, k * 0.06, 1.32, 0.34); M(g, SP(0.07), skin, k * 0.21, 1.32, 0.1); M(g, new V.DodecahedronGeometry(0.15), rock, k * 0.36, 1.12, 0);
+      const a = G(); a.position.set(k * 0.42, 1.05, 0); M(a, CY(0.11, 0.08, 0.5), fur, k * 0.05, -0.24, 0.02); M(a, CY(0.085, 0.11, 0.42), fur, k * 0.08, -0.62, 0.1, 0, [-0.4, 0, 0]); M(a, SP(0.13), rock, k * 0.08, -0.84, 0.19); g.add(a); arms.push(a);
+      M(g, CY(0.11, 0.08, 0.42), fur, k * 0.17, 0.26, 0); M(g, BX(0.18, 0.08, 0.28), skin, k * 0.17, 0.04, 0.06);
+    });
+    g.userData.anim = (t, mv) => arms.forEach((a, i) => { a.rotation.x = mv ? Math.sin(t * 7 + i * 3.14) * 0.6 : Math.sin(t * 2 + i) * 0.06; });
+    return g;
+  }
+  function treant() {
+    const g = G(), bk = L(0x8a6a4a, barkT), arms = [], lf = new V.MeshLambertMaterial({ color: 0x7fae4a, map: leafT, alphaTest: 0.5, vertexColors: true });
+    M(g, CY(0.2, 0.32, 1.1), bk, 0, 0.65, 0); M(g, crown(8), lf, 0, 0.5, 0, [0.55, 0.55, 0.55]); M(g, BX(0.2, 0.05, 0.05), L(0x1c100a), 0, 0.72, 0.27);
+    [-1, 1].forEach(k => {
+      M(g, SP(0.05), eye, k * 0.09, 0.95, 0.23); M(g, CN(0.12, 0.45), bk, k * 0.26, 0.12, 0.1, 0, [0, 0, k * 2.6]);
+      const a = G(); a.position.set(k * 0.2, 1, 0); M(a, CY(0.05, 0.1, 0.7), bk, k * 0.28, -0.1, 0, 0, [0, 0, k * 1.15]); [-0.1, 0, 0.1].forEach(z => M(a, CN(0.025, 0.3), bk, k * 0.65, -0.28, z, 0, [z * 3, 0, -k * 2.4])); g.add(a); arms.push(a);
+    });
+    g.userData.anim = t => arms.forEach((a, i) => { a.rotation.z = Math.sin(t * 2 + i * 3) * 0.15; });
+    return g;
+  }
+  function flower() {
+    const g = G(), red = L(0xc8243c), stem = L(0x3f7a3a), head = G();
+    M(g, CY(0.05, 0.12, 0.9), stem, 0, 0.5, 0); head.position.y = 1; g.add(head);
+    for (let i = 0; i < 12; i++) { const p = G(); p.rotation.y = i / 12 * 6.283; M(p, new V.TorusGeometry(0.27, 0.025, 5, 12, 3.5), red, 0, 0, 0.27, 0, [0, 1.57, 0]); M(p, CY(0.005, 0.005, 0.6), red, 0, 0.24, 0.2, 0, [0.75, 0, 0]); head.add(p); }
+    M(head, SP(0.15), L(0x7a1028), 0, 0.03, 0); [-1, 1].forEach(k => M(head, SP(0.03), eye, k * 0.06, 0.07, 0.14));
+    for (let i = 0; i < 5; i++) { const a = i * 1.26; M(g, CN(0.07, 0.7), stem, Math.cos(a) * 0.33, 0.1, Math.sin(a) * 0.33, 0, [Math.sin(a) * 1.35, 0, -Math.cos(a) * 1.35]); }
+    g.userData.anim = t => { head.rotation.y = t * 0.4; head.position.x = Math.sin(t * 1.8) * 0.06; };
+    return g;
+  }
+  function mob(m) {
+    const b = m.beast; if (!b || b.userData.v10) return;
+    const n = String((m.tpl && m.tpl.name) || '').toLowerCase();
+    const make = /long/.test(n) ? dragon : /hầu|vượn/.test(n) ? ape : /thụ yêu|mộc linh/.test(n) ? treant : /hoa yêu/.test(n) ? flower : null;
+    if (make) { m.g.remove(b); W.S.disposeObject3D(b); m.beast = make(); if (m.boss) m.beast.scale.setScalar(1.15); m.g.add(m.beast); }
+    else {
+      const skin = /hổ/.test(n) ? [tigerT, 0xe8862c] : /báo/.test(n) ? [spotT, 0xdfe6ee] : /lang|sói/.test(n) ? [furT, 0x8e96a6] : /xà|mãng/.test(n) ? [scaleT, 0x5c9a52] : null, seen = new Set();
+      b.traverse(o => {
+        const mt = o.material; if (!mt || !mt.isMeshLambertMaterial || seen.has(mt)) return; seen.add(mt);
+        if (skin) { const l = mt.color.getHSL({}).l; mt.color.setHex(skin[1]).multiplyScalar(l < 0.25 ? 0.45 : l > 0.6 ? 1.15 : 1); mt.map = skin[0]; }
+        else if (o.geometry.type === 'SphereGeometry') mt.map = furT;
+        mt.needsUpdate = true;
+      });
+    }
+    m.beast.userData.v10 = 1;
+  }
+
+  /* ----- nhân vật: tóc bạc từng lọn, mắt đỏ, khăn đen ----- */
+  function hero() {
+    const g = S.charGroup; if (!g || g.userData.v10) return; g.userData.v10 = 1;
+    g.children.forEach(o => {
+      if (!o.isMesh) return;
+      const p = o.geometry.parameters || {}, c = o.material.color && o.material.color.getHex();
+      if ((o.geometry.type === 'ConeGeometry' && c === 0xbfc6d4) || c === 0xff2233 || (o.geometry.type === 'BoxGeometry' && p.height === 0.62)) o.visible = false;
+    });
+    const std = (c, r, m, side) => new V.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0, side: side || V.FrontSide });
+    const hairs = [std(0xc3cad6, 0.4, 0.2), std(0x9aa2b2, 0.45, 0.2), std(0xe4e8ef, 0.35, 0.2)];
+    function strand(pts, r, i) {
+      const c = new V.CatmullRomCurve3(pts.map(a => V3(a[0], a[1], a[2]))), geo = new V.TubeGeometry(c, 10, r, 5), p = geo.attributes.position, v = V3();
+      for (let s = 0; s <= 10; s++) { const o = c.getPointAt(s / 10), k = 1 - 0.93 * Math.pow(s / 10, 1.5); for (let j = 0; j <= 5; j++) { const q = s * 6 + j; v.fromBufferAttribute(p, q).sub(o).multiplyScalar(k).add(o); p.setXYZ(q, v.x, v.y, v.z); } }
+      M(g, geo, hairs[i % 3], 0, 0, 0);
+    }
+    for (let i = 0; i < 9; i++) { const x = (i - 4) * 0.042; strand([[x * 0.3, 2.03, -0.02], [x, 2, 0.18], [x * 1.25 + 0.02, 1.9 - (i % 3) * 0.018, 0.23]], 0.032, i); }
+    for (let i = 0; i < 26; i++) { const a = 0.95 + i / 25 * 4.38, x = Math.sin(a), z = Math.cos(a); strand([[x * 0.05, 2.03, z * 0.05], [x * 0.24, 1.9, z * 0.23], [x * 0.27, 1.65, z * 0.26 - 0.03], [x * (0.26 + rnd() * 0.1), 1.2 - rnd() * 0.3, z * 0.25 - 0.1 - rnd() * 0.1]], 0.038, i); }
+    for (let i = 0; i < 10; i++) { const a = rnd() * 6.3; strand([[0, 2.02, 0], [Math.cos(a) * 0.14, 2.1 + rnd() * 0.05, Math.sin(a) * 0.12], [Math.cos(a) * 0.28, 2 + rnd() * 0.1, Math.sin(a) * 0.2 - 0.05]], 0.024, i); }
+    const flat = c => new V.MeshBasicMaterial({ color: c }), white = std(0xf2eef0, 0.4), iris = flat(0xe0162b), ink = flat(0x14070a), glint = flat(0xffffff), skin = std(0xf0cbb0, 0.65);
+    const cloth = std(0x15151d, 0.85), trim = std(0x8a6ad8, 0.35, 0.6), silver = std(0xcfd6e4, 0.3, 0.8);
+    [-1, 1].forEach(s => {
+      const x = s * 0.072;
+      M(g, SP(0.03), white, x, 1.815, 0.184, [1.25, 0.7, 0.5]); M(g, SP(0.018), iris, x, 1.815, 0.2, [1, 1, 0.4]); M(g, SP(0.008), ink, x, 1.815, 0.208); M(g, SP(0.004), glint, x + 0.007, 1.822, 0.216);
+      M(g, BX(0.078, 0.01, 0.012), ink, x, 1.838, 0.205, 0, [0, 0, s * 0.17]); M(g, SP(0.04), skin, s * 0.208, 1.8, 0, [0.5, 1, 0.75]);
+      M(g, SP(0.13), cloth, s * 0.29, 1.5, 0, [1, 0.6, 1.1], [0, 0, -s * 0.35]); M(g, new V.TorusGeometry(0.125, 0.012, 6, 18), silver, s * 0.3, 1.47, 0, 0, [1.57, s * 0.35, 0]);
+      M(g, BX(0.028, 0.46, 0.015), trim, s * 0.08, 1.2, 0.25, 0, [0, 0, -s * 0.2]);
+      const tail = G(), geo = new V.PlaneGeometry(0.14, 0.8, 1, 6); geo.translate(0, -0.4, 0); tail.position.set(s * 0.12, 1.53, -0.25); g.add(tail);
+      M(tail, geo, std(0x1b1b24, 0.95, 0, V.DoubleSide), 0, 0, 0).onBeforeRender = () => { tail.rotation.x = 0.32 + Math.sin(performance.now() / 380 + s) * 0.12; tail.rotation.z = s * 0.12; };
+    });
+    M(g, CN(0.017, 0.055), skin, 0, 1.775, 0.212, 0, [0.35, 0, 0]);
+    M(g, new V.OctahedronGeometry(0.04), new V.MeshStandardMaterial({ color: 0xd61f33, emissive: 0x7a0c18 }), 0, 1.33, 0.29);
+    M(g, new V.TorusGeometry(0.055, 0.009, 6, 16), silver, 0, 1.33, 0.285);
+  }
+
+  /* ----- 6 chiêu mới ----- */
+  const NEW = [['phong_nhan', '風', 'Phong Nhẫn Liên Trảm', 'kim', 16, 1.5, 'wind', 0x9ff5e1], ['dia_liet', '岩', 'Địa Liệt Thạch Thương', 'tho', 28, 1.8, 'spike', 0xc99a5b], ['bang_truy', '冰', 'Hàn Băng Chùy', 'thuy', 34, 1.95, 'rain', 0xa5e8ff], ['thanh_dang', '藤', 'Thanh Đằng Phược', 'moc', 38, 2.05, 'spike', 0x6fbf4a], ['huyet_sat', '血', 'Huyết Đồng Sát', 'hoa', 48, 2.2, 'slash', 0xff2a3d], ['tu_dien', '雷', 'Tử Điện Xuyên Vân', 'kim', 58, 2.3, 'lightning', 0xb57bff]];
+  NEW.forEach(([id, , name, el, mpCost, mult, fx, fxColor]) => { if (!T.DATA.SKILLS.some(k => k.id === id)) T.DATA.SKILLS.push({ id, fx, cat: 'chu_dong', name, mpCost, mult, el, reqArt: null, fxColor, desc: 'Chiêu ' + name + ', dùng được ngay không cần công pháp.' }); });
+  const oldFx = S.skillFx;
+  S.skillFx = function (type, color) {
+    if (type !== 'wind' && type !== 'spike') return oldFx.apply(this, arguments);
+    if (!this.scene) return;
+    const wind = type === 'wind';
+    for (let i = 0; i < (wind ? 6 : 14); i++) {
+      const mesh = new V.Mesh(wind ? new V.TorusGeometry(0.35 + i * 0.09, 0.02, 5, 24, 4) : CN(0.09, 0.5 + rnd() * 0.6), new V.MeshBasicMaterial({ color, transparent: true }));
+      const a = i * 2.4, r = wind ? 0 : 0.5 + rnd();
+      mesh.position.set(this.pos.x + Math.cos(a) * r, wind ? 0.3 + i * 0.25 : 0.2, this.pos.z + Math.sin(a) * r);
+      if (wind) mesh.rotation.set(1.57, 0, a);
+      this.scene.add(mesh); this.fxList.push({ mesh, age: 0, life: 0.7, vy: wind ? 0.5 : 0.8, grow: wind ? 1.2 : 0 });
+    }
+  };
+
+  /* ----- gắn vào game ----- */
+  const oldMon = W.monsters;
+  W.monsters = function () { const r = oldMon.apply(this, arguments); try { world(); (this.mon || []).forEach(mob); } catch (e) { console.warn('v10', e); } return r; };
+  const oldChar = S.rebuildCharacter;
+  S.rebuildCharacter = function () { const r = oldChar.apply(this, arguments); try { hero(); } catch (e) { console.warn('v10', e); } return r; };
+  try { hero(); } catch (e) { console.warn('v10', e); }
+  const st = document.createElement('style'); st.textContent = '#skill-dock button{width:40px;height:40px;font-size:1.1rem}#skill-dock{gap:.5rem}'; document.head.appendChild(st);
+  setInterval(() => NEW.forEach(([id, glyph]) => { const e = document.querySelector('#skill-dock button[data-id="' + id + '"] span'); if (e && e.textContent !== glyph) e.textContent = glyph; }), 300);
+})();
+
+</script>
+  <script>
 window.TuTien = window.TuTien || {};
 
 TuTien.Main = {
