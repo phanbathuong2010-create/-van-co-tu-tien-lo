@@ -1,10 +1,10 @@
-const CACHE = 'vanco-tutien-3d-v25-v15';
+const CACHE = 'vanco-tutien-3d-v26-v16';
 const SHELL = [
   './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
   './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js',
   './planet.js', './world.js', './world_planet.js', './world_fly.js', './world_map.js', './world_events.js', './world_npc.js',
   './cultivation.js', './combat.js', './crafting.js',
-  './render.js', './render_tabs.js', './studio.js', './realism.js', './realism2.js', './ui2.js', './upgrade15.js', './main.js',
+  './render.js', './render_tabs.js', './studio.js', './realism.js', './realism2.js', './ui2.js', './upgrade15.js', './upgrade16.js', './main.js',
   './icon-192.png', './icon-512.png'
 ];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];

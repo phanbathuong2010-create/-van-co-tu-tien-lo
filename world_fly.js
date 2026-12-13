@@ -59,7 +59,7 @@ Object.assign(TuTien.World, {
     this.autoTick(S, dt);
     if (this.gliding && Math.hypot(S.vx || 0, S.vz || 0) < 8) this.gliding = false;
     if (this.fly) { this.drain(dt); this._ft += dt; if (this._ft >= 1) { const n = Math.floor(this._ft), st = s.stats; this._ft -= n; st.flyTime = (st.flyTime || 0) + n; } }
-    const T = this.tierOf(), target = this.fly ? T.alt : 0, rate = Math.abs(target - this.lift) > 120 ? 1.7 : 6;
+    const T = this.tierOf(), target = this.fly ? (this.altSet == null ? T.alt : Math.max(1.5, Math.min(this.altSet, T.alt * 4, 60000))) : 0, rate = Math.abs(target - this.lift) > 120 ? 1.7 : 6;
     this.lift += (target - this.lift) * Math.min(1, dt * rate);
     if (!this.fly && this.lift < 0.03) this.lift = 0;
     const sw = this.sword; if (!sw) return;

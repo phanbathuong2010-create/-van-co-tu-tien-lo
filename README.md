@@ -211,3 +211,12 @@ Giữ nguyên cấu trúc phẳng. File sửa: `index.html`, `style.css`, `rende
 
 ## Bản 1.15.0
 - `upgrade15.js`: trận đồ Bát Quái, phi kiếm và linh khí theo cảnh giới, bảng đột phá, giao diện nổi khối hơn.
+
+
+## Bản v16: lên xuống tự do và Trái Đất hình cầu
+
+- **Lên xuống**: khi đang ngự kiếm, giữ nút ▲ ▼ cạnh nút 導 (hoặc phím R / PageUp để lên, V / PageDown để xuống). Thả tay thì giữ nguyên độ cao. Hạ hết cỡ rồi giữ thêm sẽ hạ cánh. Đổi tầng ngự kiếm (phím G) thì độ cao về mặc định của tầng đó. Trần bay bằng 4 lần độ cao mặc định của tầng (tối đa 60 km). Bay càng thấp càng chậm, bay cao mới nhanh.
+- **Mặt cầu**: mặt đất cong theo bán kính thật 6.371 km (đỉnh điểm hạ d²/2R). Ở độ cao lớn thấy đường chân trời cong xuống. Thêm `?flat=1` vào địa chỉ để tắt nếu máy yếu.
+- **Bảng bay**: hiện vĩ độ, kinh độ, khoảng cách tới chân trời √(2Rh) và chu vi vòng vĩ tuyến (C × cos vĩ độ).
+- Chưa làm: kinh tuyến hội tụ về hai cực trong chuyển động (hiện chỉ hiển thị chu vi vĩ tuyến).
+- File mới: `upgrade16.js` (giữ cấu trúc phẳng).
