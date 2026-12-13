@@ -1,5 +1,6 @@
 window.TuTien = window.TuTien || {};
 
+TuTien.fmtBig = n => { n = +n; if (!isFinite(n)) return '∞'; if (n < 1e7) return Math.round(n).toLocaleString('vi-VN'); const e = Math.floor(Math.log10(n)); return (n / Math.pow(10, e)).toFixed(1).replace(/\.0$/, '') + '×10' + String(e).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); };
 TuTien.UI = {
   subFilters: {
     arts: 'all',
@@ -134,7 +135,7 @@ TuTien.UI = {
 
     const left = Math.max(0, Math.floor(s.maxAge - s.age));
     const low = !s.custom.godMode && left < s.maxAge * 0.12;
-    this._setText('hdr-age', `${Math.floor(s.age)}/${s.maxAge.toLocaleString('vi-VN')} Tuổi${low ? ` · còn ${left} năm` : ''}`);
+    this._setText('hdr-age', `${Math.floor(s.age)}/${TuTien.fmtBig(s.maxAge)} Tuổi${low ? ` · còn ${TuTien.fmtBig(left)} năm` : ''}`);
     this._setClass('hdr-age', low ? 'text-rose-400 font-bold' : 'text-slate-300');
     this._setText('hdr-stones', Math.floor(s.stones).toLocaleString('vi-VN'));
 

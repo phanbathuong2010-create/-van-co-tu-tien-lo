@@ -728,3 +728,9 @@ body.photo-mode .planet-btn, body.photo-mode .fly-hud, body.photo-mode .fly-auto
 .pm-act { flex: 1; padding: 0.5rem 0.4rem; border-radius: 0.6rem; font-size: 0.74rem; font-weight: 700; color: #e2e8f0; background: #334155; border: 1px solid rgba(148, 163, 184, 0.5); }
 .pm-act.go { color: #022c22; background: #34d399; border-color: #6ee7b7; }
 .pm-act:disabled { opacity: 0.4; }
+
+/* v14: thanh dưới 6 cột (tailwind.css build sẵn không có grid-cols-6), tiêu đề không tràn dòng */
+#bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)); }
+#hdr-realm { white-space: nowrap; flex: 0 0 auto; }
+#hdr-age { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#btn-mute { padding: 1px 6px; }

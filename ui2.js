@@ -29,7 +29,8 @@ body.ctrl-left #rail{right:auto;left:16px;align-items:flex-start}
 body.ctrl-left #skill-dock{right:auto;left:56px}
 body.ctrl-left.p-view:not(.stage-compact) #stage-controls{right:auto;left:56px}
 .quick-dock{gap:3px}.qd-btn{height:30px}.qd-btn .qd-lb{font-size:7.5px}
-.qd-btn.qd-enl,.qd-btn.qd-hp,.qd-btn.qd-mp,.qd-btn.qd-demon{flex:0 0 34px}
+.qd-btn.qd-enl,.qd-btn.qd-hp,.qd-btn.qd-mp,.qd-btn.qd-demon{flex:0 0 38px}
+body.p-view #btn-3d-photo{grid-column:1/-1;width:100%!important;height:26px!important}
 .qd-btn.qd-tap,.qd-btn.qd-brk{flex:1.7 1 0;height:34px}.qd-btn.qd-med{flex:1.2 1 0}
 #rail button[data-k=tele]{opacity:.55}
 body.tele-on #rail button[data-k=tele]{opacity:1;border-color:#5eead4;color:#99f6e4;box-shadow:0 0 8px rgba(94,234,212,.55)}

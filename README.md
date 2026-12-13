@@ -203,3 +203,11 @@ Giữ nguyên cấu trúc phẳng. File mới: `realism.js` (bọc lên World v�
 - Treo máy: tu vi tự chảy và ngoại tuyến chỉ còn 1/5 (`IDLE_DIV` trong `stats.js`); Vận Công và phần thưởng sự kiện vẫn dùng tốc độ chủ động `xpActive`.
 - Thanh dưới sửa lưới 7 cột thành 6 cột (hết ô trống); thanh Pháp Quyết nhỏ gọn, Vận Công/Đột Phá/Bế Quan to hơn; nút 傳 sáng lên khi bật Dịch Chuyển Tự Do.
 Giữ nguyên cấu trúc phẳng, không thêm file mới. File sửa: `stats.js`, `cultivation.js`, `world_events.js`, `render_tabs.js`, `index.html`, `ui2.js`, `sw.js`, `package.json`.
+
+### v14
+- Sửa thanh dưới bị xếp dọc (lỗi do v13 dùng `grid-cols-6` không có trong `tailwind.css` build sẵn; nay dùng CSS riêng `#bottom-nav`).
+- Tuổi thọ quá lớn hiện dạng a×10ⁿ, tiêu đề không còn xuống dòng. Nhãn 3D đồng cỡ hơn, mờ khi xa, bị nhân vật che. Nút Chụp gọn trong lưới.
+Giữ nguyên cấu trúc phẳng. File sửa: `index.html`, `style.css`, `render.js`, `world.js`, `ui2.js`, `sw.js`.
+
+## Bản 1.15.0
+- `upgrade15.js`: trận đồ Bát Quái, phi kiếm và linh khí theo cảnh giới, bảng đột phá, giao diện nổi khối hơn.

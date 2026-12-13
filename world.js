@@ -150,10 +150,12 @@ TuTien.World = {
       x.font = 'bold 26px sans-serif'; c.width = Math.max(256, Math.ceil(x.measureText(text).width) + 24); c.height = 64;
       x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.shadowColor = '#000'; x.shadowBlur = 6; x.fillStyle = '#fde68a'; x.fillText(text, c.width / 2, 32);
-      e = this._lc[text] = { map: new THREE.CanvasTexture(c), w: c.width / 160 };
+      e = this._lc[text] = { map: new THREE.CanvasTexture(c), w: c.width / 188 };
     }
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: e.map, transparent: true, depthTest: false, fog: false }));
-    sp.scale.set(e.w, 0.4, 1); sp.renderOrder = 5;
+    const mat = new THREE.SpriteMaterial({ map: e.map, transparent: true, depthTest: true, depthWrite: false, fog: false });
+    const sp = new THREE.Sprite(mat), v = this._lv || (this._lv = new THREE.Vector3());
+    sp.scale.set(e.w, 0.34, 1); sp.renderOrder = 5;
+    sp.onBeforeRender = (r, sc, cam) => { const d = cam.position.distanceTo(v.setFromMatrixPosition(sp.matrixWorld)), k = Math.min(1.3, Math.max(0.7, d / 9)); sp.scale.set(e.w * k, 0.34 * k, 1); mat.opacity = Math.max(0, Math.min(1, (28 - d) / 8)); };
     return sp;
   },
 

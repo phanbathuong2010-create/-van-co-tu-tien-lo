@@ -978,6 +978,12 @@ body.photo-mode .planet-btn, body.photo-mode .fly-hud, body.photo-mode .fly-auto
 .pm-act.go { color: #022c22; background: #34d399; border-color: #6ee7b7; }
 .pm-act:disabled { opacity: 0.4; }
 
+/* v14: thanh dưới 6 cột (tailwind.css build sẵn không có grid-cols-6), tiêu đề không tràn dòng */
+#bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)); }
+#hdr-realm { white-space: nowrap; flex: 0 0 auto; }
+#hdr-age { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#btn-mute { padding: 1px 6px; }
+
 /* Bản một file: vừa khít màn hình điện thoại, tránh tai thỏ */
 :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 html, body { height: 100%; }
@@ -1059,7 +1065,7 @@ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 
     <main id="main-content" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-16 space-y-2.5"></main>
 
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-0.5 grid grid-cols-6 gap-0.5">
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] z-20 bg-[#070a1f]/95 backdrop-blur border-t border-[#2c3a78] px-1 py-0.5 grid gap-0.5">
       <button data-tab="cultivate" class="nav-btn flex flex-col items-center justify-center py-0.5 rounded-lg">
         <span class="han text-sm leading-none">修</span><span class="text-[8.5px] mt-0.5 leading-tight">Tu Luyện</span>
       </button>
@@ -4090,10 +4096,12 @@ TuTien.World = {
       x.font = 'bold 26px sans-serif'; c.width = Math.max(256, Math.ceil(x.measureText(text).width) + 24); c.height = 64;
       x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.shadowColor = '#000'; x.shadowBlur = 6; x.fillStyle = '#fde68a'; x.fillText(text, c.width / 2, 32);
-      e = this._lc[text] = { map: new THREE.CanvasTexture(c), w: c.width / 160 };
+      e = this._lc[text] = { map: new THREE.CanvasTexture(c), w: c.width / 188 };
     }
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: e.map, transparent: true, depthTest: false, fog: false }));
-    sp.scale.set(e.w, 0.4, 1); sp.renderOrder = 5;
+    const mat = new THREE.SpriteMaterial({ map: e.map, transparent: true, depthTest: true, depthWrite: false, fog: false });
+    const sp = new THREE.Sprite(mat), v = this._lv || (this._lv = new THREE.Vector3());
+    sp.scale.set(e.w, 0.34, 1); sp.renderOrder = 5;
+    sp.onBeforeRender = (r, sc, cam) => { const d = cam.position.distanceTo(v.setFromMatrixPosition(sp.matrixWorld)), k = Math.min(1.3, Math.max(0.7, d / 9)); sp.scale.set(e.w * k, 0.34 * k, 1); mat.opacity = Math.max(0, Math.min(1, (28 - d) / 8)); };
     return sp;
   },
 
@@ -6393,7 +6401,7 @@ TuTien.Cultivation = {
         <div class="text-center space-y-2">
           <div class="han text-lg font-bold text-amber-400">${newRealm.name}</div>
           <p class="text-xs text-slate-300">Chân khí lột xác, toàn bộ thuộc tính tăng vọt!</p>
-          <p class="text-[11px] text-emerald-300">Thọ nguyên +${lifeGain.toLocaleString('vi-VN')} năm (tối đa ${s.maxAge.toLocaleString('vi-VN')} tuổi)</p>
+          <p class="text-[11px] text-emerald-300">Thọ nguyên +${TuTien.fmtBig(lifeGain)} năm (tối đa ${TuTien.fmtBig(s.maxAge)} tuổi)</p>
           ${bolts > 0 ? `<p class="text-[11px] text-purple-300">Vượt ${bolts} đạo Thiên Lôi, tổn hao ${totalDmg.toLocaleString('vi-VN')} Sinh lực.</p>` : ''}
           <div class="grid grid-cols-2 gap-2 text-xs bg-[#070c10] p-2.5 rounded-xl border border-slate-700">
             <div>Sinh lực: <b class="text-rose-300">${newStats.maxHp.toLocaleString('vi-VN')}</b></div>
@@ -7435,6 +7443,7 @@ TuTien.Systems = {
   <script>
 window.TuTien = window.TuTien || {};
 
+TuTien.fmtBig = n => { n = +n; if (!isFinite(n)) return '∞'; if (n < 1e7) return Math.round(n).toLocaleString('vi-VN'); const e = Math.floor(Math.log10(n)); return (n / Math.pow(10, e)).toFixed(1).replace(/\.0$/, '') + '×10' + String(e).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); };
 TuTien.UI = {
   subFilters: {
     arts: 'all',
@@ -7569,7 +7578,7 @@ TuTien.UI = {
 
     const left = Math.max(0, Math.floor(s.maxAge - s.age));
     const low = !s.custom.godMode && left < s.maxAge * 0.12;
-    this._setText('hdr-age', `${Math.floor(s.age)}/${s.maxAge.toLocaleString('vi-VN')} Tuổi${low ? ` · còn ${left} năm` : ''}`);
+    this._setText('hdr-age', `${Math.floor(s.age)}/${TuTien.fmtBig(s.maxAge)} Tuổi${low ? ` · còn ${TuTien.fmtBig(left)} năm` : ''}`);
     this._setClass('hdr-age', low ? 'text-rose-400 font-bold' : 'text-slate-300');
     this._setText('hdr-stones', Math.floor(s.stones).toLocaleString('vi-VN'));
 
@@ -9570,7 +9579,8 @@ body.ctrl-left #rail{right:auto;left:16px;align-items:flex-start}
 body.ctrl-left #skill-dock{right:auto;left:56px}
 body.ctrl-left.p-view:not(.stage-compact) #stage-controls{right:auto;left:56px}
 .quick-dock{gap:3px}.qd-btn{height:30px}.qd-btn .qd-lb{font-size:7.5px}
-.qd-btn.qd-enl,.qd-btn.qd-hp,.qd-btn.qd-mp,.qd-btn.qd-demon{flex:0 0 34px}
+.qd-btn.qd-enl,.qd-btn.qd-hp,.qd-btn.qd-mp,.qd-btn.qd-demon{flex:0 0 38px}
+body.p-view #btn-3d-photo{grid-column:1/-1;width:100%!important;height:26px!important}
 .qd-btn.qd-tap,.qd-btn.qd-brk{flex:1.7 1 0;height:34px}.qd-btn.qd-med{flex:1.2 1 0}
 #rail button[data-k=tele]{opacity:.55}
 body.tele-on #rail button[data-k=tele]{opacity:1;border-color:#5eead4;color:#99f6e4;box-shadow:0 0 8px rgba(94,234,212,.55)}
@@ -9676,6 +9686,107 @@ body.ctrl-left .stage-tag,body.ctrl-left .fx4d-bar{left:3.6rem}`;
     return r;
   };
   setInterval(() => { const c = T.State.data && T.State.data.custom; document.body.classList.toggle('tele-on', !!(c && c.freeTeleport)); }, 600);
+})();
+
+</script>
+  <script>
+/* v15: Trận đồ Bát Quái, kiếm trận hộ thể, linh khí tụ đan điền, bảng đột phá, giao diện cao cấp. */
+(function () {
+  'use strict';
+  const T = window.TuTien, V = window.THREE;
+  if (!T || !V || !T.Fx4D || !T.State) return;
+  const F = T.Fx4D, COL = [0x5eead4, 0x60a5fa, 0xc084fc, 0xfbbf24, 0xfb7185], QI = 90;
+  let scene, G, disc, swords, qi, last = null;
+
+  const st = document.createElement('style');
+  st.textContent = `
+.jade-card{background-image:linear-gradient(160deg,rgba(96,165,250,.09),transparent 45%,rgba(251,191,36,.07));box-shadow:inset 0 1px 0 rgba(255,233,166,.18),0 6px 18px rgba(0,0,0,.35)}
+#main-content button,.qd-btn,#modal-actions button{transition:transform .12s,filter .12s}
+#main-content button:active,.qd-btn:active,#modal-actions button:active{transform:scale(.95);filter:brightness(1.25)}
+.stage-3d-wrap{box-shadow:0 0 0 1px rgba(255,201,74,.55),0 0 0 4px #070a1f,0 0 0 5px rgba(255,201,74,.25),0 10px 30px rgba(0,0,0,.55)}
+#hdr-hp-bar,#hdr-mp-bar,#hdr-xp-bar{transition:width .4s;background-image:linear-gradient(180deg,rgba(255,255,255,.45),transparent 60%)}
+#modal-overlay:not(.hidden)>div{animation:v15in .22s ease-out}
+@keyframes v15in{from{opacity:0;transform:scale(.94)}}
+.v15-banner{position:fixed;left:0;right:0;top:28%;z-index:60;pointer-events:none;text-align:center;padding:14px;color:#efe8d4;font-weight:700;background:linear-gradient(90deg,transparent,rgba(5,7,25,.94),transparent);animation:v15b 2.6s both}
+.v15-banner b{display:block;font:700 56px/1.2 serif;color:var(--c);text-shadow:0 0 22px var(--c)}
+@keyframes v15b{0%{opacity:0;transform:scale(1.25)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.v15-banner,#modal-overlay>div{animation:none!important}}`;
+  document.head.appendChild(st);
+
+  const mat = o => new V.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, blending: V.AdditiveBlending, side: V.DoubleSide, fog: false }, o));
+
+  // Trận đồ Tiên Thiên Bát Quái (vạch ghi từ ngoài vào trong)
+  function bagua() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'); g.translate(256, 256); g.strokeStyle = g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    [[248, 5], [232, 2], [150, 3], [92, 2], [80, 6]].forEach(([r, w]) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); });
+    ['111', '110', '010', '100', '000', '001', '101', '011'].forEach((q, i) => {
+      g.save(); g.rotate(i * Math.PI / 4);
+      for (let k = 0; k < 3; k++) {
+        const y = -218 + k * 17;
+        if (q[k] === '1') g.fillRect(-30, y, 60, 9); else { g.fillRect(-30, y, 25, 9); g.fillRect(5, y, 25, 9); }
+      }
+      g.font = '30px serif'; g.fillText('乾巽坎艮坤震離兌'[i], 0, -124);
+      g.restore();
+    });
+    g.font = '100px serif'; g.fillText('道', 0, 4);
+    return new V.CanvasTexture(c);
+  }
+
+  function build(S) {
+    scene = S.scene; G = new V.Group(); G.userData.noShadow = true;
+    disc = new V.Mesh(new V.PlaneGeometry(2.7, 2.7), mat({ map: bagua() }));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.07;
+    const blade = new V.OctahedronGeometry(1, 0), hilt = new V.BoxGeometry(0.11, 0.022, 0.035), grip = new V.BoxGeometry(0.022, 0.1, 0.022);
+    swords = Array.from({ length: 7 }, () => {
+      const s = new V.Group(), m = mat({ opacity: 0.85 }), b = new V.Mesh(blade, m), h = new V.Mesh(hilt, m), p = new V.Mesh(grip, m);
+      b.scale.set(0.03, 0.27, 0.009); h.position.y = 0.2; p.position.y = 0.26; s.add(b, h, p); s.userData.m = m; G.add(s); return s;
+    });
+    const geo = new V.BufferGeometry(); geo.setAttribute('position', new V.BufferAttribute(new Float32Array(QI * 3), 3));
+    qi = new V.Points(geo, new V.PointsMaterial({ size: 0.09, map: F.tex('soft'), transparent: true, depthWrite: false, blending: V.AdditiveBlending }));
+    qi.frustumCulled = false;
+    G.add(disc, qi); scene.add(G);
+  }
+
+  function banner(col) {
+    const R = T.DATA.REALMS[T.State.data.realmIdx] || {}, d = document.createElement('div');
+    d.className = 'v15-banner'; d.style.cssText = '--c:#' + col.toString(16).padStart(6, '0');
+    d.innerHTML = '<b>突破</b><span></span>'; d.lastChild.textContent = 'Đột phá thành công: ' + (R.name || 'cảnh giới mới');
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+  }
+
+  // Màu trận và số phi kiếm (3 đến 7) tăng theo cảnh giới
+  function tick(S, t) {
+    if (scene !== S.scene) build(S);
+    const D = T.State.data, lift = (T.World && T.World.lift) || 0;
+    const tier = Math.max(0, Math.min(4, Math.floor(D.realmIdx * 5 / (T.DATA.REALMS.length || 1)))), col = COL[tier];
+    if (last !== null && D.realmIdx > last) banner(col);
+    last = D.realmIdx;
+    G.visible = !!F.on; G.position.set(S.pos.x, lift, S.pos.z);
+    disc.visible = lift < 1; disc.rotation.z = t * 0.18; disc.material.color.setHex(col);
+    disc.material.opacity = D.isMeditating ? 0.6 + 0.2 * Math.sin(t * 2) : 0.28;
+    const n = 3 + tier;
+    swords.forEach((s, i) => {
+      const a = t * 0.7 + i * 6.283 / n;
+      s.visible = i < n; s.userData.m.color.setHex(col);
+      s.position.set(Math.cos(a) * 1.15, 1.25 + 0.12 * Math.sin(t * 2 + i), Math.sin(a) * 1.15);
+      s.rotation.set(0, -a, 0.16);
+    });
+    qi.visible = !!D.isMeditating; qi.material.color.setHex(col);
+    const P = qi.geometry.attributes.position;
+    for (let i = 0; i < QI; i++) {
+      const p = (t * 0.22 + i / QI) % 1, r = 1.5 * (1 - p) + 0.08, a = i * 2.4 + p * 7;
+      P.setXYZ(i, Math.cos(a) * r, 0.1 + p * 1.1, Math.sin(a) * r);
+    }
+    P.needsUpdate = true;
+  }
+
+  const pre = F.pre;
+  F.pre = function (S) {
+    pre.apply(this, arguments);
+    try { if (T.State.data && S.pos) tick(S, arguments[2]); }
+    catch (e) { console.warn('v15', e); F.pre = pre; }
+  };
 })();
 
 </script>
