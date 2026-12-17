@@ -220,3 +220,15 @@ Giữ nguyên cấu trúc phẳng. File sửa: `index.html`, `style.css`, `rende
 - **Bảng bay**: hiện vĩ độ, kinh độ, khoảng cách tới chân trời √(2Rh) và chu vi vòng vĩ tuyến (C × cos vĩ độ).
 - Chưa làm: kinh tuyến hội tụ về hai cực trong chuyển động (hiện chỉ hiển thị chu vi vĩ tuyến).
 - File mới: `upgrade16.js` (giữ cấu trúc phẳng).
+
+## v17
+- photo.js: nền ảnh thật theo từng vùng, nút "Đổi cảnh", sương mỏng và hình nét hơn.
+
+## v18: đồ hoạ chân thực hơn (file mới: `photo2.js`, `hd18.js`)
+Giữ nguyên cấu trúc phẳng. File mới: `photo2.js` (11 cảnh ảnh thật đã làm nét, kèm toạ độ mặt trời, thác, mặt nước), `hd18.js` (bọc lên `World._applySky`, không sửa code cũ). File sửa: `index.html`, `sw.js`, `package.json`, `README.md`.
+- Ảnh nền có chiều sâu: xoay camera thì ảnh trượt theo (parallax), chuyển cảnh mờ dần; ảnh cũ của v17 vẫn nằm trong vòng "Đổi cảnh".
+- Tia sáng từ mặt trời, sương trôi, hạt phấn, đom đóm (Tiên Trì, Hư Không), cánh hoa vàng (Thôn), lấp lánh mặt nước, hơi nước thác, lá mờ tiền cảnh.
+- Đèn 3D (đèn chính, đèn nền), màu sương và màu nền đất ngả theo màu ảnh để nhân vật và cảnh ăn khớp.
+- Nút "Hiệu ứng: Tắt / Vừa / Cao" cạnh "Đổi cảnh" cho máy yếu (lưu lại lựa chọn). Pin dưới 20% tự giảm hạt.
+- Lỗi ở lớp hiệu ứng sẽ tự tắt và trả về nền ảnh v17, không làm hỏng game.
+- Chưa làm: nước chảy và cỏ hoa 3D thật trong cảnh (hiện là hiệu ứng lớp ảnh).
