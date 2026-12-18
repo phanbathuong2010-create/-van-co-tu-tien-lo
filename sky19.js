@@ -83,7 +83,7 @@ void main(){
   const U = { uSun: { value: Sky.sun }, uMoon: { value: Sky.moon }, uZen: C3(), uHor: C3(), uSunCol: C3(), uAx: { value: new V.Vector3() },
     uT: { value: 0 }, uDip: { value: 0 }, uSp: { value: 0 }, uCov: { value: .4 }, uDk: { value: 0 }, uAng: { value: 0 }, uMA: { value: 0 }, uNight: { value: 0 }, uMoonE: { value: 0 }, uQ: { value: 4 } };
 
-  let dome, S, cov = .45, dk = 0, dead = false, uiT = 0, lastSave = 0, scanAt = -9, mb, btn, L = {}; const lights = [];
+  Sky.U = U; let dome, S, cov = .45, dk = 0, dead = false, uiT = 0, lastSave = 0, scanAt = -9, mb, btn, L = {}; const lights = [];
   const fmt = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h % 1 * 60)).padStart(2, '0');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ utc: st.utc, gd: st.gd, mode: st.mode, on: st.on, t: Date.now() })); } catch (_) {} };
   function paintUi() {

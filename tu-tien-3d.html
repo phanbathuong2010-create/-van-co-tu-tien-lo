@@ -10225,7 +10225,7 @@ void main(){
   const U = { uSun: { value: Sky.sun }, uMoon: { value: Sky.moon }, uZen: C3(), uHor: C3(), uSunCol: C3(), uAx: { value: new V.Vector3() },
     uT: { value: 0 }, uDip: { value: 0 }, uSp: { value: 0 }, uCov: { value: .4 }, uDk: { value: 0 }, uAng: { value: 0 }, uMA: { value: 0 }, uNight: { value: 0 }, uMoonE: { value: 0 }, uQ: { value: 4 } };
 
-  let dome, S, cov = .45, dk = 0, dead = false, uiT = 0, lastSave = 0, scanAt = -9, mb, btn, L = {}; const lights = [];
+  Sky.U = U; let dome, S, cov = .45, dk = 0, dead = false, uiT = 0, lastSave = 0, scanAt = -9, mb, btn, L = {}; const lights = [];
   const fmt = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h % 1 * 60)).padStart(2, '0');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ utc: st.utc, gd: st.gd, mode: st.mode, on: st.on, t: Date.now() })); } catch (_) {} };
   function paintUi() {
@@ -10528,6 +10528,195 @@ void main(){
     chip = document.createElement('button'); chip.className = sw.className; chip.style.cssText = sw.style.cssText; chip.style.marginLeft = '4px'; chip.textContent = 'Sinh hoạt'; chip.onclick = openPanel;
     sw.parentNode.insertBefore(chip, sw.nextSibling);
   }, 600);
+})();
+
+</script>
+  <script>
+/* v21: cảnh 3D thật ở xa. Núi đá tiên cảnh (kiểu Trương Gia Giới), đảo bay có thác nước, đàn tiên hạc.
+   Dùng shader riêng: sáng tối theo mặt trời và mặt trăng, sương theo khoảng cách và theo màu chân trời của bầu trời v19.
+   Chỉ hiện khi trời ở chế độ mô phỏng. Lỗi sẽ tự tắt. */
+(function () {
+  'use strict';
+  const T = window.TuTien, V = window.THREE;
+  if (!T || !V || !T.World || !T.Fx4D || !T.Sky || !T.Sky.U) return;
+  const W = T.World, F = T.Fx4D, Sky = T.Sky, U0 = Sky.U, TAU = 6.2832;
+  const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const mixc = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+  const ROCK = [.42, .38, .34], MOSS = [.2, .38, .15], PINE = [.1, .27, .14], GRASS = [.3, .5, .2];
+
+  const UN = { uSun: { value: Sky.sun }, uMoon: { value: Sky.moon }, uHor: U0.uHor, uZen: U0.uZen, uSunCol: U0.uSunCol, uDay: { value: 1 }, uCam: { value: new V.Vector3() }, uHaze: { value: .011 } };
+  const MAT = new V.ShaderMaterial({
+    uniforms: UN, vertexColors: true, side: V.DoubleSide,
+    vertexShader: 'varying vec3 vC,vN,vW;void main(){vC=color;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `varying vec3 vC,vN,vW;uniform vec3 uSun,uMoon,uHor,uZen,uSunCol,uCam;uniform float uDay,uHaze;
+void main(){vec3 n=normalize(vN);float ds=max(dot(n,uSun),0.),dm=max(dot(n,uMoon),0.);
+vec3 amb=mix(vec3(.09,.12,.22),mix(uZen,uHor,.45)*1.1+.1,uDay);
+vec3 col=vC*(amb+uSunCol*ds*uDay*1.1+vec3(.35,.45,.8)*dm*(1.-uDay)*.3);
+float d=length(vW-uCam),f=clamp(1.-exp(-d*uHaze),0.,.93),m=exp(-max(vW.y+3.,0.)*.09)*.55;
+col=mix(col,uHor*(.88+.12*uDay),clamp(f+m,0.,.95));gl_FragColor=vec4(col,1.);}`
+  });
+  const WFM = new V.ShaderMaterial({
+    uniforms: { uT: { value: 0 }, uDay: UN.uDay }, transparent: true, depthWrite: false, blending: V.AdditiveBlending, side: V.DoubleSide,
+    vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec2 vU;uniform float uT,uDay;void main(){float y=1.-vU.y,s=.5+.5*sin(y*38.-uT*5.+sin(vU.x*9.)*2.),e=smoothstep(0.,.25,vU.x)*smoothstep(1.,.75,vU.x),a=e*(1.-y*.8)*(.3+.4*s);gl_FragColor=vec4(vec3(.8,.92,1.)*(.4+.6*uDay),a);}'
+  });
+
+  function Geo() { return { p: [], n: [], c: [], i: [] }; }
+  function vert(g, x, y, z, nx, ny, nz, c) { const l = Math.hypot(nx, ny, nz) || 1; g.p.push(x, y, z); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0], c[1], c[2]); return g.p.length / 3 - 1; }
+  function cone(g, x, y, z, r, h, c) { // cây thông
+    const b = g.p.length / 3, top = vert(g, x, y + h, z, 0, 1, 0, mixc(c, [.3, .5, .25], .35));
+    for (let s = 0; s < 6; s++) { const a = s / 6 * TAU; vert(g, x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a), .6, Math.sin(a), c); }
+    for (let s = 0; s < 6; s++) g.i.push(top, b + 1 + s, b + 1 + (s + 1) % 6);
+  }
+  function pillar(g, cx, cz, rad, h, y0, R) { // cột đá cao, chân loe, đỉnh phủ rừng
+    const SEG = 18, RING = 14, ph = R() * TAU, b = g.p.length / 3;
+    for (let k = 0; k <= RING; k++) {
+      const t = k / RING, fl = (1 + 1.1 * Math.exp(-t * 7)) * (1 - .28 * t) * (k === RING ? .8 : 1);
+      for (let s = 0; s < SEG; s++) {
+        const a = s / SEG * TAU, r = rad * fl * (1 + .2 * Math.sin(a * 3 + t * 4 + ph) + .12 * Math.sin(a * 7 + t * 9 + ph * 2));
+        let c = ROCK.map(v => v * (.8 + .2 * Math.sin(a * 11 + ph)) * (.75 + .25 * Math.sin(t * 17 + ph)));
+        if (t > .8 || Math.sin(t * 22 + a * 2 + ph) > .78) c = mixc(c, MOSS, t > .8 ? .9 : .5);
+        vert(g, cx + Math.cos(a) * r, y0 + t * h + (k === RING ? .7 * Math.sin(a * 5 + ph) : 0), cz + Math.sin(a) * r, Math.cos(a), k === RING ? 1.6 : .3, Math.sin(a), c);
+      }
+    }
+    for (let k = 0; k < RING; k++) for (let s = 0; s < SEG; s++) { const a = b + k * SEG + s, d = b + k * SEG + (s + 1) % SEG; g.i.push(a, a + SEG, d, d, a + SEG, d + SEG); }
+    const ct = vert(g, cx, y0 + h + .5, cz, 0, 1, 0, GRASS); for (let s = 0; s < SEG; s++) g.i.push(ct, b + RING * SEG + s, b + RING * SEG + (s + 1) % SEG);
+    for (let k = 0, n = 3 + (R() * 4 | 0); k < n; k++) { const a = R() * TAU, d = R() * rad * .55; cone(g, cx + Math.cos(a) * d, y0 + h + .2, cz + Math.sin(a) * d, .7 + R() * .6, 2.2 + R() * 2.4, PINE); }
+  }
+  function island(rad, R) { // đảo bay: mặt cỏ, bụng đá nhọn, cây trên đảo
+    const g = Geo(), N = 16, ph = R() * TAU, rings = [[0, 1, 0], [-rad * .35, .8, 1], [-rad * .75, .45, 1], [-rad * 1.3, 0, 1]];
+    const top = vert(g, 0, .5, 0, 0, 1, 0, mixc(GRASS, [.5, .65, .3], .4));
+    rings.forEach(([y, f, rk], k) => {
+      for (let s = 0; s < N; s++) { const a = s / N * TAU, r = rad * f * (1 + .14 * Math.sin(a * 3 + ph) + .08 * Math.sin(a * 7 + k)) * (k ? 1 + .12 * Math.sin(s * 5 + k * 3) : 1); vert(g, Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(a), k ? -.2 : .5, Math.sin(a), k ? mixc(ROCK, [.3, .24, .2], k / 3) : GRASS.map(v => v * .8)); }
+    });
+    for (let s = 0; s < N; s++) g.i.push(top, 1 + s, 1 + (s + 1) % N);
+    for (let k = 0; k < 3; k++) for (let s = 0; s < N; s++) { const a = 1 + k * N + s, d = 1 + k * N + (s + 1) % N; g.i.push(a, a + N, d, d, a + N, d + N); }
+    const ap = vert(g, 0, rings[3][0] - rad * .3, 0, 0, -1, 0, [.25, .2, .17]); for (let s = 0; s < N; s++) g.i.push(ap, 1 + 3 * N + s, 1 + 3 * N + (s + 1) % N);
+    for (let k = 0; k < 4; k++) { const a = R() * TAU, d = R() * rad * .6; cone(g, Math.cos(a) * d, .5, Math.sin(a) * d, .8 + R() * .5, 2.6 + R() * 2.2, PINE); }
+    return g;
+  }
+  const buf = g => { const b = new V.BufferGeometry(); b.setAttribute('position', new V.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new V.Float32BufferAttribute(g.n, 3)); b.setAttribute('color', new V.Float32BufferAttribute(g.c, 3)); b.setIndex(g.i); return b; };
+
+  let G, isl = [], cr = [], dead = false;
+  function build(sc) {
+    G = new V.Group(); G.frustumCulled = false; isl = []; cr = [];
+    const R = rng(2026), g = Geo();
+    [[12, 68, 85, 14, 30, 2.5, 4], [14, 95, 115, 24, 46, 3.5, 6], [14, 130, 150, 35, 65, 5, 9]].forEach(([n, r0, r1, h0, h1, w0, w1]) => {
+      for (let k = 0; k < n; k++) { const a = (k + .15 + R() * .7) / n * TAU, r = r0 + R() * (r1 - r0); pillar(g, Math.cos(a) * r, Math.sin(a) * r, w0 + R() * (w1 - w0), h0 + R() * (h1 - h0), -6, R); }
+    });
+    const m = new V.Mesh(buf(g), MAT); m.frustumCulled = false; G.add(m);
+    for (let k = 0; k < 5; k++) {
+      const rad = 6 + R() * 5, o = new V.Mesh(buf(island(rad, R)), MAT), a = (k + R() * .6) / 5 * TAU, r = 62 + R() * 48; o.frustumCulled = false;
+      o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.userData.y = 28 + R() * 26; G.add(o); isl.push(o);
+      for (let q = 0; q < 2; q++) { const wf = new V.Mesh(new V.PlaneGeometry(1.2, 20), WFM); wf.position.set(rad * .72, -10, 0); wf.rotation.y = q * 1.5708; wf.frustumCulled = false; o.add(wf); }
+    }
+    for (let k = 0; k < 7; k++) { // tiên hạc
+      const wg = Geo(); vert(wg, 0, 0, 0, 0, 1, 0, [.95, .95, .92]); vert(wg, .3, 0, 2.2, 0, 1, 0, [.12, .12, .14]); vert(wg, -.9, 0, .5, 0, 1, 0, [.9, .9, .88]); wg.i.push(0, 1, 2);
+      const bg = Geo(); vert(bg, 1.3, 0, 0, 0, 1, 0, [.95, .95, .9]); vert(bg, -.7, .12, .12, 0, 1, 0, [.9, .9, .88]); vert(bg, -.7, .12, -.12, 0, 1, 0, [.9, .9, .88]); vert(bg, -.7, -.15, 0, 0, 1, 0, [.85, .85, .82]); bg.i.push(0, 1, 2, 0, 3, 1, 0, 2, 3, 1, 3, 2);
+      const c = new V.Group(), wr = new V.Mesh(buf(wg), MAT), wl = new V.Mesh(buf(wg), MAT); wl.scale.z = -1; c.add(new V.Mesh(buf(bg), MAT), wr, wl);
+      c.children.forEach(x => { x.frustumCulled = false; }); c.userData = { a: R() * TAU, r: 38 + R() * 50, h: 16 + R() * 22, w: (.05 + R() * .05) * (R() < .5 ? 1 : -1), wr, wl, ph: R() * 6 }; G.add(c); cr.push(c);
+    }
+    sc.add(G);
+  }
+  function frame(S1, t) {
+    if (!G || G.parent !== S1.scene) build(S1.scene);
+    const on = Sky.st.on && !W.instance && (W._alt || 0) < .35; G.visible = on; if (!on) return;
+    const cp = S1.camera.position; G.position.set(cp.x, 0, cp.z); G.scale.setScalar(Math.max(.5, Math.min(2, (S1.camera.far || 180) / 180)));
+    UN.uCam.value.copy(cp); UN.uDay.value = Sky.day; WFM.uniforms.uT.value = t;
+    isl.forEach((o, i) => { o.position.y = o.userData.y + Math.sin(t * .35 + i * 2) * 1.2; o.rotation.y = t * .01 * (i % 2 ? 1 : -1); });
+    cr.forEach(c => { const u = c.userData, a = u.a + t * u.w, f = Math.sin(t * 5.5 + u.ph) * .6; c.position.set(Math.cos(a) * u.r, u.h + Math.sin(t * .4 + u.ph) * 3, Math.sin(a) * u.r); c.rotation.y = (u.w > 0 ? -a - Math.PI / 2 : -a + Math.PI / 2); u.wr.rotation.x = -f; u.wl.rotation.x = f; });
+  }
+  const pre = F.pre;
+  F.pre = function (S1, dt, t) {
+    pre.apply(this, arguments);
+    if (dead || S1 !== W.S) return;
+    try { frame(S1, t); } catch (e) { dead = true; console.warn('v21 cảnh 3D', e); if (G) G.visible = false; }
+  };
+})();
+
+</script>
+  <script>
+/* v21: Vạn Cổ Bách Khoa Toàn Thư. 5 chương kiến thức (tu tiên, vũ trụ, thiên nhiên, dưỡng sinh, nhân sinh)
+   và 7 chương dữ liệu tự lấy từ game nên luôn khớp phiên bản. Có tìm kiếm và lưu thành file .txt. */
+(function () {
+  'use strict';
+  const T = window.TuTien; if (!T || !T.UI || !T.DATA) return;
+  const esc = s => T.UI.escapeHtml ? T.UI.escapeHtml(String(s ?? '')) : String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const S = [
+    ['I. Nhập Môn Tu Tiên', [
+      ['Tu tiên là gì', 'Là con đường rèn luyện thân, khí, tâm để kéo dài thọ nguyên và sống hợp với đạo trời. Đạo gia gọi mục tiêu cao nhất là thiên nhân hợp nhất: con người sống thuận theo quy luật tự nhiên.'],
+      ['Tam bảo: Tinh, Khí, Thần', 'Tinh là nền vật chất của cơ thể, khí là năng lượng vận hành, thần là ý thức và tinh thần. Ba giai đoạn kinh điển: luyện tinh hóa khí, luyện khí hóa thần, luyện thần hoàn hư.'],
+      ['Linh khí, kinh mạch, đan điền', 'Linh khí là năng lượng trời đất, người tu hấp thu qua hơi thở, vận chuyển theo kinh mạch và tích ở đan điền. Có ba đan điền: thượng (giữa hai chân mày), trung (giữa ngực), hạ (dưới rốn).'],
+      ['Tọa thiền và hơi thở', 'Ngồi lưng thẳng, thả lỏng vai, thở sâu bằng bụng, chậm và đều, tâm theo hơi thở. Thiền định có thể giúp giảm căng thẳng và tăng tập trung, nên luyện đều mỗi ngày hơn là dồn một lần.'],
+      ['Linh căn và ngộ tính', 'Linh căn quyết định tốc độ hấp thu linh khí, càng thuần thì tu càng nhanh. Ngộ tính, cơ duyên và sự cần cù cũng quan trọng không kém, vì chăm chỉ có thể bù cho tư chất.'],
+      ['Lộ trình cảnh giới', 'Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, rồi Độ Kiếp phi thăng. Mỗi đại cảnh giới là một lần lột xác về thọ nguyên và sức mạnh.'],
+      ['Tâm ma và đột phá', 'Đột phá cần tu vi đủ và tâm vững. Tâm ma là chấp niệm, sợ hãi, tham dục của chính mình; vượt qua bằng cách nhìn thẳng vào nó thay vì chạy trốn.'],
+      ['Thiên kiếp', 'Ở các đại cảnh giới, người tu phải qua lôi kiếp để chứng minh đạo tâm. Chuẩn bị đan dược, pháp bảo, trận pháp và giữ tâm bình thản là chìa khóa.']]],
+    ['II. Vũ Trụ Quan Phương Đông', [
+      ['Âm dương', 'Âm và dương đối lập mà nương nhau: ngày và đêm, nóng và lạnh, động và tĩnh. Cân bằng là khỏe mạnh, thái quá hay bất cập đều sinh bệnh.'],
+      ['Ngũ hành', 'Tương sinh: Kim sinh Thủy, Thủy sinh Mộc, Mộc sinh Hỏa, Hỏa sinh Thổ, Thổ sinh Kim. Tương khắc: Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim.'],
+      ['Bát quái', 'Tám quẻ Càn, Khôn, Chấn, Tốn, Khảm, Ly, Cấn, Đoài tượng trưng trời, đất, sấm, gió, nước, lửa, núi, hồ. Đây là nền tảng của phong thủy và trận pháp.'],
+      ['Thiên can, địa chi', 'Mười thiên can (Giáp, Ất, Bính, Đinh, Mậu, Kỷ, Canh, Tân, Nhâm, Quý) ghép với mười hai địa chi (Tý, Sửu, Dần, Mão, Thìn, Tỵ, Ngọ, Mùi, Thân, Dậu, Tuất, Hợi) thành chu kỳ sáu mươi năm.'],
+      ['Mười hai canh giờ', 'Mỗi canh giờ dài hai giờ hiện đại: Tý 23-1h, Sửu 1-3h, Dần 3-5h, Mão 5-7h, Thìn 7-9h, Tỵ 9-11h, Ngọ 11-13h, Mùi 13-15h, Thân 15-17h, Dậu 17-19h, Tuất 19-21h, Hợi 21-23h.'],
+      ['Hai mươi bốn tiết khí', 'Năm chia 24 tiết khí theo vị trí mặt trời, cách nhau khoảng 15 ngày: Lập Xuân, Xuân Phân, Thanh Minh, Lập Hạ, Hạ Chí, Lập Thu, Thu Phân, Lập Đông, Đông Chí và các tiết khác. Nông dân dựa vào đó gieo trồng, người tu dựa vào đó điều chỉnh ăn ngủ và tu luyện.']]],
+    ['III. Trái Đất Và Thiên Nhiên', [
+      ['Trái Đất', 'Hình cầu, bán kính khoảng 6.371 km, trục nghiêng 23,44° nên có bốn mùa. Quay một vòng mỗi 24 giờ tạo ra ngày đêm. Cứ 15° kinh độ lệch nhau một giờ, đi về phía đông thì mặt trời lên sớm hơn.'],
+      ['Mặt trăng', 'Quay quanh Trái Đất mỗi 29,53 ngày. Mùng một là trăng non, rằm là trăng tròn. Âm lịch dựa trên chu kỳ này nên ngày rằm luôn có trăng tròn.'],
+      ['Mùa và khí hậu', 'Vùng nhiệt đới có mùa mưa và mùa khô, vùng ôn đới có xuân, hạ, thu, đông. Nhiệt độ giảm khoảng 6,5°C mỗi km độ cao trong tầng đối lưu nên đỉnh núi lạnh hơn chân núi.'],
+      ['Thời tiết và cơ thể', 'Trời lạnh làm cơ thể đốt nhiều năng lượng hơn, trời nóng làm mất nước nhanh hơn. Trong game, nhiệt độ ảnh hưởng tốc độ đói và khát của đạo hữu.'],
+      ['Bầu trời trong game', 'Mặt trời, mặt trăng và sao chuyển động theo vĩ độ, kinh độ và ngày trong năm. Nút Ngày đêm chọn Nhanh (một ngày 24 phút), Rất nhanh, Thực (đúng giờ thật) hoặc Dừng.']]],
+    ['IV. Dưỡng Sinh Đời Sống', [
+      ['Ăn uống', 'Ăn đủ chất, vừa no, uống nước đều trong ngày. Người xưa dặn ăn tám phần no, uống trước khi quá khát.'],
+      ['Giấc ngủ', 'Người trưởng thành cần khoảng 7 đến 9 giờ ngủ mỗi đêm. Ngủ đúng giờ giúp phục hồi cơ thể, thiếu ngủ làm giảm trí nhớ, tập trung và sức đề kháng.'],
+      ['Vận động và khí công', 'Đi bộ, giãn cơ, khí công, thái cực quyền giữ khớp mềm và khí huyết thông. Vận động nhẹ mỗi ngày tốt hơn tập dồn.'],
+      ['Tịch cốc', 'Trong truyện, tịch cốc là bỏ ngũ cốc, sống nhờ linh khí. Ngoài đời, nhịn ăn kéo dài gây hại sức khỏe, hãy ăn uống điều độ.'],
+      ['Sinh hoạt trong game', 'Đói, khát, mệt làm giảm tốc độ tu luyện. Từ Trúc Cơ, nhu cầu ăn uống còn 25%; từ Kim Đan còn 5%. Ngủ tám giờ hồi sức và máu. Mở bảng Sinh hoạt để ăn, uống, ngủ.']]],
+    ['V. Nhân Sinh', [
+      ['Sinh, lão, bệnh, tử', 'Là quy luật của mọi người. Chấp nhận điều đó không phải bi quan mà để sống trọn vẹn từng ngày.'],
+      ['Vô thường', 'Không gì giữ nguyên mãi. Vui hay buồn đều qua đi; hiểu vô thường giúp bớt kiêu khi thuận lợi và bớt tuyệt vọng khi khó khăn.'],
+      ['Nhân quả', 'Gieo nhân nào gặt quả nấy. Việc thiện việc ác đều để lại dấu vết trong lòng người và trong đời sống; trong game, nghiệp lực ảnh hưởng đến đột phá.'],
+      ['Ngũ thường', 'Nhân, nghĩa, lễ, trí, tín: thương người, làm điều đúng, biết kính trọng, sáng suốt, giữ lời. Năm đức này là gốc của người quân tử.'],
+      ['Tri túc, tâm bình', 'Biết đủ là giàu. Tham muốn vô hạn sinh ra khổ; giữ lòng bình thản trước được mất là gốc của tâm cảnh vững.'],
+      ['Gia đình và sư môn', 'Cha mẹ, anh em, thầy trò là những mối quan hệ nuôi dưỡng mình nhất. Tu thân trước, rồi tề gia, rồi mới tính việc lớn.'],
+      ['Thời gian và thọ nguyên', 'Thời gian công bằng với mọi người. Thọ nguyên trong game cạn thì Luân Hồi; ngoài đời, hãy dùng thời gian cho điều mình thật sự coi trọng.']]]
+  ];
+  const dyn = () => {
+    const D = T.DATA, A = o => Array.isArray(o) ? o : Object.values(o || {}), rn = i => typeof i === 'number' ? ((D.REALMS[i] || {}).name || '?') : (i || '?'), el = k => (D.ELEMENTS[k] || {}).name || k || '?', fam = {};
+    D.REALMS.forEach(r => { const k = r.name.replace(/\s*(Tầng \d+|Sơ Kỳ|Trung Kỳ|Hậu Kỳ|Chi Cảnh)$/, ''); (fam[k] = fam[k] || []).push(r); });
+    const L = (a, f) => A(a).map(f);
+    return [
+      ['Dữ Liệu · Cảnh Giới', Object.entries(fam).map(([k, a]) => [k, `${a.length} bậc. Thọ nguyên ${a[0].lifespan} đến ${a[a.length - 1].lifespan} năm, khí huyết ${a[0].hp} đến ${a[a.length - 1].hp}, linh lực ${a[0].mp} đến ${a[a.length - 1].mp}.`])],
+      ['Dữ Liệu · Ngũ Hành Và Linh Căn', L(D.ELEMENTS, e => [e.name, `Khắc ${el(e.beats)}, sợ ${el(e.weakTo)}, sinh ${el(e.gen)}.`]).concat(L(D.ROOT_QUALITIES, q => [q.name, `Hệ số tốc độ tu luyện ×${q.mult}.`]))],
+      ['Dữ Liệu · Công Pháp', L(D.ARTS, a => [a.name, `${a.grade}, hệ ${el(a.el)}, cần ${rn(a.minRealm)}. ${a.desc}`])],
+      ['Dữ Liệu · Nơi Tu Luyện', L(D.PLACES, p => [p.name, `Cần ${rn(p.minRealm)}, tốc độ ×${p.mult}. ${p.desc}`])],
+      ['Dữ Liệu · Vật Phẩm', L(D.ITEMS, i => [i.name, `${i.desc} (giá ${i.price} linh thạch)`])],
+      ['Dữ Liệu · Trận Pháp, Linh Thú, Tông Môn', [].concat(L(D.FORMATIONS, f => [f.name, f.desc]), L(D.PETS, p => [p.name, p.desc]), L(D.SECTS, s => [s.name, s.desc]))],
+      ['Dữ Liệu · Bí Cảnh Và Ma Vật', [].concat(L(D.DUNGEONS, d => [d.name, `Khuyến nghị ${rn(d.recRealm)}. ${d.desc}`]), L(D.DEMONS, d => [d.name, d.desc]))]
+    ];
+  };
+  let book = S, ch = 0, q = '';
+  const open = () => { try { book = S.concat(dyn()); } catch (e) { console.warn('v21 sách', e); book = S; } ch = 0; q = ''; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind(); };
+  const rows = () => {
+    const ql = q.trim().toLowerCase(), r = ql ? book.flatMap(c => c[1].filter(e => (e[0] + ' ' + e[1]).toLowerCase().includes(ql)).map(e => [e[0], e[1], c[0]])) : book[ch][1];
+    return r.map(e => `<details style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:5px 0">${esc(e[0])}${e[2] ? ' <span class="text-[10px] text-slate-500">· ' + esc(e[2]) + '</span>' : ''}</summary><p class="text-[12px] text-slate-300" style="padding:2px 0 9px;line-height:1.6">${esc(e[1])}</p></details>`).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
+  };
+  const tabs = () => book.map((c, i) => `<button data-bk="${i}" style="padding:4px 8px;margin:2px;border-radius:6px;font-size:11px;border:1px solid ${i === ch && !q ? '#f59e0b' : '#475569'}">${esc(c[0])}</button>`).join('');
+  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm: nhân quả, Kim Đan, mùa, ngủ..." value="${esc(q)}" style="width:100%;padding:7px 9px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;margin-bottom:6px"><div id="bk-tabs">${tabs()}</div><div id="bk-list" style="max-height:48vh;overflow:auto;margin-top:6px">${rows()}</div><button data-bk="txt" style="margin-top:8px;padding:5px 10px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu cả cuốn thành file .txt</button></div>`;
+  function bind() {
+    const r = document.getElementById('bk-root'); if (!r) return;
+    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { if (b.dataset.bk === 'txt') return save(); ch = +b.dataset.bk; q = ''; document.getElementById('bk-q').value = ''; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); }; });
+    document.getElementById('bk-q').oninput = e => { q = e.target.value; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); };
+  }
+  function save() {
+    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', '']; book.forEach(c => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => o.push('- ' + e[0] + ': ' + e[1])); o.push(''); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o.join('\n')], { type: 'text/plain;charset=utf-8' })); a.download = 'van-co-bach-khoa-toan-thu.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+  const ui = setInterval(() => {
+    const wrap = document.querySelector('#stage-wrap .stage-tag'), sw = wrap && [...wrap.querySelectorAll('button')].find(b => b.textContent === 'Đổi cảnh');
+    if (!sw) return; clearInterval(ui);
+    const b = document.createElement('button'); b.className = sw.className; b.style.cssText = sw.style.cssText; b.style.marginLeft = '4px'; b.textContent = 'Bách khoa'; b.onclick = open; sw.parentNode.insertBefore(b, sw.nextSibling);
+  }, 600);
+  T.Book = { open };
 })();
 
 </script>

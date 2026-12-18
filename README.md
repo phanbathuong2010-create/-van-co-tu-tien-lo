@@ -250,3 +250,9 @@ Giữ nguyên cấu trúc phẳng. File mới: `life20.js`. File sửa: `sky19.j
 - Cơ thể: đói, khát, mệt, nóng lạnh. Thiếu thì giảm hiệu suất tu luyện, kiệt quá thì hao máu (không xuống dưới 10%). Ăn (2 linh thạch), uống, ngủ 8 giờ (tua nhanh thời gian, hồi máu), tự ăn uống. Tọa thiền hồi sức dần. Từ Trúc Cơ tịch cốc (nhu cầu còn 25%), từ Kim Đan còn 5%. Chế độ godMode không bị đói khát.
 - Chi tiết nhỏ: đom đóm bay ban đêm khi trời ấm và khô; tiếng mưa, gió, dế ban đêm, sấm (theo nút tắt tiếng sẵn có và công tắc riêng trong bảng).
 - Chưa làm: NPC đi ngủ và đóng cửa hàng ban đêm, quần áo giữ ấm, động vật ban ngày.
+
+## v21: cảnh 3D thật và Bách Khoa Toàn Thư (file mới: `scenery21.js`, `book21.js`)
+Giữ nguyên cấu trúc phẳng. File mới: `scenery21.js`, `book21.js`. File sửa: `sky19.js` (1 dòng mở dữ liệu màu trời), `index.html`, `sw.js`, `package.json`, `README.md`.
+- Cảnh 3D thật ở xa, có khối và chiều sâu: ba lớp núi đá tiên cảnh kiểu Trương Gia Giới (chân loe, vách đá, đỉnh phủ rừng thông), năm đảo bay có thác nước và đung đưa nhẹ, bảy tiên hạc bay lượn vỗ cánh. Shader riêng: sáng tối theo mặt trời và mặt trăng, sương theo khoảng cách và theo màu chân trời nên khớp bầu trời ngày đêm. Chỉ hiện ở chế độ "Trời: Mô phỏng", ẩn trong hang và khi bay quá cao.
+- Nút "Bách khoa" mở Vạn Cổ Bách Khoa Toàn Thư: 5 chương kiến thức (nhập môn tu tiên, vũ trụ quan phương Đông, Trái Đất và thiên nhiên, dưỡng sinh, nhân sinh) và 7 chương dữ liệu tự lấy từ game (cảnh giới, ngũ hành, công pháp, nơi tu luyện, vật phẩm, trận pháp linh thú tông môn, bí cảnh ma vật). Có ô tìm kiếm và nút lưu cả cuốn thành file .txt.
+- Chưa làm: mặt nước 3D phản chiếu và tường thành, nhà cửa 3D gần người chơi (cần sửa code dựng địa hình).
