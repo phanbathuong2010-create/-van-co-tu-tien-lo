@@ -13,7 +13,7 @@ const PHOTOS={"thon": [{"src": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
   }
   const list = () => PHOTOS[W._place] || PHOTOS.thon;
   const cur = () => list()[(pick[W._place] || 0) % list().length];
-  const old = W._applySky;
+  const old = W._origApplySky = W._applySky;
   W._applySky = function () {
     const S = this.S;
     if (!S || !S.container || this.instance) return old.call(this);

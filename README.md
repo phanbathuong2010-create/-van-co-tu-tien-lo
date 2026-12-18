@@ -232,3 +232,21 @@ Giữ nguyên cấu trúc phẳng. File mới: `photo2.js` (11 cảnh ảnh th�
 - Nút "Hiệu ứng: Tắt / Vừa / Cao" cạnh "Đổi cảnh" cho máy yếu (lưu lại lựa chọn). Pin dưới 20% tự giảm hạt.
 - Lỗi ở lớp hiệu ứng sẽ tự tắt và trả về nền ảnh v17, không làm hỏng game.
 - Chưa làm: nước chảy và cỏ hoa 3D thật trong cảnh (hiện là hiệu ứng lớp ảnh).
+
+## v19: bầu trời mô phỏng Trái Đất, có ngày và đêm (file mới: `sky19.js`)
+Giữ nguyên cấu trúc phẳng. File mới: `sky19.js`. File sửa: `photo.js` (1 dòng, giữ lại hàm trời gốc), `index.html`, `sw.js`, `package.json`, `README.md`.
+- Bầu trời dựng thật trong cảnh 3D (không còn ảnh phẳng): mặt trời, mặt trăng có pha (theo ngày thật), sao và dải ngân hà quay quanh cực theo vĩ độ, mây có sáng tối, núi xa nhiều lớp, bình minh và hoàng hôn.
+- Ngày đêm tự chuyển, không cố định: giờ mặt trời tính theo kinh độ và vĩ độ người chơi trên hành tinh (bay về phía đông thì trời tối sớm hơn). Mùa theo ngày trong năm.
+- Nút "Ngày đêm": Nhanh (1 ngày = 24 phút), Rất nhanh (6 phút), Thực (đúng giờ mặt trời thật), Dừng. Nút "Trời: Mô phỏng / Ảnh"; bấm "Đổi cảnh" thì xem ảnh (ảnh cũng tối dần về đêm). Trạng thái được lưu.
+- Sương, đèn chính (bóng đổ theo mặt trời, ban đêm theo mặt trăng), đèn nền và độ sáng màn hình đổi theo giờ, sương cùng màu chân trời nên hết đường nối giữa đất và trời.
+- Bay cao: chân trời hạ xuống theo độ cao, trời tối dần về màu không gian, sao hiện cả ban ngày, viền khí quyển xanh.
+- Thời tiết (hoa, mưa, tuyết) đổi lượng mây. Hang và bí cảnh giữ nguyên ánh sáng riêng.
+- Lỗi ở lớp này sẽ tự tắt và trả về nền ảnh v18.
+
+## v20: đời sống thật (file mới: `life20.js`)
+Giữ nguyên cấu trúc phẳng. File mới: `life20.js`. File sửa: `sky19.js` (mở thêm vĩ độ, kinh độ, ngày trong năm, tuổi trăng, độ mây), `index.html`, `sw.js`, `package.json`, `README.md`. Bấm nút "Sinh hoạt" cạnh "Đổi cảnh" để mở bảng.
+- Lịch: thứ, ngày dương tại đúng kinh độ người chơi, mùa theo bán cầu (vùng nhiệt đới là mùa mưa, mùa khô), âm lịch ước tính, ngày lễ (Tết, Rằm, Trung Thu, Vu Lan, Đông Chí...) có thông báo và lì xì nhỏ, giờ mặt trời mọc lặn, pha trăng.
+- Khí hậu thật: nhiệt độ theo vĩ độ, mùa, giờ trong ngày, độ cao (giảm 6,5°C mỗi km). Thời tiết tự nhiên theo vùng và mùa: quang, mây, hoa bay, mưa, giông có chớp và sấm, tuyết khi dưới 1,5°C. Chỉnh tay nút thời tiết thì tạm tắt chế độ tự nhiên (bật lại trong bảng).
+- Cơ thể: đói, khát, mệt, nóng lạnh. Thiếu thì giảm hiệu suất tu luyện, kiệt quá thì hao máu (không xuống dưới 10%). Ăn (2 linh thạch), uống, ngủ 8 giờ (tua nhanh thời gian, hồi máu), tự ăn uống. Tọa thiền hồi sức dần. Từ Trúc Cơ tịch cốc (nhu cầu còn 25%), từ Kim Đan còn 5%. Chế độ godMode không bị đói khát.
+- Chi tiết nhỏ: đom đóm bay ban đêm khi trời ấm và khô; tiếng mưa, gió, dế ban đêm, sấm (theo nút tắt tiếng sẵn có và công tắc riêng trong bảng).
+- Chưa làm: NPC đi ngủ và đóng cửa hàng ban đêm, quần áo giữ ấm, động vật ban ngày.
