@@ -10326,212 +10326,6 @@ void main(){
 
 </script>
   <script>
-/* v20: đời sống thật. Lịch dương và âm, mùa, giờ mặt trời mọc lặn, pha trăng, khí hậu theo vĩ độ và độ cao,
-   thời tiết tự nhiên (mưa, tuyết, giông sấm sét), nhu cầu cơ thể (ăn, uống, ngủ, nóng lạnh), tịch cốc theo cảnh giới,
-   đom đóm ban đêm và âm thanh môi trường (mưa, gió, dế, sấm). Lỗi ở lớp này sẽ tự tắt, không làm hỏng game. */
-(function () {
-  'use strict';
-  const T = window.TuTien, V = window.THREE;
-  if (!T || !T.Main || !T.State || !T.Sky || !T.Fx4D || !T.UI) return;
-  const M = T.Main, F = T.Fx4D, Sky = T.Sky, W = T.World, R = Math.random, SYN = 29.530588, D2R = Math.PI / 180;
-  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), pad = n => String(Math.floor(n)).padStart(2, '0');
-  const fmt = h => { h = (h % 24 + 24) % 24; return pad(h) + ':' + pad(h % 1 * 60); };
-  const WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-  const B0 = new Date(); let iTC = -1, iKD = -1, C = { T: 25, kind: 'clear', pr: .2 }, lastSet = null, lastKind = '', stormAt = 0, chip, fade, ff, au, dead = false;
-
-  const lf = () => {
-    const s = T.State.data; if (!s) return null; const o = s.life || (s.life = {});
-    o.food = o.food ?? 80; o.water = o.water ?? 85; o.rest = o.rest ?? 90; o.auto = o.auto ?? true; o.wx = o.wx ?? true; o.snd = o.snd ?? true; return o;
-  };
-  const init = () => { if (iTC < 0) { const f = re => { const i = T.DATA.REALMS.findIndex(r => re.test(r.name)); return i < 0 ? 99 : i; }; iTC = f(/Trúc Cơ/); iKD = f(/Kim Đan/); } };
-  const vn = x => { const i = Math.floor(x), u = x - i, h = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; const w = u * u * (3 - 2 * u); return h(i) * (1 - w) + h(i + 1) * w; };
-
-  // ---------- Lịch ----------
-  function today() { // ngày dương tại vị trí người chơi
-    const m2 = Sky.st.mode === 2, b = m2 ? new Date() : B0, off = Math.floor((Sky.st.utc + (Sky.lon || 0) / 15) / 24);
-    return new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() + (m2 ? 0 : Sky.st.gd) + off));
-  }
-  function lunar(d) { // âm lịch ước tính (chưa tính tháng nhuận)
-    const jd = d.getTime() / 864e5 + 2440587.5 + .5, tet = y => { const j = Date.UTC(y, 0, 21) / 864e5 + 2440587.5; return 2451550.26 + Math.ceil((j - 2451550.26) / SYN) * SYN; };
-    let t = tet(d.getUTCFullYear()); if (jd < t) t = tet(d.getUTCFullYear() - 1);
-    const k = Math.floor((jd - t) / SYN); return [clamp(Math.floor(jd - (t + k * SYN)) + 1, 1, 30), k % 12 + 1];
-  }
-  function fest(d) { // [mã, tên, thưởng linh thạch]
-    const [ld, lm] = lunar(d), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
-    if (ld === 1 && lm === 1) return ['tet', 'Tết Nguyên Đán', 30]; if (ld === 15 && lm === 8) return ['tt', 'Tết Trung Thu', 20];
-    if (ld === 15 && lm === 1) return ['r1', 'Rằm tháng Giêng', 0]; if (ld === 5 && lm === 5) return ['dn', 'Tết Đoan Ngọ', 0];
-    if (ld === 15 && lm === 7) return ['vl', 'Rằm tháng Bảy (Vu Lan)', 0]; if (ld === 23 && lm === 12) return ['ot', 'Ông Táo chầu trời', 0];
-    if (m === 1 && dd === 1) return ['dl', 'Tết Dương Lịch', 10]; if (m === 3 && dd === 20) return ['xp', 'Xuân Phân', 0];
-    if (m === 6 && dd === 21) return ['hc', 'Hạ Chí', 0]; if (m === 9 && dd === 23) return ['tp', 'Thu Phân', 0]; if (m === 12 && dd === 21) return ['dc', 'Đông Chí', 0];
-    return ld === 15 ? ['ram', 'Ngày Rằm', 0] : ld === 1 ? ['m1', 'Mùng Một', 0] : null;
-  }
-  function season() {
-    const lat = Sky.lat || 0;
-    if (Math.abs(lat) < 12) return Math.sin(2 * Math.PI * ((Sky.doy || 1) - 110) / 365.25) * (lat >= 0 ? 1 : -1) > 0 ? 'mùa mưa' : 'mùa khô';
-    return ['đông', 'đông', 'xuân', 'xuân', 'xuân', 'hè', 'hè', 'hè', 'thu', 'thu', 'thu', 'đông'][(today().getUTCMonth() + (lat >= 0 ? 0 : 6)) % 12];
-  }
-  function sunTimes() {
-    const la = (Sky.lat || 0) * D2R, dec = 23.44 * D2R * Math.sin(2 * Math.PI * ((Sky.doy || 1) - 80) / 365.25), c = (Math.sin(-.833 * D2R) - Math.sin(la) * Math.sin(dec)) / (Math.cos(la) * Math.cos(dec));
-    if (c >= 1) return 'đêm địa cực, mặt trời không mọc'; if (c <= -1) return 'ngày địa cực, mặt trời không lặn';
-    const h = Math.acos(c) * 12 / Math.PI; return fmt(12 - h) + ' / ' + fmt(12 + h);
-  }
-
-  // ---------- Khí hậu và thời tiết ----------
-  function clim() {
-    const lat = Sky.lat || 0, al = Math.abs(lat), doy = Sky.doy || 1, km = clamp(W._alt || 0, 0, 1) * 60;
-    const sea = Math.sin(2 * Math.PI * (doy - 110) / 365.25) * (lat >= 0 ? 1 : -1);
-    let Tt = 30 - .005 * lat * lat + .18 * al * sea + 5.5 * Math.cos(2 * Math.PI * (Sky.loc - 15) / 24) - 6.5 * Math.min(km, 11);
-    let pr = al < 10 ? .38 : al < 20 ? .26 : al < 32 ? .14 : al < 55 ? .3 : .18; if (al >= 8 && al < 28) pr += .18 * sea; pr = clamp(pr, .05, .6);
-    const tg = (Sky.st.gd * 24 + Sky.st.utc) / 6, x = clamp((vn(tg + lat * .07) * .6 + vn(tg * 1.7 + (Sky.lon || 0) * .05 + 40) * .4 - .5) * 2.2 + .5, 0, 1);
-    let kind = 'clear';
-    if (km > 12) kind = 'clear';
-    else if (x > 1 - pr) kind = Tt < 1.5 ? 'snow' : (x > 1 - pr * .22 && Tt > 16 ? 'storm' : 'rain');
-    else if (x > .5) kind = 'cloud'; else if (Tt > 11 && Tt < 26 && sea > -.2 && sea < .6 && x < .3) kind = 'petal';
-    if (kind === 'rain' || kind === 'storm') Tt -= 3;
-    return { T: Tt, kind, pr, x };
-  }
-  function applyWx(L) {
-    const k = C.kind, f = k === 'rain' || k === 'storm' ? 'rain' : k === 'snow' ? 'snow' : k === 'petal' ? 'petal' : 'clear';
-    Sky.cb = k === 'cloud' ? .32 : 0;
-    if (lastSet !== null && F.weather !== lastSet && L.wx) { L.wx = false; T.UI.toast('Thời tiết: chuyển sang chỉnh tay.', 'amber'); }
-    if (!L.wx) return;
-    if (F.weather !== f) { F.weather = f; if (F.paint) F.paint(); if ((f === 'rain' || f === 'snow') && lastKind !== f) T.UI.toast(f === 'rain' ? 'Trời bắt đầu mưa.' : 'Tuyết bắt đầu rơi.'); }
-    lastSet = F.weather; lastKind = f;
-  }
-  const LBL = { clear: 'Quang đãng', cloud: 'Có mây', petal: 'Gió nhẹ, hoa bay', rain: 'Mưa', storm: 'Mưa giông', snow: 'Tuyết' };
-
-  // ---------- Cơ thể ----------
-  function mulOf(L, s) {
-    init(); const tc = s.realmIdx >= iKD ? .05 : s.realmIdx >= iTC ? .25 : 1, lo = Math.min(L.food, L.water, L.rest), ex = C.T < -5 || C.T > 40;
-    let m = tc < 1 ? 1 : lo < 10 ? .45 : lo < 25 ? .7 : lo < 45 ? .9 : lo > 75 ? 1.06 : 1; if (ex && tc === 1) m *= .8;
-    return { m, tc, ex, lo };
-  }
-  function eat(L, s, quiet) { s.stones -= 2; L.food = clamp(L.food + 55, 0, 100); if (!quiet) T.State.addLog('Dùng một bữa cơm (-2 linh thạch).', 'good'); }
-  function sec() {
-    const s = T.State.data, L = lf(); if (!s || !L || M.rebirthing) return;
-    C = clim(); applyWx(L);
-    const bt = T.State.activeBattle, fight = !!(bt && !bt.finished), god = !!(s.custom && s.custom.godMode), { m, tc, ex } = mulOf(L, s), act = fight ? 1.5 : 1, med = s.isMeditating ? .6 : 1;
-    if (!god) {
-      L.food = clamp(L.food - 100 / 1500 * med * act * tc * (1 + Math.max(0, 8 - C.T) / 15), 0, 100);
-      L.water = clamp(L.water - 100 / 1100 * med * act * tc * (1 + Math.max(0, C.T - 26) / 12), 0, 100);
-      L.rest = clamp(L.rest - 100 / 1900 * act * (tc < 1 ? .4 : 1) + (s.isMeditating && !fight ? .035 : 0) + (Sky.e < 0 && s.isMeditating ? .015 : 0), 0, 100);
-    }
-    if (L.auto && !fight) { if (L.food < 30 && s.stones >= 2) eat(L, s); if (L.water < 30) { L.water = clamp(L.water + 60, 0, 100); } }
-    const st = T.Stats.getDerived(), cap = st.realm.reqXp;
-    if (m !== 1 && s.xp < cap) s.xp = clamp(s.xp + st.xpPerSec * (m - 1), 0, cap);
-    if (!god && tc === 1 && !fight && (L.food <= 0 || L.water <= 0 || ex)) s.hp = Math.max(st.maxHp * .1, s.hp - st.maxHp * .01);
-    const d = today(), key = d.toISOString().slice(0, 10);
-    if (L.day !== key) { L.day = key; const f = fest(d); if (f && L.fest !== f[0] + d.getUTCFullYear()) { L.fest = f[0] + d.getUTCFullYear(); T.UI.toast('Hôm nay: ' + f[1] + (f[2] ? ', lì xì +' + f[2] + ' linh thạch' : '') + '.', 'amber'); T.State.addLog('Ngày ' + f[1] + '.', 'good'); if (f[2]) s.stones += f[2]; } }
-    if (C.kind === 'storm' && F.on && Date.now() > stormAt) { stormAt = Date.now() + 8000 + R() * 17000; F.flash = 1; setTimeout(() => { F.flash = .5; }, 70); setTimeout(() => { F.flash = 0; }, 170); thunder(.4 + R() * 2.2); }
-    sound(L); paintChip(L, s);
-  }
-
-  // ---------- Âm thanh môi trường ----------
-  function mkAudio(ctx) {
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
-    const out = (type, f) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(); return g; };
-    const o = ctx.createOscillator(), lo = ctx.createOscillator(), lg = ctx.createGain(), am = ctx.createGain(), lvl = ctx.createGain();
-    o.frequency.value = 4300; lo.frequency.value = 8; lg.gain.value = .5; am.gain.value = .5; lvl.gain.value = 0;
-    o.connect(am); am.connect(lvl); lvl.connect(ctx.destination); lo.connect(lg); lg.connect(am.gain); o.start(); lo.start();
-    return { ctx, nb, rain: out('bandpass', 3800), wind: out('lowpass', 420), cri: lvl };
-  }
-  function sound(L) {
-    const ctx = T.Audio && T.Audio.ensure && T.Audio.ensure();
-    if (!ctx) { if (au) ['rain', 'wind', 'cri'].forEach(k => { au[k].gain.value = 0; }); return; }
-    if (!au || au.ctx !== ctx) au = mkAudio(ctx);
-    const q = (W && W.instance) || (W && W._alt > .02) || !L.snd ? 0 : 1, rain = C.kind === 'storm' ? 1 : C.kind === 'rain' ? .6 : 0, night = clamp((-Sky.e - .02) / .12, 0, 1);
-    const set = (g, v) => g.gain.setTargetAtTime(v * q, ctx.currentTime, .8);
-    set(au.rain, rain * .09); set(au.wind, .02 + (C.kind === 'cloud' ? .02 : 0) + rain * .03 + Math.abs(Math.sin(Date.now() / 7000)) * .015); set(au.cri, night * (C.T > 14 && !rain ? .012 : 0));
-  }
-  function thunder(delay) {
-    const ctx = au && au.ctx; if (!ctx || T.State.muted) return;
-    setTimeout(() => {
-      const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), t0 = ctx.currentTime;
-      s.buffer = au.nb; fl.type = 'lowpass'; fl.frequency.value = 220; g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .15); g.gain.exponentialRampToValueAtTime(.001, t0 + 3.2);
-      s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(); s.stop(t0 + 3.3);
-    }, delay * 1000);
-  }
-
-  // ---------- Đom đóm ban đêm ----------
-  function glow(S1, t) {
-    if (!ff || ff.parent !== S1.scene) {
-      const n = 70, g = new V.BufferGeometry(); g.setAttribute('position', new V.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new V.BufferAttribute(new Float32Array(n * 3), 3));
-      ff = new V.Points(g, new V.PointsMaterial({ size: .13, vertexColors: true, transparent: true, depthWrite: false, blending: V.AdditiveBlending }));
-      ff.frustumCulled = false; ff.userData.s = Array.from({ length: n }, () => [R() * 6.283, 1.5 + R() * 5.5, R() * 6.283, .3 + R() * 1.6]); S1.scene.add(ff);
-    }
-    const night = clamp((-Sky.e - .02) / .12, 0, 1), ok = night > 0 && C.T > 9 && C.kind !== 'rain' && C.kind !== 'storm' && C.kind !== 'snow' && !W.instance && !(W._alt > .01) && Math.abs(Sky.lat || 0) < 55;
-    ff.visible = ok; if (!ok) return;
-    const p = S1.pos || { x: 0, y: 0, z: 0 }, P = ff.geometry.attributes.position.array, Cc = ff.geometry.attributes.color.array, s = ff.userData.s;
-    for (let i = 0; i < s.length; i++) {
-      const a = s[i][0] + t * .1 * s[i][3], r = s[i][1], b = Math.pow(Math.max(0, Math.sin(t * s[i][3] * 1.6 + s[i][2])), 3) * night;
-      P[i * 3] = p.x + Math.cos(a) * r; P[i * 3 + 1] = (p.y || 0) + .5 + 1.3 * (Math.sin(t * .5 * s[i][3] + s[i][2]) * .5 + .5); P[i * 3 + 2] = p.z + Math.sin(a) * r;
-      Cc[i * 3] = .84 * b; Cc[i * 3 + 1] = b; Cc[i * 3 + 2] = .48 * b;
-    }
-    ff.geometry.attributes.position.needsUpdate = true; ff.geometry.attributes.color.needsUpdate = true;
-  }
-
-  // ---------- Giao diện ----------
-  function paintChip(L, s) {
-    if (!chip) return; const w = L.food < 25 ? 'đói' : L.water < 25 ? 'khát' : L.rest < 25 ? 'mệt' : '';
-    chip.textContent = Math.round(C.T) + '°C' + (w ? ' · ' + w : ' · Sinh hoạt'); chip.style.color = w ? '#fca5a5' : '';
-  }
-  const bar = (n, v, c) => `<div class="text-[11px] text-slate-300" style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:42px">${n}</span><div style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div><b style="width:26px;text-align:right">${Math.round(v)}</b></div>`;
-  const btn = (a, t) => `<button data-lf="${a}" style="padding:5px 9px;border:1px solid #475569;border-radius:7px;font-size:12px;margin:2px">${t}</button>`;
-  function html() {
-    const L = lf(), s = T.State.data, d = today(), [ld, lm] = lunar(d), f = fest(d), { m, tc, ex } = mulOf(L, s), age = Sky.age || 0, ang = age / SYN * 2 * Math.PI;
-    const ph = ['Trăng non', 'Trăng lưỡi liềm đầu tháng', 'Trăng bán nguyệt đầu tháng', 'Trăng khuyết đầu tháng', 'Trăng tròn', 'Trăng khuyết cuối tháng', 'Trăng bán nguyệt cuối tháng', 'Trăng lưỡi liềm cuối tháng'][Math.round(age / SYN * 8) % 8];
-    const lat = Sky.lat || 0, lon = Sky.lon || 0, on = v => v ? 'bật' : 'tắt';
-    return `<div id="lf-root" class="text-xs text-slate-300 space-y-2">
-      <div><b class="text-amber-300">${WD[d.getUTCDay()]} ${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}</b> · ${fmt(Sky.loc)} giờ mặt trời tại chỗ · ${season()}<br>Âm lịch (ước tính): ngày ${ld} tháng ${lm}${f ? ' · <b class="text-emerald-300">' + f[1] + '</b>' : ''}</div>
-      <div>Mặt trời mọc / lặn: ${sunTimes()}<br>${ph}, sáng ${Math.round((1 - Math.cos(ang)) / 2 * 100)}%<br>Vĩ ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'B' : 'N'}, kinh ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'Đ' : 'T'}</div>
-      <div>${LBL[C.kind]}, <b>${C.T.toFixed(1)}°C</b>${ex ? ' <span class="text-rose-300">(khắc nghiệt)</span>' : ''}</div>
-      <div>${bar('Đói', L.food, '#f59e0b')}${bar('Khát', L.water, '#38bdf8')}${bar('Mệt', L.rest, '#a78bfa')}</div>
-      <div class="text-[11px]">Hiệu suất tu luyện <b class="text-amber-300">×${m.toFixed(2)}</b>${tc < 1 ? '. Đã tịch cốc: ăn uống chỉ còn ' + Math.round(tc * 100) + '% nhu cầu, không còn bị đói khát hành hạ.' : '. Đói khát quá mức sẽ giảm tu vi và hao máu, cảnh giới Trúc Cơ trở lên được tịch cốc.'}</div>
-      <div>${btn('eat', 'Ăn (-2 linh thạch)')}${btn('drink', 'Uống nước')}${btn('sleep', 'Ngủ 8 giờ')}</div>
-      <div>${btn('auto', 'Tự ăn uống: ' + on(L.auto))}${btn('wx', 'Thời tiết tự nhiên: ' + on(L.wx))}${btn('snd', 'Âm thanh môi trường: ' + on(L.snd))}</div></div>`;
-  }
-  function bind() { document.querySelectorAll('#lf-root [data-lf]').forEach(b => { b.onclick = () => act(b.dataset.lf); }); }
-  function refresh() { const r = document.getElementById('lf-root'); if (r) { r.outerHTML = html(); bind(); } }
-  function act(a) {
-    const s = T.State.data, L = lf(), U = T.UI;
-    if (a === 'eat') { if ((s.stones || 0) < 2) return U.toast('Không đủ linh thạch để ăn.', 'amber'); eat(L, s, true); }
-    else if (a === 'drink') L.water = clamp(L.water + 60, 0, 100);
-    else if (a === 'sleep') return sleep();
-    else if (a === 'auto') L.auto = !L.auto; else if (a === 'wx') { L.wx = !L.wx; lastSet = null; } else if (a === 'snd') L.snd = !L.snd;
-    T.State.markDirty(); if (U.updateHUD) U.updateHUD(); refresh();
-  }
-  function sleep() {
-    const L = lf(), s = T.State.data;
-    if (Sky.st.mode === 2) return T.UI.toast('Đang ở giờ Thực. Đổi nút Ngày đêm sang Nhanh để ngủ qua đêm.', 'amber');
-    if (!fade) { fade = document.createElement('div'); fade.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;transition:opacity .8s;pointer-events:none;z-index:99999'; document.body.appendChild(fade); }
-    fade.style.opacity = 1;
-    setTimeout(() => {
-      Sky.st.utc += 8; L.rest = clamp(L.rest + 85, 0, 100); L.food = clamp(L.food - 14, 0, 100); L.water = clamp(L.water - 18, 0, 100);
-      const st = T.Stats.getDerived(); s.hp = Math.min(st.maxHp, s.hp + st.maxHp * .3);
-      T.State.addLog('Ngủ một giấc tám giờ, tỉnh dậy sảng khoái.', 'good'); T.State.markDirty(); refresh();
-    }, 900);
-    setTimeout(() => { fade.style.opacity = 0; }, 1500);
-  }
-  function openPanel() { lf(); T.UI.openModal('Sinh Hoạt · Đời Sống Thật', html(), []); bind(); }
-
-  const tick0 = M.tick;
-  M.tick = function () { tick0.apply(this, arguments); if (dead) return; try { sec(); } catch (e) { dead = true; console.warn('v20', e); } };
-  const pre = F.pre;
-  F.pre = function (S1, dt, t) {
-    pre.apply(this, arguments);
-    if (dead || S1 !== W.S) return;
-    try { glow(S1, t); } catch (e) { dead = true; console.warn('v20', e); if (ff) ff.visible = false; }
-  };
-  const ui = setInterval(() => {
-    const wrap = document.querySelector('#stage-wrap .stage-tag'), sw = wrap && [...wrap.querySelectorAll('button')].find(b => b.textContent === 'Đổi cảnh');
-    if (!sw) return; clearInterval(ui);
-    chip = document.createElement('button'); chip.className = sw.className; chip.style.cssText = sw.style.cssText; chip.style.marginLeft = '4px'; chip.textContent = 'Sinh hoạt'; chip.onclick = openPanel;
-    sw.parentNode.insertBefore(chip, sw.nextSibling);
-  }, 600);
-})();
-
-</script>
-  <script>
 /* v21: cảnh 3D thật ở xa. Núi đá tiên cảnh (kiểu Trương Gia Giới), đảo bay có thác nước, đàn tiên hạc.
    Dùng shader riêng: sáng tối theo mặt trời và mặt trăng, sương theo khoảng cách và theo màu chân trời của bầu trời v19.
    Chỉ hiện khi trời ở chế độ mô phỏng. Lỗi sẽ tự tắt. */
@@ -10674,7 +10468,7 @@ col=mix(col,uHor*(.88+.12*uDay),clamp(f+m,0.,.95));gl_FragColor=vec4(col,1.);}`
     ['V. Nhân Sinh', [
       ['Sinh, lão, bệnh, tử', 'Là quy luật của mọi người. Chấp nhận điều đó không phải bi quan mà để sống trọn vẹn từng ngày.'],
       ['Vô thường', 'Không gì giữ nguyên mãi. Vui hay buồn đều qua đi; hiểu vô thường giúp bớt kiêu khi thuận lợi và bớt tuyệt vọng khi khó khăn.'],
-      ['Nhân quả', 'Gieo nhân nào gặt quả nấy. Việc thiện việc ác đều để lại dấu vết trong lòng người và trong đời sống; trong game, nghiệp lực ảnh hưởng đến đột phá.'],
+      ['Nhân quả', 'Gieo nhân nào gặt quả nấy. Việc thiện việc ác đều để lại dấu vết trong lòng người và trong đời sống; trong game, Tâm ma tích lũy từ thất bại làm giảm cơ hội đột phá, còn bố thí và thiền giúp giảm Tâm ma.'],
       ['Ngũ thường', 'Nhân, nghĩa, lễ, trí, tín: thương người, làm điều đúng, biết kính trọng, sáng suốt, giữ lời. Năm đức này là gốc của người quân tử.'],
       ['Tri túc, tâm bình', 'Biết đủ là giàu. Tham muốn vô hạn sinh ra khổ; giữ lòng bình thản trước được mất là gốc của tâm cảnh vững.'],
       ['Gia đình và sư môn', 'Cha mẹ, anh em, thầy trò là những mối quan hệ nuôi dưỡng mình nhất. Tu thân trước, rồi tề gia, rồi mới tính việc lớn.'],
@@ -10695,20 +10489,24 @@ col=mix(col,uHor*(.88+.12*uDay),clamp(f+m,0.,.95));gl_FragColor=vec4(col,1.);}`
     ];
   };
   let book = S, ch = 0, q = '';
-  const open = () => { try { book = S.concat(dyn()); } catch (e) { console.warn('v21 sách', e); book = S; } ch = 0; q = ''; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind(); };
+  const open = () => { try { book = S.concat(T.Book.extra, dyn(), T.Book.live ? (() => { try { return T.Book.live(); } catch (e) { console.warn('v22 kiểm chứng', e); return []; } })() : []); } catch (e) { console.warn('v21 sách', e); book = S.concat(T.Book.extra); } ch = 0; q = ''; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind(); };
+  const actBtns = (t, c) => (T.Book.acts ? T.Book.acts(t, c) : []).map((a, i) => `<button data-act="${i}" data-t="${esc(t)}" data-c="${esc(c)}" style="margin:2px 4px 8px 0;padding:4px 9px;border:1px solid #10b981;border-radius:7px;font-size:11px;color:#6ee7b7">${esc(a.label)}</button>`).join('');
+  const TAGS = { KH: ['Khoa học', '#34d399'], TT: ['Truyền thống', '#fbbf24'], TL: ['Triết lý', '#a78bfa'], HC: ['Hư cấu, game', '#f472b6'] }, CTAG = ['TT', 'TT', 'KH', 'KH', 'TL'];
   const rows = () => {
-    const ql = q.trim().toLowerCase(), r = ql ? book.flatMap(c => c[1].filter(e => (e[0] + ' ' + e[1]).toLowerCase().includes(ql)).map(e => [e[0], e[1], c[0]])) : book[ch][1];
-    return r.map(e => `<details style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:5px 0">${esc(e[0])}${e[2] ? ' <span class="text-[10px] text-slate-500">· ' + esc(e[2]) + '</span>' : ''}</summary><p class="text-[12px] text-slate-300" style="padding:2px 0 9px;line-height:1.6">${esc(e[1])}</p></details>`).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
+    const ql = q.trim().toLowerCase(), X = T.Book.ext, items = [];
+    book.forEach((c, i) => { if (ql || i === ch) c[1].forEach(e => { const x = X[e[0]] || {}; if (!ql || (e[0] + ' ' + e[1] + ' ' + (x.p || '') + ' ' + (x.h || '')).toLowerCase().includes(ql)) items.push([e, c[0], x.k || (/^Dữ Liệu/.test(c[0]) ? 'HC' : CTAG[i] || 'KH'), x]); }); });
+    return items.map(([e, cn, k, x]) => `<details style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:5px 0">${esc(e[0])} <span style="font-size:10px;color:${TAGS[k][1]}">[${TAGS[k][0]}]</span>${ql ? ' <span class="text-[10px] text-slate-500">· ' + esc(cn) + '</span>' : ''}</summary><p class="text-[12px] text-slate-300" style="padding:2px 0 6px;line-height:1.6">${esc(e[1])}</p>${x.p ? `<p class="text-[12px] text-slate-300" style="padding:0 0 6px;line-height:1.6"><b class="text-emerald-300">Chứng minh, cơ sở:</b> ${esc(x.p)}</p>` : ''}${x.h ? `<p class="text-[12px] text-slate-300" style="padding:0 0 9px;line-height:1.6"><b class="text-sky-300">Cách làm khoa học:</b> ${esc(x.h)}</p>` : ''}${actBtns(e[0], cn)}</details>`).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
   };
   const tabs = () => book.map((c, i) => `<button data-bk="${i}" style="padding:4px 8px;margin:2px;border-radius:6px;font-size:11px;border:1px solid ${i === ch && !q ? '#f59e0b' : '#475569'}">${esc(c[0])}</button>`).join('');
-  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm: nhân quả, Kim Đan, mùa, ngủ..." value="${esc(q)}" style="width:100%;padding:7px 9px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;margin-bottom:6px"><div id="bk-tabs">${tabs()}</div><div id="bk-list" style="max-height:48vh;overflow:auto;margin-top:6px">${rows()}</div><button data-bk="txt" style="margin-top:8px;padding:5px 10px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu cả cuốn thành file .txt</button></div>`;
+  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm: nhân quả, Kim Đan, mùa, ngủ..." value="${esc(q)}" style="width:100%;padding:7px 9px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;margin-bottom:6px"><div id="bk-tabs">${tabs()}</div><div id="bk-list" style="max-height:48vh;overflow:auto;margin-top:6px">${rows()}</div><button data-bk="txt" style="margin-top:8px;padding:5px 10px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu cả cuốn thành file .txt</button> <button data-bk="lab" style="margin-top:8px;padding:5px 10px;border:1px solid #10b981;border-radius:7px;font-size:12px;color:#6ee7b7">Phòng Thực Hành</button></div>`;
   function bind() {
     const r = document.getElementById('bk-root'); if (!r) return;
-    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { if (b.dataset.bk === 'txt') return save(); ch = +b.dataset.bk; q = ''; document.getElementById('bk-q').value = ''; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); }; });
+    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { if (b.dataset.bk === 'txt') return save(); if (b.dataset.bk === 'lab') return T.Lab && T.Lab.go('tho'); ch = +b.dataset.bk; q = ''; document.getElementById('bk-q').value = ''; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); }; });
+    r.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { const a = ((T.Book.acts && T.Book.acts(b.dataset.t, b.dataset.c)) || [])[+b.dataset.act]; if (a) a.run(); }; });
     document.getElementById('bk-q').oninput = e => { q = e.target.value; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); };
   }
   function save() {
-    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', '']; book.forEach(c => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => o.push('- ' + e[0] + ': ' + e[1])); o.push(''); });
+    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', '']; book.forEach(c => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => { const x = T.Book.ext[e[0]] || {}; o.push('- ' + e[0] + ': ' + e[1]); if (x.p) o.push('  Chứng minh, cơ sở: ' + x.p); if (x.h) o.push('  Cách làm khoa học: ' + x.h); }); o.push(''); });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o.join('\n')], { type: 'text/plain;charset=utf-8' })); a.download = 'van-co-bach-khoa-toan-thu.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   }
   const ui = setInterval(() => {
@@ -10716,7 +10514,56 @@ col=mix(col,uHor*(.88+.12*uDay),clamp(f+m,0.,.95));gl_FragColor=vec4(col,1.);}`
     if (!sw) return; clearInterval(ui);
     const b = document.createElement('button'); b.className = sw.className; b.style.cssText = sw.style.cssText; b.style.marginLeft = '4px'; b.textContent = 'Bách khoa'; b.onclick = open; sw.parentNode.insertBefore(b, sw.nextSibling);
   }, 600);
-  T.Book = { open };
+  T.Book = { open, ext: {}, extra: [], live: null, acts: null };
+})();
+
+</script>
+  <script>
+/* v22: lớp chứng minh và cách làm khoa học cho Vạn Cổ Bách Khoa Toàn Thư.
+   Mỗi mục có nhãn mức chứng cứ (Khoa học, Truyền thống, Triết lý, Hư cấu), phần "Chứng minh, cơ sở" (công thức, ví dụ tính, nguồn)
+   và "Cách làm khoa học" (quy trình tự kiểm chứng). Thêm chương VI về phương pháp và chương kiểm chứng dữ liệu game bằng mã. */
+(function () {
+  'use strict';
+  const T = window.TuTien; if (!T || !T.Book || !T.Book.ext) return;
+  const X = T.Book.ext, add = (t, k, p, h) => { X[t] = { k, p, h }; };
+
+  add('Tu tiên là gì', 'TT', 'Thuật ngữ gắn với Đạo giáo cổ Trung Hoa, như Bão Phác Tử của Cát Hồng (thế kỷ 4). Khoa học chưa xác nhận việc trường sinh bất tử: tuổi thọ dài nhất được ghi nhận là 122 năm (Jeanne Calment, mất năm 1997). Nên coi phần sống thọ bất tử là hư cấu, còn rèn thân tâm là phần có giá trị thật.', 'Đặt mục tiêu đo được: ngủ đủ 7 giờ, thiền 10 phút, đi bộ 150 phút mỗi tuần. Theo dõi 4 tuần, đánh giá bằng số liệu thay vì cảm giác.');
+  add('Linh khí, kinh mạch, đan điền', 'TT', 'Khoa học hiện đại chưa phát hiện linh khí, kinh mạch hay đan điền như cấu trúc vật lý. Các tổng quan về châm cứu cho thấy tác dụng giảm đau mạn tính nhỏ, và phần do giả dược vẫn còn tranh luận. Vì vậy đây là mô hình truyền thống, chưa phải kết luận khoa học.', 'Đừng tin hay bác bỏ vội. Chọn một chỉ số đo được (nhịp tim lúc nghỉ, độ căng thẳng 1 đến 10, giấc ngủ), luyện cùng một bài mỗi ngày trong 4 tuần, ghi số trước và sau rồi so sánh.');
+  add('Tọa thiền và hơi thở', 'KH', 'Phân tích gộp của Goyal và cộng sự (JAMA Internal Medicine, 2014) trên 47 thử nghiệm: thiền chánh niệm giảm lo âu, trầm cảm và đau ở mức nhỏ đến vừa. Thở chậm khoảng 6 nhịp mỗi phút làm tăng biến thiên nhịp tim nhờ cộng hưởng phản xạ áp suất (Lehrer và Gevirtz, 2014).', 'Ngồi thẳng, mắt nhắm, hít 5 giây rồi thở ra 5 giây (6 nhịp mỗi phút) trong 10 phút mỗi ngày. Khi tâm lang thang, nhẹ nhàng đưa về hơi thở. Đo nhịp tim lúc nghỉ mỗi sáng, so sánh sau 4 tuần. Người có bệnh tim phổi nên hỏi bác sĩ trước.');
+  add('Tâm ma và đột phá', 'KH', 'Né tránh nỗi sợ làm nỗi sợ kéo dài; đối diện từng bước (phơi nhiễm tăng dần) là nền của liệu pháp nhận thức hành vi cho rối loạn lo âu, hiệu quả đã được xác nhận qua nhiều thử nghiệm.', 'Viết ra nỗi sợ, chấm 0 đến 10, chia thành các bước nhỏ, làm bước điểm thấp nhất trước và lặp lại đến khi điểm lo giảm. Nếu nỗi sợ ảnh hưởng sinh hoạt nhiều tuần, hãy gặp chuyên gia tâm lý.');
+  add('Ngũ hành', 'TT', 'Đây là mô hình cổ, không phải định luật vật lý, nhưng có cấu trúc toán học chặt: xếp Mộc, Hỏa, Thổ, Kim, Thủy thành vòng 0 đến 4. Tương sinh là i → i+1, tương khắc là i → i+2 (mod 5). Mỗi hành sinh một hành, khắc một hành, được một hành sinh và bị một hành khắc: tổng 10 mũi tên. Chương Kiểm Chứng Dữ Liệu Game tự kiểm bảng của game theo quy tắc này.', 'Dùng như ngôn ngữ phân loại, không dùng để chẩn đoán bệnh. Muốn kiểm một khẳng định kiểu ngũ hành, hãy đặt dự đoán cụ thể có thể sai, thu số liệu, rồi xem dự đoán đúng nhiều hơn ngẫu nhiên không.');
+  add('Thiên can, địa chi', 'TT', 'Chu kỳ 60 là bội chung nhỏ nhất của 10 và 12. Với năm dương lịch Y: can = Y mod 10 (0 Canh, 1 Tân, 2 Nhâm, 3 Quý, 4 Giáp, 5 Ất, 6 Bính, 7 Đinh, 8 Mậu, 9 Kỷ); chi = Y mod 12 (0 Thân, 1 Dậu, 2 Tuất, 3 Hợi, 4 Tý, 5 Sửu, 6 Dần, 7 Mão, 8 Thìn, 9 Tỵ, 10 Ngọ, 11 Mùi). Năm 2026: 2026 mod 10 = 6 là Bính, 2026 mod 12 = 10 là Ngọ, nên là Bính Ngọ.', 'Tự kiểm: năm 2000 mod 10 = 0 là Canh, mod 12 = 8 là Thìn, đúng Canh Thìn. Năm âm lịch bắt đầu từ Tết nên đầu tháng 1 dương lịch vẫn thuộc năm âm lịch trước.');
+  add('Mười hai canh giờ', 'TT', 'Quy tắc đổi giờ: chỉ số chi = ⌊(giờ + 1) / 2⌋ mod 12, với Tý = 0. Ví dụ 23 giờ: ⌊24/2⌋ = 12, mod 12 = 0 là Tý. 11 giờ: ⌊12/2⌋ = 6 là Ngọ, đúng giữa trưa.', 'Lấy giờ cộng 1, chia 2, bỏ phần lẻ, lấy dư cho 12, rồi đếm theo chuỗi Tý, Sửu, Dần, Mão, Thìn, Tỵ, Ngọ, Mùi, Thân, Dậu, Tuất, Hợi.');
+  add('Hai mươi bốn tiết khí', 'KH', 'Mỗi tiết khí ứng với kinh độ hoàng đạo của Mặt Trời tăng thêm 15° (360° / 24): Xuân Phân 0°, Thanh Minh 15°, Hạ Chí 90°, Thu Phân 180°, Đông Chí 270°. Trái Đất đi nhanh hơn khi gần Mặt Trời (đầu tháng 1) nên các tiết khí không đều nhau hoàn toàn, cách nhau khoảng 14,7 đến 15,7 ngày.', 'Cắm gậy 1 m, ghi độ dài bóng giữa trưa mỗi tuần. Ở bán cầu bắc ngoài vùng nhiệt đới, bóng ngắn nhất vào hạ chí, dài nhất vào đông chí. Vẽ đồ thị một năm sẽ thấy đường hình sin chu kỳ 365 ngày.');
+  add('Trái Đất', 'KH', 'Eratosthenes (khoảng 240 trước Công nguyên): ở Syene giữa trưa hạ chí mặt trời đứng bóng; cùng lúc ở Alexandria bóng gậy lệch 7,2°, bằng 1/50 vòng tròn. Hai nơi cách nhau khoảng 5.000 stadia nên chu vi ≈ 5.000 × 50 = 250.000 stadia, khoảng 39.000 km (thực tế 40.075 km). Bán kính R = C / 2π ≈ 6.300 km.', 'Cắm gậy 1 m thẳng đứng ở hai nơi cách nhau theo hướng nam bắc ít nhất vài trăm km, cùng đo bóng vào giữa trưa. Góc mặt trời α = arctan(1 / bóng). Hiệu hai góc là góc ở tâm Trái Đất; chu vi = khoảng cách × 360° / hiệu góc.');
+  add('Mặt trăng', 'KH', 'Trăng đi hết một vòng so với các vì sao trong 27,32 ngày, nhưng Trái Đất cũng đi quanh Mặt Trời nên pha trăng lặp lại sau S với 1/S = 1/27,32 − 1/365,26 = 0,03387. Suy ra S ≈ 29,53 ngày.', 'Quan sát trăng cùng giờ mỗi tối trong 30 ngày, ghi phần sáng. Hai ngày trăng tròn liên tiếp cách nhau 29 đến 30 ngày. Trăng non mọc cùng mặt trời, trăng tròn mọc lúc mặt trời lặn.');
+  add('Mùa và khí hậu', 'KH', 'Trục nghiêng 23,44° làm xích vĩ mặt trời δ dao động từ −23,44° đến +23,44°. Độ cao mặt trời giữa trưa h = 90° − |φ − δ|. Ở 21°B: hạ chí h = 90° − |21 − 23,44| = 87,6°; đông chí h = 90° − |21 + 23,44| = 45,6°. Độ dài ngày: cos H₀ = −tanφ·tanδ, cho ngày dài khoảng 13,3 giờ ở hạ chí và 10,7 giờ ở đông chí. Nhiệt độ giảm 9,8°C/km với không khí khô (g/c_p), trung bình khí quyển khoảng 6,5°C/km vì hơi nước tỏa nhiệt.', 'Đo độ cao mặt trời giữa trưa bằng gậy 1 m: α = arctan(1 / bóng). Bóng 0,384 m cho α ≈ 69°, tức vĩ độ ≈ 21° nếu đúng xuân phân hoặc thu phân. Ngày khác dùng φ = 90° − α + δ, tra δ theo ngày.');
+  add('Bầu trời trong game', 'KH', 'Vị trí mặt trời tính bằng công thức thiên văn chuẩn: sin(độ cao) = sinφ·sinδ + cosφ·cosδ·cosH, với H = (giờ mặt trời − 12) × 15°; giờ mặt trời địa phương = giờ UTC + kinh độ / 15. Pha trăng tính từ chu kỳ 29,53 ngày tính từ lần trăng non ngày 6/1/2000.', 'Đặt Ngày đêm là Thực, so giờ mặt trời mọc, lặn trong bảng Sinh hoạt với một ứng dụng thời tiết cho cùng vĩ độ và kinh độ. Sai số vài phút đến khoảng 16 phút là bình thường vì game bỏ qua phương trình thời gian.');
+  add('Ăn uống', 'KH', 'Năng lượng nghỉ ước tính theo Mifflin–St Jeor (1990): BMR = 10 × kg + 6,25 × cm − 5 × tuổi + 5 (nam) hoặc − 161 (nữ). Ví dụ nam 25 tuổi, 65 kg, 170 cm: 650 + 1.062,5 − 125 + 5 = 1.592,5 kcal mỗi ngày chưa tính vận động. EFSA (2010): tổng nước nên đạt khoảng 2,0 lít (nữ) và 2,5 lít (nam) mỗi ngày, kể cả nước trong thức ăn.', 'Nhân BMR với hệ số hoạt động (ít vận động 1,2; vừa 1,55) để ra nhu cầu mỗi ngày. Uống theo khát, nước tiểu vàng nhạt là đủ nước. Ghi bữa ăn 7 ngày để biết mình thực sự ăn gì rồi mới điều chỉnh.');
+  add('Giấc ngủ', 'KH', 'Đồng thuận của Hiệp hội Y học Giấc ngủ Hoa Kỳ và Hiệp hội Nghiên cứu Giấc ngủ (Watson, 2015): người trưởng thành nên ngủ từ 7 giờ trở lên mỗi đêm; thường xuyên ngủ ít hơn liên quan đến tăng nguy cơ béo phì, tiểu đường, tăng huyết áp, bệnh tim và trầm cảm.', 'Ghi nhật ký giấc ngủ 14 ngày: giờ ngủ, giờ dậy, số lần thức giấc, độ tỉnh táo sáng hôm sau (1 đến 10). Giữ giờ dậy cố định, tránh caffeine sau trưa và màn hình sáng trước khi ngủ, phòng tối và mát. Mỗi lần chỉ đổi một thứ rồi so trung bình.');
+  add('Vận động và khí công', 'KH', 'WHO (2020): người trưởng thành nên vận động cường độ vừa 150 đến 300 phút mỗi tuần, cộng tăng cơ ít nhất 2 buổi. Tổng quan Cochrane (2019) cho thấy thái cực quyền có thể giảm tỉ lệ té ngã ở người cao tuổi.', 'Chia 150 phút thành 5 buổi đi bộ nhanh 30 phút (nói được nhưng không hát được là cường độ vừa). Thêm 2 buổi hít đất, squat hoặc giãn cơ. Ghi số phút mỗi tuần, tăng dần không quá 10% mỗi tuần.');
+  add('Tịch cốc', 'KH', 'Nhịn ăn kéo dài làm cơ thể phân giải cơ và rối loạn điện giải; ăn lại đột ngột sau đói lâu có thể gây hội chứng tái nuôi dưỡng nguy hiểm, được ghi nhận từ các nghiên cứu về nạn đói thời Thế chiến thứ hai. Không có bằng chứng người sống lâu dài chỉ bằng không khí hay linh khí.', 'Muốn thử nhịn ăn gián đoạn, hãy hỏi bác sĩ, bắt đầu bằng khung ăn 8 giờ, vẫn uống đủ nước, dừng ngay nếu chóng mặt, ngất hoặc tim đập loạn. Trẻ em, thai phụ và người bệnh chuyển hóa không nên tự thử.');
+  add('Nhân quả', 'TL', 'Tác động nhỏ lặp lại tích lũy theo hàm mũ: tiến bộ 1% mỗi ngày trong 365 ngày cho 1,01^365 ≈ 37,8 lần, thụt lùi 1% mỗi ngày cho 0,99^365 ≈ 0,026 lần. Trong lý thuyết trò chơi, chiến lược đáp lễ (Axelrod, 1984) thắng bền vững khi mọi người gặp nhau nhiều lần, nên thiện chí thường có hồi đáp.', 'Chọn một thói quen nhỏ (đọc 10 phút, đi bộ 15 phút), đánh dấu mỗi ngày làm được trên lịch, mục tiêu là chuỗi không đứt. Sau 30 ngày đếm số ngày đã làm để thấy hạt giống đã gieo.');
+  add('Tri túc, tâm bình', 'TL', 'Hiện tượng thích nghi khoái lạc (Brickman và Campbell, 1971): niềm vui từ của cải mới nhanh chóng trở về mức nền, nên đuổi theo thêm nhiều khó mang lại hài lòng lâu dài. Các thử nghiệm về lòng biết ơn cho thấy viết ra điều biết ơn có thể nâng nhẹ cảm giác hạnh phúc.', 'Mỗi tối viết 3 điều đáng biết ơn trong 2 tuần, chấm mức hài lòng 1 đến 10 trước và sau. Đặt trước "mức đủ" cho thu nhập, giờ làm, đồ đạc để quyết định không bị cuốn theo so sánh.');
+  add('Thời gian và thọ nguyên', 'HC', 'Thọ nguyên 120 năm ở Luyện Khí và tăng theo cảnh giới là hư cấu của game. Ngoài đời, Li và cộng sự (Circulation, 2018): người giữ cả năm yếu tố lối sống lành mạnh có tuổi thọ ở tuổi 50 cao hơn khoảng 12 đến 14 năm (nghiên cứu quan sát, chưa chứng minh nhân quả hoàn toàn).', 'Năm yếu tố: không hút thuốc, BMI 18,5 đến 24,9, vận động vừa từ 30 phút mỗi ngày, rượu ở mức thấp hoặc không, ăn uống chất lượng. Chọn yếu tố yếu nhất và cải thiện trong 30 ngày.');
+
+  T.Book.extra.push(['VI. Phương Pháp Khoa Học', [
+    ['Vòng lặp khoa học', 'Quan sát, đặt giả thuyết có thể sai, dự đoán, làm thí nghiệm có đối chứng, rồi sửa. Theo Popper (1934), một giả thuyết chỉ đáng tin khi nó có thể bị bác bỏ và đã vượt qua kiểm tra. Câu "việc gì xảy ra cũng là do đạo" không thể sai nên không kiểm chứng được.'],
+    ['Các bậc chứng cứ', 'Từ mạnh đến yếu: tổng quan hệ thống và phân tích gộp; thử nghiệm ngẫu nhiên có đối chứng; nghiên cứu đoàn hệ; ca bệnh; ý kiến chuyên gia; giai thoại. Câu chuyện "tôi thử thấy khỏe" thuộc bậc thấp nhất vì có giả dược, thiên kiến và trùng hợp.'],
+    ['Nhãn trong sách này', 'Khoa học: có bằng chứng kiểm chứng được. Truyền thống: kinh nghiệm văn hóa, chưa kiểm chứng đầy đủ. Triết lý: giá trị sống, không đo bằng thí nghiệm. Hư cấu: do game đặt ra. Linh khí, đan điền, kinh mạch, cảnh giới và thọ nguyên trên 120 năm thuộc Truyền thống hoặc Hư cấu.'],
+    ['Thí nghiệm trên chính mình (N=1)', 'Cách làm: (1) chọn một chỉ số đo được; (2) đo 7 ngày nền; (3) chỉ đổi một biến trong 14 đến 28 ngày; (4) ghi mỗi ngày cùng giờ; (5) so trung bình trước và sau; (6) nếu được, đổi qua lại hai giai đoạn để loại trùng hợp. Kết quả chỉ nói về bản thân bạn, không phải mọi người.'],
+    ['Giới hạn và an toàn', 'Sách là kiến thức tham khảo, không thay thế bác sĩ. Đau ngực, khó thở, ngất, triệu chứng nặng kéo dài hoặc ý nghĩ tự làm hại bản thân cần được trợ giúp y tế ngay.']]]);
+
+  T.Book.live = () => { // chương kiểm chứng bằng mã, tính trực tiếp từ dữ liệu game
+    const D = T.DATA, ord = ['moc', 'hoa', 'tho', 'kim', 'thuy'], el = D.ELEMENTS, bad = [], Rm = D.REALMS, n = Rm.length;
+    ord.forEach((k, i) => { const e = el[k]; if (!e || e.gen !== ord[(i + 1) % 5] || e.beats !== ord[(i + 2) % 5] || e.weakTo !== ord[(i + 3) % 5]) bad.push((e && e.name) || k); });
+    const inc = f => Rm.every((r, i) => !i || r[f] > Rm[i - 1][f]), gm = f => Math.pow(Rm[n - 1][f] / Rm[0][f], 1 / (n - 1));
+    const hz = h => (Math.sqrt(2 * 6371000 * h) / 1000).toFixed(1).replace('.', ',');
+    return [['Kiểm Chứng Dữ Liệu Game', [
+      ['Ngũ hành trong game', `Quy tắc: sinh i → i+1, khắc i → i+2 (vòng Mộc, Hỏa, Thổ, Kim, Thủy). Kết quả: ${5 - bad.length}/5 hành khớp${bad.length ? ', lệch ở: ' + bad.join(', ') : ', mọi quan hệ sinh, khắc, bị khắc đều đúng quy tắc'}.`],
+      ['Cảnh giới tăng dần', `${n} bậc. Tu vi cần: ${inc('reqXp') ? 'tăng đều' : 'không đều'}; thọ nguyên: ${inc('lifespan') ? 'tăng đều' : 'có bậc đi ngang'}; khí huyết: ${inc('hp') ? 'tăng đều' : 'không đều'}. Tu vi cần tăng trung bình ×${gm('reqXp').toFixed(2)} mỗi bậc, từ ${Rm[0].reqXp} lên ${Rm[n - 1].reqXp}.`],
+      ['Công thức chân trời', `d ≈ √(2·R·h) với R = 6.371 km. Mắt cao 1,7 m thấy xa ${hz(1.7)} km; đứng ở 100 m thấy ${hz(100)} km; bay lên 60 km thấy ${hz(60000)} km. Vì vậy khi bay cao, chân trời hạ xuống và cong dần.`]]]];
+  };
 })();
 
 </script>
@@ -10999,6 +10846,421 @@ if (document.readyState === 'loading') {
 } else {
   TuTien.Main.init();
 }
+
+</script>
+  <script>
+/* v20: đời sống thật. Lịch dương và âm, mùa, giờ mặt trời mọc lặn, pha trăng, khí hậu theo vĩ độ và độ cao,
+   thời tiết tự nhiên (mưa, tuyết, giông sấm sét), nhu cầu cơ thể (ăn, uống, ngủ, nóng lạnh), tịch cốc theo cảnh giới,
+   đom đóm ban đêm và âm thanh môi trường (mưa, gió, dế, sấm). Lỗi ở lớp này sẽ tự tắt, không làm hỏng game. */
+(function () {
+  'use strict';
+  const T = window.TuTien, V = window.THREE;
+  if (!T || !T.Main || !T.State || !T.Sky || !T.Fx4D || !T.UI) return;
+  const M = T.Main, F = T.Fx4D, Sky = T.Sky, W = T.World, R = Math.random, SYN = 29.530588, D2R = Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), pad = n => String(Math.floor(n)).padStart(2, '0');
+  const fmt = h => { h = (h % 24 + 24) % 24; return pad(h) + ':' + pad(h % 1 * 60); };
+  const WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const B0 = new Date(); let iTC = -1, iKD = -1, C = { T: 25, kind: 'clear', pr: .2 }, lastSet = null, lastKind = '', stormAt = 0, chip, fade, ff, au, dead = false;
+
+  const lf = () => {
+    const s = T.State.data; if (!s) return null; const o = s.life || (s.life = {});
+    o.food = o.food ?? 80; o.water = o.water ?? 85; o.rest = o.rest ?? 90; o.auto = o.auto ?? true; o.wx = o.wx ?? true; o.snd = o.snd ?? true; return o;
+  };
+  const init = () => { if (iTC < 0) { const f = re => { const i = T.DATA.REALMS.findIndex(r => re.test(r.name)); return i < 0 ? 99 : i; }; iTC = f(/Trúc Cơ/); iKD = f(/Kim Đan/); } };
+  const vn = x => { const i = Math.floor(x), u = x - i, h = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; const w = u * u * (3 - 2 * u); return h(i) * (1 - w) + h(i + 1) * w; };
+
+  // ---------- Lịch ----------
+  function today() { // ngày dương tại vị trí người chơi
+    const m2 = Sky.st.mode === 2, b = m2 ? new Date() : B0, off = Math.floor((Sky.st.utc + (Sky.lon || 0) / 15) / 24);
+    return new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() + (m2 ? 0 : Sky.st.gd) + off));
+  }
+  function lunar(d) { // âm lịch ước tính (chưa tính tháng nhuận)
+    const jd = d.getTime() / 864e5 + 2440587.5 + .5, tet = y => { const j = Date.UTC(y, 0, 21) / 864e5 + 2440587.5; return 2451550.26 + Math.ceil((j - 2451550.26) / SYN) * SYN; };
+    let t = tet(d.getUTCFullYear()); if (jd < t) t = tet(d.getUTCFullYear() - 1);
+    const k = Math.floor((jd - t) / SYN); return [clamp(Math.floor(jd - (t + k * SYN)) + 1, 1, 30), k % 12 + 1];
+  }
+  function fest(d) { // [mã, tên, thưởng linh thạch]
+    const [ld, lm] = lunar(d), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    if (ld === 1 && lm === 1) return ['tet', 'Tết Nguyên Đán', 30]; if (ld === 15 && lm === 8) return ['tt', 'Tết Trung Thu', 20];
+    if (ld === 15 && lm === 1) return ['r1', 'Rằm tháng Giêng', 0]; if (ld === 5 && lm === 5) return ['dn', 'Tết Đoan Ngọ', 0];
+    if (ld === 15 && lm === 7) return ['vl', 'Rằm tháng Bảy (Vu Lan)', 0]; if (ld === 23 && lm === 12) return ['ot', 'Ông Táo chầu trời', 0];
+    if (m === 1 && dd === 1) return ['dl', 'Tết Dương Lịch', 10]; if (m === 3 && dd === 20) return ['xp', 'Xuân Phân', 0];
+    if (m === 6 && dd === 21) return ['hc', 'Hạ Chí', 0]; if (m === 9 && dd === 23) return ['tp', 'Thu Phân', 0]; if (m === 12 && dd === 21) return ['dc', 'Đông Chí', 0];
+    return ld === 15 ? ['ram', 'Ngày Rằm', 0] : ld === 1 ? ['m1', 'Mùng Một', 0] : null;
+  }
+  function season() {
+    const lat = Sky.lat || 0;
+    if (Math.abs(lat) < 12) return Math.sin(2 * Math.PI * ((Sky.doy || 1) - 110) / 365.25) * (lat >= 0 ? 1 : -1) > 0 ? 'mùa mưa' : 'mùa khô';
+    return ['đông', 'đông', 'xuân', 'xuân', 'xuân', 'hè', 'hè', 'hè', 'thu', 'thu', 'thu', 'đông'][(today().getUTCMonth() + (lat >= 0 ? 0 : 6)) % 12];
+  }
+  function sunTimes() {
+    const la = (Sky.lat || 0) * D2R, dec = 23.44 * D2R * Math.sin(2 * Math.PI * ((Sky.doy || 1) - 80) / 365.25), c = (Math.sin(-.833 * D2R) - Math.sin(la) * Math.sin(dec)) / (Math.cos(la) * Math.cos(dec));
+    if (c >= 1) return 'đêm địa cực, mặt trời không mọc'; if (c <= -1) return 'ngày địa cực, mặt trời không lặn';
+    const h = Math.acos(c) * 12 / Math.PI; return fmt(12 - h) + ' / ' + fmt(12 + h);
+  }
+
+  // ---------- Khí hậu và thời tiết ----------
+  function clim() {
+    const lat = Sky.lat || 0, al = Math.abs(lat), doy = Sky.doy || 1, km = clamp(W._alt || 0, 0, 1) * 60;
+    const sea = Math.sin(2 * Math.PI * (doy - 110) / 365.25) * (lat >= 0 ? 1 : -1);
+    let Tt = 27 - .0068 * lat * lat + .18 * al * sea + 5.5 * Math.cos(2 * Math.PI * (Sky.loc - 15) / 24) - 6.5 * Math.min(km, 11);
+    let pr = al < 10 ? .38 : al < 20 ? .26 : al < 32 ? .14 : al < 55 ? .3 : .18; if (al >= 8 && al < 28) pr += .18 * sea; pr = clamp(pr, .05, .6);
+    const tg = (Sky.st.gd * 24 + Sky.st.utc) / 6, x = clamp((vn(tg + lat * .07) * .6 + vn(tg * 1.7 + (Sky.lon || 0) * .05 + 40) * .4 - .5) * 2.2 + .5, 0, 1);
+    let kind = 'clear';
+    if (km > 12) kind = 'clear';
+    else if (x > 1 - pr) kind = Tt < 1.5 ? 'snow' : (x > 1 - pr * .22 && Tt > 16 ? 'storm' : 'rain');
+    else if (x > .5) kind = 'cloud'; else if (Tt > 11 && Tt < 26 && sea > -.2 && sea < .6 && x < .3) kind = 'petal';
+    if (kind === 'rain' || kind === 'storm') Tt -= 3;
+    return { T: Tt, kind, pr, x };
+  }
+  function applyWx(L) {
+    const k = C.kind, f = k === 'rain' || k === 'storm' ? 'rain' : k === 'snow' ? 'snow' : k === 'petal' ? 'petal' : 'clear';
+    Sky.cb = k === 'cloud' ? .32 : 0;
+    if (lastSet !== null && F.weather !== lastSet && L.wx) { L.wx = false; T.UI.toast('Thời tiết: chuyển sang chỉnh tay.', 'amber'); }
+    if (!L.wx) return;
+    if (F.weather !== f) { F.weather = f; if (F.paint) F.paint(); if ((f === 'rain' || f === 'snow') && lastKind !== f) T.UI.toast(f === 'rain' ? 'Trời bắt đầu mưa.' : 'Tuyết bắt đầu rơi.'); }
+    lastSet = F.weather; lastKind = f;
+  }
+  const LBL = { clear: 'Quang đãng', cloud: 'Có mây', petal: 'Gió nhẹ, hoa bay', rain: 'Mưa', storm: 'Mưa giông', snow: 'Tuyết' };
+
+  // ---------- Cơ thể ----------
+  function mulOf(L, s) {
+    init(); const tc = s.realmIdx >= iKD ? .05 : s.realmIdx >= iTC ? .25 : 1, lo = Math.min(L.food, L.water, L.rest), ex = C.T < -5 || C.T > 40;
+    let m = tc < 1 ? 1 : lo < 10 ? .45 : lo < 25 ? .7 : lo < 45 ? .9 : lo > 75 ? 1.06 : 1; if (ex && tc === 1) m *= .8;
+    return { m, tc, ex, lo };
+  }
+  function eat(L, s, quiet) { s.stones -= 2; L.food = clamp(L.food + 55, 0, 100); if (!quiet) T.State.addLog('Dùng một bữa cơm (-2 linh thạch).', 'good'); }
+  function sec() {
+    const s = T.State.data, L = lf(); if (!s || !L || M.rebirthing) return;
+    C = clim(); applyWx(L);
+    const bt = T.State.activeBattle, fight = !!(bt && !bt.finished), god = !!(s.custom && s.custom.godMode), { m, tc, ex } = mulOf(L, s), act = fight ? 1.5 : 1, med = s.isMeditating ? .6 : 1;
+    if (!god) {
+      L.food = clamp(L.food - 100 / 1500 * med * act * tc * (1 + Math.max(0, 8 - C.T) / 15), 0, 100);
+      L.water = clamp(L.water - 100 / 1100 * med * act * tc * (1 + Math.max(0, C.T - 26) / 12), 0, 100);
+      L.rest = clamp(L.rest - 100 / 1900 * act * (tc < 1 ? .4 : 1) + (s.isMeditating && !fight ? .035 : 0) + (Sky.e < 0 && s.isMeditating ? .015 : 0), 0, 100);
+    }
+    if (L.auto && !fight) { if (L.food < 30 && s.stones >= 2) eat(L, s); if (L.water < 30) { L.water = clamp(L.water + 60, 0, 100); } }
+    const st = T.Stats.getDerived(), cap = st.realm.reqXp;
+    if (m !== 1 && s.xp < cap) s.xp = clamp(s.xp + st.xpPerSec * (m - 1), 0, cap);
+    if (!god && tc === 1 && !fight && (L.food <= 0 || L.water <= 0 || ex)) s.hp = Math.max(st.maxHp * .1, s.hp - st.maxHp * .01);
+    const d = today(), key = d.toISOString().slice(0, 10);
+    if (L.day !== key) { L.day = key; const f = fest(d); if (f && L.fest !== f[0] + d.getUTCFullYear()) { L.fest = f[0] + d.getUTCFullYear(); T.UI.toast('Hôm nay: ' + f[1] + (f[2] ? ', lì xì +' + f[2] + ' linh thạch' : '') + '.', 'amber'); T.State.addLog('Ngày ' + f[1] + '.', 'good'); if (f[2]) s.stones += f[2]; } }
+    if (C.kind === 'storm' && F.on && Date.now() > stormAt) { stormAt = Date.now() + 8000 + R() * 17000; F.flash = 1; setTimeout(() => { F.flash = .5; }, 70); setTimeout(() => { F.flash = 0; }, 170); thunder(.4 + R() * 2.2); }
+    sound(L); paintChip(L, s);
+  }
+
+  // ---------- Âm thanh môi trường ----------
+  function mkAudio(ctx) {
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+    const out = (type, f) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(); return g; };
+    const o = ctx.createOscillator(), lo = ctx.createOscillator(), lg = ctx.createGain(), am = ctx.createGain(), lvl = ctx.createGain();
+    o.frequency.value = 4300; lo.frequency.value = 8; lg.gain.value = .5; am.gain.value = .5; lvl.gain.value = 0;
+    o.connect(am); am.connect(lvl); lvl.connect(ctx.destination); lo.connect(lg); lg.connect(am.gain); o.start(); lo.start();
+    return { ctx, nb, rain: out('bandpass', 3800), wind: out('lowpass', 420), cri: lvl };
+  }
+  function sound(L) {
+    const ctx = T.Audio && T.Audio.ensure && T.Audio.ensure();
+    if (!ctx) { if (au) ['rain', 'wind', 'cri'].forEach(k => { au[k].gain.value = 0; }); return; }
+    if (!au || au.ctx !== ctx) au = mkAudio(ctx);
+    const q = (W && W.instance) || (W && W._alt > .02) || !L.snd ? 0 : 1, rain = C.kind === 'storm' ? 1 : C.kind === 'rain' ? .6 : 0, night = clamp((-Sky.e - .02) / .12, 0, 1);
+    const set = (g, v) => g.gain.setTargetAtTime(v * q, ctx.currentTime, .8);
+    set(au.rain, rain * .09); set(au.wind, .02 + (C.kind === 'cloud' ? .02 : 0) + rain * .03 + Math.abs(Math.sin(Date.now() / 7000)) * .015); set(au.cri, night * (C.T > 14 && !rain ? .012 : 0));
+  }
+  function thunder(delay) {
+    const ctx = au && au.ctx; if (!ctx || T.State.muted) return;
+    setTimeout(() => {
+      const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), t0 = ctx.currentTime;
+      s.buffer = au.nb; fl.type = 'lowpass'; fl.frequency.value = 220; g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .15); g.gain.exponentialRampToValueAtTime(.001, t0 + 3.2);
+      s.connect(fl); fl.connect(g); g.connect(ctx.destination); s.start(); s.stop(t0 + 3.3);
+    }, delay * 1000);
+  }
+
+  // ---------- Đom đóm ban đêm ----------
+  function glow(S1, t) {
+    if (!ff || ff.parent !== S1.scene) {
+      const n = 70, g = new V.BufferGeometry(); g.setAttribute('position', new V.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new V.BufferAttribute(new Float32Array(n * 3), 3));
+      ff = new V.Points(g, new V.PointsMaterial({ size: .13, vertexColors: true, transparent: true, depthWrite: false, blending: V.AdditiveBlending }));
+      ff.frustumCulled = false; ff.userData.s = Array.from({ length: n }, () => [R() * 6.283, 1.5 + R() * 5.5, R() * 6.283, .3 + R() * 1.6]); S1.scene.add(ff);
+    }
+    const night = clamp((-Sky.e - .02) / .12, 0, 1), ok = night > 0 && C.T > 9 && C.kind !== 'rain' && C.kind !== 'storm' && C.kind !== 'snow' && !W.instance && !(W._alt > .01) && Math.abs(Sky.lat || 0) < 55;
+    ff.visible = ok; if (!ok) return;
+    const p = S1.pos || { x: 0, y: 0, z: 0 }, P = ff.geometry.attributes.position.array, Cc = ff.geometry.attributes.color.array, s = ff.userData.s;
+    for (let i = 0; i < s.length; i++) {
+      const a = s[i][0] + t * .1 * s[i][3], r = s[i][1], b = Math.pow(Math.max(0, Math.sin(t * s[i][3] * 1.6 + s[i][2])), 3) * night;
+      P[i * 3] = p.x + Math.cos(a) * r; P[i * 3 + 1] = (p.y || 0) + .5 + 1.3 * (Math.sin(t * .5 * s[i][3] + s[i][2]) * .5 + .5); P[i * 3 + 2] = p.z + Math.sin(a) * r;
+      Cc[i * 3] = .84 * b; Cc[i * 3 + 1] = b; Cc[i * 3 + 2] = .48 * b;
+    }
+    ff.geometry.attributes.position.needsUpdate = true; ff.geometry.attributes.color.needsUpdate = true;
+  }
+
+  // ---------- Giao diện ----------
+  function paintChip(L, s) {
+    if (!chip) return; const w = L.food < 25 ? 'đói' : L.water < 25 ? 'khát' : L.rest < 25 ? 'mệt' : '';
+    chip.textContent = Math.round(C.T) + '°C' + (w ? ' · ' + w : ' · Sinh hoạt'); chip.style.color = w ? '#fca5a5' : '';
+  }
+  const bar = (n, v, c) => `<div class="text-[11px] text-slate-300" style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:42px">${n}</span><div style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div><b style="width:26px;text-align:right">${Math.round(v)}</b></div>`;
+  const btn = (a, t) => `<button data-lf="${a}" style="padding:5px 9px;border:1px solid #475569;border-radius:7px;font-size:12px;margin:2px">${t}</button>`;
+  function html() {
+    const L = lf(), s = T.State.data, d = today(), [ld, lm] = lunar(d), f = fest(d), { m, tc, ex } = mulOf(L, s), age = Sky.age || 0, ang = age / SYN * 2 * Math.PI;
+    const ph = ['Trăng non', 'Trăng lưỡi liềm đầu tháng', 'Trăng bán nguyệt đầu tháng', 'Trăng khuyết đầu tháng', 'Trăng tròn', 'Trăng khuyết cuối tháng', 'Trăng bán nguyệt cuối tháng', 'Trăng lưỡi liềm cuối tháng'][Math.round(age / SYN * 8) % 8];
+    const lat = Sky.lat || 0, lon = Sky.lon || 0, on = v => v ? 'bật' : 'tắt';
+    return `<div id="lf-root" class="text-xs text-slate-300 space-y-2">
+      <div><b class="text-amber-300">${WD[d.getUTCDay()]} ${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}</b> · ${fmt(Sky.loc)} giờ mặt trời tại chỗ · ${season()}<br>Âm lịch (ước tính): ngày ${ld} tháng ${lm}${f ? ' · <b class="text-emerald-300">' + f[1] + '</b>' : ''}</div>
+      <div>Mặt trời mọc / lặn: ${sunTimes()}<br>${ph}, sáng ${Math.round((1 - Math.cos(ang)) / 2 * 100)}%<br>Vĩ ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'B' : 'N'}, kinh ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'Đ' : 'T'}</div>
+      <div>${LBL[C.kind]}, <b>${C.T.toFixed(1)}°C</b>${ex ? ' <span class="text-rose-300">(khắc nghiệt)</span>' : ''}</div>
+      <div>${bar('Đói', L.food, '#f59e0b')}${bar('Khát', L.water, '#38bdf8')}${bar('Mệt', L.rest, '#a78bfa')}</div>
+      <div class="text-[11px]">Hiệu suất tu luyện <b class="text-amber-300">×${m.toFixed(2)}</b>${tc < 1 ? '. Đã tịch cốc: ăn uống chỉ còn ' + Math.round(tc * 100) + '% nhu cầu, không còn bị đói khát hành hạ.' : '. Đói khát quá mức sẽ giảm tu vi và hao máu, cảnh giới Trúc Cơ trở lên được tịch cốc.'}</div>
+      <div>${btn('eat', 'Ăn (-2 linh thạch)')}${btn('drink', 'Uống nước')}${btn('sleep', 'Ngủ 8 giờ')}</div>
+      <div>${btn('auto', 'Tự ăn uống: ' + on(L.auto))}${btn('wx', 'Thời tiết tự nhiên: ' + on(L.wx))}${btn('snd', 'Âm thanh môi trường: ' + on(L.snd))}</div></div>`;
+  }
+  function bind() { document.querySelectorAll('#lf-root [data-lf]').forEach(b => { b.onclick = () => act(b.dataset.lf); }); }
+  function refresh() { const r = document.getElementById('lf-root'); if (r) { r.outerHTML = html(); bind(); } }
+  function act(a) {
+    const s = T.State.data, L = lf(), U = T.UI;
+    if (a === 'eat') { if ((s.stones || 0) < 2) return U.toast('Không đủ linh thạch để ăn.', 'amber'); eat(L, s, true); }
+    else if (a === 'drink') L.water = clamp(L.water + 60, 0, 100);
+    else if (a === 'sleep') return sleep();
+    else if (a === 'auto') L.auto = !L.auto; else if (a === 'wx') { L.wx = !L.wx; lastSet = null; } else if (a === 'snd') L.snd = !L.snd;
+    T.State.markDirty(); if (U.updateHUD) U.updateHUD(); refresh();
+  }
+  function sleep() {
+    const L = lf(), s = T.State.data;
+    if (Sky.st.mode === 2) return T.UI.toast('Đang ở giờ Thực. Đổi nút Ngày đêm sang Nhanh để ngủ qua đêm.', 'amber');
+    if (!fade) { fade = document.createElement('div'); fade.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;transition:opacity .8s;pointer-events:none;z-index:99999'; document.body.appendChild(fade); }
+    fade.style.opacity = 1;
+    setTimeout(() => {
+      Sky.st.utc += 8; if (T.Lab) T.Lab.ev('sleep', 1); L.rest = clamp(L.rest + 85, 0, 100); L.food = clamp(L.food - 14, 0, 100); L.water = clamp(L.water - 18, 0, 100);
+      const st = T.Stats.getDerived(); s.hp = Math.min(st.maxHp, s.hp + st.maxHp * .3);
+      T.State.addLog('Ngủ một giấc tám giờ, tỉnh dậy sảng khoái.', 'good'); T.State.markDirty(); refresh();
+    }, 900);
+    setTimeout(() => { fade.style.opacity = 0; }, 1500);
+  }
+  function openPanel() { lf(); T.UI.openModal('Sinh Hoạt · Đời Sống Thật', html(), []); bind(); }
+
+  T.Life = { lf, open: openPanel, sleep, act, clim: () => C, today, lunar, fest, sunTimes, season, mulOf };
+  const tick0 = M.tick;
+  M.tick = function () { tick0.apply(this, arguments); if (dead) return; try { sec(); } catch (e) { dead = true; console.warn('v20', e); } };
+  const pre = F.pre;
+  F.pre = function (S1, dt, t) {
+    pre.apply(this, arguments);
+    if (dead || S1 !== W.S) return;
+    try { glow(S1, t); } catch (e) { dead = true; console.warn('v20', e); if (ff) ff.visible = false; }
+  };
+  const ui = setInterval(() => {
+    const wrap = document.querySelector('#stage-wrap .stage-tag'), sw = wrap && [...wrap.querySelectorAll('button')].find(b => b.textContent === 'Đổi cảnh');
+    if (!sw) return; clearInterval(ui);
+    chip = document.createElement('button'); chip.className = sw.className; chip.style.cssText = sw.style.cssText; chip.style.marginLeft = '4px'; chip.textContent = 'Sinh hoạt'; chip.onclick = openPanel;
+    sw.parentNode.insertBefore(chip, sw.nextSibling);
+  }, 600);
+})();
+
+</script>
+  <script>
+/* v23: Phòng Thực Hành. Mỗi mục trong Bách Khoa đều có nút "Thực hành" làm được ngay trong game.
+   9 bài: luyện thở và khí công, gậy bóng đo vĩ độ, đo chu vi Trái Đất, lịch và thiên văn, dinh dưỡng, thí nghiệm N=1,
+   nhân quả và biết ơn, mục tiêu tuần, ngũ hành và bát quái. Các mục dữ liệu (công pháp, vật phẩm, nơi tu luyện...)
+   nối thẳng với hành động thật của game: nâng cấp, mua, dùng, đến nơi, chọn trận, nhận linh thú, vào tông môn, vào bí cảnh. */
+(function () {
+  'use strict';
+  const T = window.TuTien; if (!T || !T.Life || !T.Book || !T.Sky || !T.UI || !T.Cultivation || !T.Systems) return;
+  const Sky = T.Sky, UI = T.UI, Lf = T.Life, D2R = Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), pad = n => String(Math.floor(n)).padStart(2, '0'), f1 = (x, n = 1) => Number(x).toFixed(n).replace('.', ',');
+  const fmtH = h => pad((h % 24 + 24) % 24) + ':' + pad(h % 1 * 60);
+  const esc = s => UI.escapeHtml ? UI.escapeHtml(String(s ?? '')) : String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const S = () => T.State.data, stats = () => T.Stats.getDerived(), DI = () => Math.round(Lf.today().getTime() / 864e5);
+  const lab = () => { const L = Lf.lf(); L.lab = Object.assign({ ev: [], gr: [], claim: -99, n1: null }, L.lab); return L.lab; };
+  const ev = (k, v) => { const l = lab(); l.ev.push([DI(), k, v]); if (l.ev.length > 300) l.ev.shift(); T.State.markDirty(); };
+  const wk = k => lab().ev.filter(e => e[1] === k && e[0] > DI() - 7).reduce((a, e) => a + e[2], 0);
+  const xpUp = n => { const s = S(); s.xp = Math.min(stats().realm.reqXp, s.xp + Math.round(n)); };
+  const $ = id => document.getElementById(id), num = id => parseFloat(String($(id) && $(id).value).replace(',', '.'));
+  const NAME = { tho: 'Luyện thở, khí công', gay: 'Gậy bóng đo vĩ độ', era: 'Đo chu vi Trái Đất', lich: 'Lịch, thiên văn', an: 'Dinh dưỡng, nước', n1: 'Thí nghiệm N=1', duc: 'Nhân quả, biết ơn', tuan: 'Mục tiêu tuần', hanh: 'Ngũ hành, bát quái' };
+  const IN = 'style="width:64px;padding:3px 5px;border-radius:6px;background:#070c10;border:1px solid #334155;font-size:12px"', SEL = 'style="padding:3px 5px;border-radius:6px;background:#070c10;border:1px solid #334155;font-size:12px"';
+  const B = (d, t, x) => `<button data-do="${d}" ${x || ''} style="padding:5px 9px;margin:2px;border:1px solid #10b981;border-radius:7px;font-size:12px;color:#6ee7b7">${t}</button>`;
+  const P = t => `<p class="text-[12px] text-slate-300" style="margin:5px 0;line-height:1.55">${t}</p>`;
+  const VIEW = {}, DO = {}; let cur = 'tho';
+
+  // ---------- 1. Luyện thở và Bát Đoạn Cẩm ----------
+  const BDC = [['Hai tay nâng trời', 'Đan tay nâng qua đỉnh đầu, kiễng nhẹ, ngước nhìn tay'], ['Giương cung bắn chim điêu', 'Chân rộng, một tay đẩy một tay kéo như giương cung, đổi bên'], ['Nâng một tay điều tỳ vị', 'Một tay nâng lên, một tay ấn xuống, đổi bên'], ['Ngoái nhìn phía sau', 'Xoay đầu và vai nhìn ra sau chậm rãi, đổi bên'], ['Lắc đầu vẫy đuôi', 'Hạ thấp người, đầu và hông đảo vòng, thả lỏng'], ['Hai tay ôm chân bồi thận', 'Cúi gập về trước, tay vuốt dọc chân rồi ngẩng lên'], ['Nắm tay trợn mắt', 'Bước tấn, đấm chậm về trước, mắt nhìn thẳng'], ['Nhón gót bảy lần', 'Kiễng chân, thả gót nhẹ xuống, lặp lại bảy lần']];
+  VIEW.tho = () => P('Thở cộng hưởng: hít 5 giây, thở ra 5 giây (6 nhịp mỗi phút) làm tăng biến thiên nhịp tim (Lehrer và Gevirtz, 2014). Bát Đoạn Cẩm: 8 thức, mỗi thức 30 giây. Chỉ nhận thưởng khi hoàn thành và không đóng bảng. Dừng ngay nếu chóng mặt.') +
+    `<select id="lb-k" ${SEL}><option value="b">Thở cộng hưởng</option><option value="d">Bát Đoạn Cẩm (4 phút)</option></select> <select id="lb-m" ${SEL}><option value="1">1 phút</option><option value="3" selected>3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option></select>` + B('start', 'Bắt đầu') +
+    '<div id="lb-stage" style="text-align:center;margin:10px 0;min-height:170px"></div>' + P(`Tuần này: thiền thở ${f1(wk('med'), 0)}/70 phút, khí công ${f1(wk('ex'), 0)}/150 phút.`);
+  DO.start = () => {
+    const kind = $('lb-k').value, min = +$('lb-m').value, stg = $('lb-stage'); if (stg.dataset.run) return; stg.dataset.run = 1;
+    const steps = []; if (kind === 'b') for (let i = 0; i < min * 6; i++) steps.push([5, 'Hít vào'], [5, 'Thở ra']); else BDC.forEach(m => steps.push([30, m[0], m[1]]));
+    const total = steps.reduce((a, s) => a + s[0], 0), t0 = Date.now(); let last = -1;
+    const tm = setInterval(() => {
+      const box = $('lb-stage'); if (!box) return clearInterval(tm);
+      const el = (Date.now() - t0) / 1000; let acc = 0, i = 0; while (i < steps.length && el >= acc + steps[i][0]) acc += steps[i++][0];
+      if (i >= steps.length) { clearInterval(tm); return fin(kind, total / 60); }
+      const s = steps[i], f = (el - acc) / s[0], sc = kind === 'b' ? 1 + .5 * (s[1] === 'Hít vào' ? f : 1 - f) : 1.15;
+      if (i !== last) { last = i; if (T.Audio && T.Audio.playTone) T.Audio.playTone(s[1] === 'Thở ra' ? 330 : 392, .25, 'sine', .04); }
+      box.innerHTML = `<div style="width:110px;height:110px;margin:8px auto;border-radius:50%;background:radial-gradient(circle,#6ee7b7,#0f766e);transform:scale(${sc.toFixed(3)});opacity:.85"></div><div class="text-amber-300" style="font-size:15px">${s[1]}${kind === 'b' ? ' ' + Math.ceil(s[0] - (el - acc)) : ''}</div><div class="text-[11px] text-slate-400">${s[2] || ''}</div><div style="height:5px;background:#1e293b;border-radius:3px;margin:8px 20px"><div style="height:100%;width:${(el / total * 100).toFixed(1)}%;background:#10b981;border-radius:3px"></div></div>`;
+    }, 100);
+  };
+  function fin(kind, mins) {
+    const s = S(), st = stats(), L = Lf.lf();
+    xpUp(st.xpPerSec * mins * 60 * .3); L.rest = clamp(L.rest + (kind === 'b' ? 4 : 3) * mins, 0, 100);
+    if (kind === 'd') s.hp = Math.min(st.maxHp, s.hp + st.maxHp * .1);
+    ev(kind === 'b' ? 'med' : 'ex', mins); T.State.addLog(`Hoàn thành ${kind === 'b' ? 'luyện thở' : 'Bát Đoạn Cẩm'} ${f1(mins, 0)} phút.`, 'good');
+    UI.toast('Hoàn thành! Tu vi và sức lực hồi phục.', 'emerald'); T.State.save(); UI.renderAll(); open('tho');
+  }
+
+  // ---------- 2. Gậy bóng đo vĩ độ ----------
+  const alt = () => Math.asin(clamp(Sky.sun.y, -1, 1)) / D2R, decl = () => 23.44 * Math.sin(2 * Math.PI * ((Sky.doy || 1) - 80) / 365.25);
+  const dirN = () => { const v = Sky.sun; return Math.abs(v.z) > Math.abs(v.x) ? (v.z > 0 ? 'Nam' : 'Bắc') : (v.x > 0 ? 'Đông' : 'Tây'); };
+  VIEW.gay = () => {
+    const a = alt(), up = a > 2, L = up ? Math.min(1 / Math.tan(a * D2R), 5) : 0, dir = Sky.sun.x > 0 ? -1 : 1;
+    const svg = `<svg viewBox="0 0 300 100" width="100%" style="max-width:340px"><line x1="0" y1="85" x2="300" y2="85" stroke="#475569"/><line x1="150" y1="85" x2="150" y2="25" stroke="#fbbf24" stroke-width="4"/>${up ? `<line x1="150" y1="85" x2="${150 + dir * L * 60}" y2="85" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>` : ''}</svg>`;
+    return P('Cắm gậy dài 1 m thẳng đứng. Giữa trưa bóng ngắn nhất. Vĩ độ: φ = 90° − α + δ nếu mặt trời ở phía Nam, φ = δ − 90° + α nếu ở phía Bắc; α = arctan(1 / bóng), δ là xích vĩ mặt trời theo ngày.') + svg +
+      P(`Giờ mặt trời ${fmtH(Sky.loc)}. Mặt trời ở hướng ${dirN()}, cao ${f1(a)}°. ${up ? 'Bóng gậy 1 m dài ' + f1(1 / Math.tan(a * D2R), 2) + ' m.' : 'Mặt trời chưa lên, chưa có bóng.'} Xích vĩ hôm nay δ = ${f1(decl())}°.`) +
+      B('noon', 'Tua đến giữa trưa') + B('measure', 'Đo vĩ độ ngay') + B('refresh', 'Làm mới') + '<div id="gy-r"></div>';
+  };
+  DO.refresh = () => open(cur);
+  DO.noon = () => { if (Sky.st.mode === 2) return UI.toast('Đang ở giờ Thực: chờ đến trưa thật hoặc đổi nút Ngày đêm.', 'amber'); Sky.st.utc += ((12 - Sky.loc + 36) % 24) - 12; setTimeout(() => open('gay'), 500); };
+  DO.measure = () => {
+    const a = alt(), dl = decl(), phi = Sky.sun.z >= 0 ? 90 - a + dl : dl - 90 + a, err = phi - Sky.lat, off = Math.abs(Sky.loc - 12) * 60;
+    $('gy-r').innerHTML = P(`<b>Kết quả:</b> α = ${f1(a)}°, δ = ${f1(dl)}° nên φ ≈ <b class="text-amber-300">${f1(phi)}°</b>. Vĩ độ thật của bạn: ${f1(Sky.lat)}°, sai lệch ${f1(err)}°. ${off > 30 ? `Bạn đo lệch ${Math.round(off)} phút so với giữa trưa nên sai số lớn hơn; hãy bấm "Tua đến giữa trưa" rồi đo lại.` : 'Đo đúng lúc giữa trưa nên rất gần giá trị thật.'}`);
+    const l = lab(); if (Math.abs(err) < 1 && a > 2 && l.gay !== DI()) { l.gay = DI(); xpUp(stats().xpPerSec * 60); UI.toast('Đo vĩ độ thành công, ngộ ra một điều (+tu vi).', 'emerald'); T.State.save(); if (UI.updateHUD) UI.updateHUD(); }
+  };
+
+  // ---------- 3. Đo chu vi Trái Đất ----------
+  VIEW.era = () => P('Eratosthenes đo chu vi Trái Đất bằng hai gậy ở hai nơi cách nhau theo hướng Bắc Nam. Công thức: C = d × 360° / Δ, Δ là hiệu hai góc lệch thiên đỉnh giữa trưa. Bấm "Lấy mẫu mô phỏng" để game đo giúp (bóng làm tròn 2 chữ số nên có sai số thật), hoặc tự nhập số của bạn.') +
+    `<div class="text-[12px]">Bóng A (m) <input id="e-a" ${IN}> Bóng B (m) <input id="e-b" ${IN}> Khoảng cách (km) <input id="e-d" ${IN}></div>` + B('sample', 'Lấy mẫu mô phỏng') + B('calc', 'Tính chu vi') + '<div id="e-r"></div>';
+  DO.sample = () => {
+    const la = Sky.lat, dl = decl(), lb = clamp(la >= dl ? la + 8 : la - 8, -80, 80), sh = p => 1 / Math.tan((90 - Math.abs(p - dl)) * D2R);
+    $('e-a').value = sh(la).toFixed(2); $('e-b').value = sh(lb).toFixed(2); $('e-d').value = Math.round(Math.abs(lb - la) * 111.19);
+  };
+  DO.calc = () => {
+    const sa = num('e-a'), sb = num('e-b'), d = num('e-d'); if (!(sa > 0 && sb > 0 && d > 0)) return UI.toast('Nhập đủ ba số dương.', 'amber');
+    const za = 90 - Math.atan(1 / sa) / D2R, zb = 90 - Math.atan(1 / sb) / D2R, dz = Math.abs(za - zb), C = d * 360 / dz;
+    $('e-r').innerHTML = P(`Góc lệch thiên đỉnh: A = ${f1(za, 2)}°, B = ${f1(zb, 2)}° nên Δ = ${f1(dz, 2)}°.<br>C = ${d} × 360 / ${f1(dz, 2)} ≈ <b class="text-amber-300">${Math.round(C).toLocaleString('vi-VN')} km</b>, bán kính R = C / 2π ≈ ${Math.round(C / 6.2832).toLocaleString('vi-VN')} km.<br>Giá trị thật 40.075 km, sai lệch ${f1(Math.abs(C - 40075) / 40075 * 100, 1)}%. Làm tròn bóng là nguồn sai số chính.`);
+  };
+
+  // ---------- 4. Lịch và thiên văn ----------
+  const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+  const TK = ['Lập Xuân', 'Vũ Thủy', 'Kinh Trập', 'Xuân Phân', 'Thanh Minh', 'Cốc Vũ', 'Lập Hạ', 'Tiểu Mãn', 'Mang Chủng', 'Hạ Chí', 'Tiểu Thử', 'Đại Thử', 'Lập Thu', 'Xử Thử', 'Bạch Lộ', 'Thu Phân', 'Hàn Lộ', 'Sương Giáng', 'Lập Đông', 'Tiểu Tuyết', 'Đại Tuyết', 'Đông Chí', 'Tiểu Hàn', 'Đại Hàn'], WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const yearCC = y => ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'][y % 10] + ' ' + ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'][y % 12];
+  const gioCC = h => { const i = Math.floor((h + 1) / 2) % 12, s = (i * 2 + 23) % 24; return `${CHI[i]} (${pad(s)}h-${pad((s + 2) % 24)}h)`; };
+  const lam = d => { const n = d.getTime() / 864e5 + 2440588 - 2451545, L = (280.46 + .9856474 * n) % 360, M = (357.528 + .9856003 * n) * D2R; return ((L + 1.915 * Math.sin(M) + .02 * Math.sin(2 * M)) % 360 + 360) % 360; };
+  const dayLen = () => { const la = Sky.lat * D2R, dc = decl() * D2R, c = (Math.sin(-.833 * D2R) - Math.sin(la) * Math.sin(dc)) / (Math.cos(la) * Math.cos(dc)); if (c >= 1) return 'đêm địa cực'; if (c <= -1) return 'ngày địa cực'; const h = 2 * Math.acos(c) / D2R / 15; return `${Math.floor(h)} giờ ${Math.round(h % 1 * 60)} phút`; };
+  VIEW.lich = () => {
+    const d = Lf.today(), jdn = Math.floor(d.getTime() / 864e5 + 2440588), [ld, lm] = Lf.lunar(d), l = lam(d), k = Math.floor(((l - 315 + 360) % 360) / 15), nx = (15 - ((l - 315 + 360) % 360) % 15) / .9856;
+    const age = Sky.age || 0, S29 = 29.530588, ill = Math.round((1 - Math.cos(age / S29 * 2 * Math.PI)) / 2 * 100), dt = n => { const x = new Date(d.getTime() + n * 864e5); return pad(x.getUTCDate()) + '/' + pad(x.getUTCMonth() + 1); };
+    const fullIn = ((14.765 - age) % S29 + S29) % S29, newIn = ((S29 - age) % S29 + S29) % S29;
+    const rows = [['Ngày dương', `${WD[d.getUTCDay()]} ${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}, ${Lf.season()}`], ['Giờ mặt trời, canh giờ', `${fmtH(Sky.loc)}, giờ ${gioCC(Sky.loc)}`], ['Âm dương', Sky.e > 0 ? 'Giờ dương (ban ngày), dương khí thịnh' : 'Giờ âm (ban đêm), âm khí thịnh'],
+      ['Can chi', `Năm ${yearCC(d.getUTCFullYear())}, ngày ${CAN[(jdn + 9) % 10]} ${CHI[(jdn + 1) % 12]}`], ['Âm lịch (ước tính)', `ngày ${ld} tháng ${lm}`], ['Tiết khí', `${TK[k]}, tiết kế tiếp sau khoảng ${Math.round(nx)} ngày (${TK[(k + 1) % 24]})`],
+      ['Mặt trăng', `tuổi trăng ${f1(age)} ngày, sáng ${ill}%; trăng tròn kế tiếp ${dt(fullIn)}, trăng non kế tiếp ${dt(newIn)}`], ['Mặt trời mọc, lặn', Lf.sunTimes()], ['Độ dài ngày', dayLen()]];
+    return P('Mọi số liệu tính từ thiên văn của game (vĩ độ, kinh độ, ngày). Âm lịch bỏ qua tháng nhuận nên có thể lệch 1 ngày.') + '<div class="text-[12px] text-slate-300">' + rows.map(r => `<div style="display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #1e293b"><span style="width:112px;color:#fbbf24">${r[0]}</span><span style="flex:1">${r[1]}</span></div>`).join('') + '</div>' +
+      `<div class="text-[12px]" style="margin-top:8px">Đổi năm <input id="l-y" ${IN} value="${d.getUTCFullYear()}"> ra can chi, giờ <input id="l-h" ${IN} value="${Math.floor(Sky.loc)}"> ra canh giờ </div>` + B('cc', 'Đổi') + '<div id="l-r"></div>';
+  };
+  DO.cc = () => { const y = Math.round(num('l-y')), h = num('l-h'); $('l-r').innerHTML = P(`Năm ${y} (dương lịch): <b class="text-amber-300">${isNaN(y) ? '?' : yearCC(y)}</b>. Giờ ${isNaN(h) ? '?' : h}: <b class="text-amber-300">${isNaN(h) ? '?' : gioCC(h)}</b>.`); };
+
+  // ---------- 5. Dinh dưỡng ----------
+  VIEW.an = () => P('Ước tính năng lượng nghỉ (BMR) theo Mifflin–St Jeor và nhu cầu nước theo EFSA. Chỉ để tham khảo, không thay lời bác sĩ hay chuyên gia dinh dưỡng, và số bạn nhập không được lưu vào game.') +
+    `<div class="text-[12px]">Giới <select id="a-g" ${SEL}><option value="5">Nam</option><option value="-161">Nữ</option></select> Tuổi <input id="a-t" ${IN}> Cân nặng kg <input id="a-w" ${IN}> Chiều cao cm <input id="a-h" ${IN}> Hoạt động <select id="a-f" ${SEL}><option value="1.2">Ít vận động</option><option value="1.375">Nhẹ</option><option value="1.55" selected>Vừa</option><option value="1.725">Nhiều</option></select></div>` + B('bmr', 'Tính') + B('eat', 'Ăn một bữa (−2 linh thạch)') + B('drink', 'Uống nước') + '<div id="a-r"></div>';
+  DO.bmr = () => {
+    const g = +$('a-g').value, a = num('a-t'), w = num('a-w'), h = num('a-h'), f = +$('a-f').value; if (!(a > 0 && w > 0 && h > 0)) return UI.toast('Nhập đủ tuổi, cân nặng, chiều cao.', 'amber');
+    const bmr = 10 * w + 6.25 * h - 5 * a + g, bmi = w / ((h / 100) ** 2), cat = bmi < 18.5 ? 'thiếu cân' : bmi < 25 ? 'bình thường' : bmi < 30 ? 'thừa cân' : 'béo phì';
+    $('a-r').innerHTML = P(`BMR = 10 × ${w} + 6,25 × ${h} − 5 × ${a} ${g > 0 ? '+ 5' : '− 161'} = <b class="text-amber-300">${Math.round(bmr).toLocaleString('vi-VN')} kcal</b>/ngày. Nhu cầu cả ngày ≈ BMR × ${f} = <b class="text-amber-300">${Math.round(bmr * f).toLocaleString('vi-VN')} kcal</b>. Nước: khoảng ${g > 0 ? '2,5' : '2,0'} lít mỗi ngày kể cả từ thức ăn. BMI ${f1(bmi)} (${cat}, theo mốc WHO).`);
+  };
+  DO.eat = () => Lf.act('eat'); DO.drink = () => Lf.act('drink');
+
+  // ---------- 6. Thí nghiệm N=1 ----------
+  const mean = a => a.reduce((x, y) => x + y[1], 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y[1] - m) ** 2, 0) / Math.max(1, a.length - 1)); };
+  VIEW.n1 = () => {
+    const n = lab().n1;
+    if (!n) return P('Tự kiểm chứng một thói quen bằng số liệu của chính bạn. Quy trình: đo nền ít nhất 5 ngày, chỉ đổi đúng một thứ, đo can thiệp ít nhất 10 ngày, rồi so hai giá trị trung bình. Ngày tính theo lịch game; dùng nút tua để đi nhanh.') +
+      `<div class="text-[12px]">Chỉ số <select id="n1-m" ${SEL}><option>Giờ ngủ mỗi đêm</option><option>Phút thiền mỗi ngày</option><option>Tâm trạng 1 đến 10</option><option>Nhịp tim nghỉ buổi sáng</option></select></div><div class="text-[12px]">Can thiệp <input id="n1-i" ${IN.replace('64px', '220px')} placeholder="ví dụ: thở 10 phút mỗi tối"></div>` + B('n1set', 'Bắt đầu đo nền');
+    const rec = n.ph ? n.act : n.base, done = rec.some(x => x[0] === DI());
+    return P(`<b>${esc(n.m)}</b>, can thiệp: ${esc(n.iv)}. Giai đoạn: <b class="text-amber-300">${n.ph ? 'can thiệp' : 'nền'}</b>. Đã ghi nền ${n.base.length}/5, can thiệp ${n.act.length}/10. ${done ? 'Hôm nay đã ghi.' : ''}`) +
+      `<input id="n1-v" ${IN} placeholder="giá trị">` + B('n1rec', 'Ghi số hôm nay') + B('n1skip', 'Qua một ngày (tua)') + (n.ph ? '' : B('n1ph', 'Chuyển sang can thiệp', n.base.length >= 5 ? '' : 'disabled')) + B('n1res', 'Xem kết quả') + B('n1reset', 'Làm lại') + '<div id="n1-r"></div>';
+  };
+  DO.n1set = () => { lab().n1 = { m: $('n1-m').value, iv: $('n1-i').value || 'chưa mô tả', ph: 0, base: [], act: [] }; T.State.markDirty(); open('n1'); };
+  DO.n1rec = () => { const n = lab().n1, v = num('n1-v'); if (isNaN(v)) return UI.toast('Nhập một số.', 'amber'); const rec = n.ph ? n.act : n.base; if (rec.some(x => x[0] === DI())) return UI.toast('Hôm nay đã ghi, hãy qua ngày mới.', 'amber'); rec.push([DI(), v]); T.State.markDirty(); open('n1'); };
+  DO.n1skip = () => { if (Sky.st.mode === 2) return UI.toast('Đang ở giờ Thực: không tua được.', 'amber'); Sky.st.utc += 24; setTimeout(() => open('n1'), 500); };
+  DO.n1ph = () => { lab().n1.ph = 1; T.State.markDirty(); open('n1'); };
+  DO.n1reset = () => { lab().n1 = null; T.State.markDirty(); open('n1'); };
+  DO.n1res = () => {
+    const n = lab().n1, a = n.base, b = n.act; if (a.length < 3 || b.length < 3) return UI.toast('Cần ít nhất 3 số liệu mỗi giai đoạn.', 'amber');
+    const m1 = mean(a), m2 = mean(b), sp = Math.sqrt(((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / (a.length + b.length - 2)), d = sp ? (m2 - m1) / sp : 0, ad = Math.abs(d);
+    $('n1-r').innerHTML = P(`Trung bình nền ${f1(m1, 2)} (n=${a.length}), can thiệp ${f1(m2, 2)} (n=${b.length}). Chênh ${f1(m2 - m1, 2)} (${m1 ? f1((m2 - m1) / m1 * 100) : '?'}%). Hệ số hiệu ứng Cohen d ≈ ${f1(d, 2)}: ${ad < .2 ? 'không đáng kể' : ad < .5 ? 'nhỏ' : ad < .8 ? 'vừa' : 'lớn'}. Mẫu nhỏ nên chỉ mang tính tham khảo, hãy lặp lại để chắc hơn.`);
+  };
+
+  // ---------- 7. Nhân quả và biết ơn ----------
+  VIEW.duc = () => {
+    const l = lab(), s = S(), g = l.gr.slice(-3).reverse();
+    return P(`Nhân quả đời thường: việc nhỏ lặp lại tích lũy theo hàm mũ. Trong game, Tâm ma hiện ${Math.round(s.karma)}% làm giảm cơ hội đột phá. Tuần này bạn làm ${f1(wk('kd'), 0)} việc thiện.`) + B('kd', 'Bố thí 5 linh thạch (Tâm ma −1%)') + '<hr style="border-color:#1e293b;margin:6px 0">' +
+      P('Biết ơn: viết 3 điều đáng biết ơn hôm nay. Các thử nghiệm cho thấy việc này có thể nâng nhẹ cảm giác hạnh phúc (mỗi ngày một lần, +1 may mắn, tối đa 40).') +
+      [1, 2, 3].map(i => `<input id="g${i}" ${IN.replace('64px', '95%')} style="width:95%;margin:2px 0;padding:3px 5px;border-radius:6px;background:#070c10;border:1px solid #334155;font-size:12px" placeholder="Điều ${i}">`).join('') + B('gr', 'Lưu') +
+      (g.length ? P(g.map(x => '• ' + x.t.map(esc).join('; ')).join('<br>')) : '') + '<hr style="border-color:#1e293b;margin:6px 0">' +
+      `<div class="text-[12px]">Tiến bộ 1% mỗi ngày trong <input id="cp-d" ${IN} value="365"> ngày</div>` + B('cp', 'Tính') + '<div id="cp-r"></div>';
+  };
+  DO.kd = () => { const s = S(); if (s.stones < 5 && !s.custom.godMode) return UI.toast('Cần 5 linh thạch.', 'rose'); if (!s.custom.godMode) s.stones -= 5; s.karma = Math.max(0, s.karma - 1); ev('kd', 1); T.State.addLog('Bố thí giúp người, lòng nhẹ đi (Tâm ma -1%).', 'good'); UI.toast('Tâm ma -1%', 'emerald'); T.State.save(); UI.renderAll(); open('duc'); };
+  DO.gr = () => { const l = lab(), t = [1, 2, 3].map(i => ($('g' + i).value || '').trim()).filter(Boolean); if (!t.length) return UI.toast('Viết ít nhất một điều.', 'amber'); if (l.gr.some(x => x.d === DI())) return UI.toast('Hôm nay bạn đã viết rồi.', 'amber'); l.gr.push({ d: DI(), t }); if (l.gr.length > 30) l.gr.shift(); S().luck = Math.min(40, S().luck + 1); ev('gr', 1); UI.toast('Lòng nhẹ hơn, may mắn +1.', 'emerald'); T.State.save(); open('duc'); };
+  DO.cp = () => { const n = num('cp-d'); $('cp-r').innerHTML = P(`1,01^${n} ≈ <b class="text-amber-300">${f1(Math.pow(1.01, n), 2)}</b> lần; 0,99^${n} ≈ <b class="text-rose-300">${f1(Math.pow(.99, n), 3)}</b> lần.`); };
+
+  // ---------- 8. Mục tiêu tuần ----------
+  VIEW.tuan = () => {
+    const s = S(), L = Lf.lf(), l = lab(), g = [['Ngủ đủ giấc (lần)', wk('sleep'), 7], ['Thiền, thở (phút)', wk('med'), 70], ['Khí công (phút)', wk('ex'), 150], ['Ngày biết ơn', wk('gr'), 7], ['Việc thiện', wk('kd'), 3]];
+    const bar = (n, v, t) => `<div class="text-[11px] text-slate-300" style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:130px">${n}</span><div style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><div style="width:${Math.min(100, v / t * 100)}%;height:100%;background:${v >= t ? '#10b981' : '#f59e0b'}"></div></div><b style="width:50px;text-align:right">${Math.round(v)}/${t}</b></div>`;
+    const ok = g.every(x => x[1] >= x[2]), can = ok && DI() - l.claim >= 7, left = Math.max(0, s.maxAge - s.age);
+    return P('Bảy ngày gần nhất theo lịch game. Đạt đủ năm mục thì nhận thưởng tuần, mỗi 7 ngày một lần. Mục tiêu lấy theo khuyến nghị: ngủ đều, thiền, vận động 150 phút (WHO), biết ơn, làm việc thiện.') + g.map(x => bar(...x)).join('') + B('claim', can ? 'Nhận thưởng tuần' : ok ? 'Đã nhận gần đây' : 'Chưa đủ mục tiêu', can ? '' : 'disabled') +
+      P(`<b>Tam bảo:</b> Tinh (ăn uống) ${Math.round((L.food + L.water) / 2)}, Khí (sức) ${Math.round(L.rest)}, Thần (thiền tuần này) ${f1(wk('med'), 0)} phút.`) + P(`<b>Dòng đời:</b> ${f1(s.age)} tuổi trên ${s.maxAge} năm thọ nguyên, còn ${f1(left)} năm, tương đương khoảng ${Math.round(left)} phút chơi thực. Sinh, lão, bệnh, tử là quy luật; hãy dùng thời gian cho điều quan trọng.`);
+  };
+  DO.claim = () => { const l = lab(), s = S(); l.claim = DI(); xpUp(stats().xpPerSec * 900); s.luck = Math.min(40, s.luck + 1); T.State.addLog('Hoàn thành mục tiêu tuần: tu vi tăng, may mắn +1.', 'good'); UI.toast('Thưởng tuần: tu vi và may mắn +1!', 'amber'); T.State.save(); UI.renderAll(); open('tuan'); };
+
+  // ---------- 9. Ngũ hành và bát quái ----------
+  const BQ = [['Càn', 'Trời', 'Kim', 'Tây Bắc'], ['Khôn', 'Đất', 'Thổ', 'Tây Nam'], ['Chấn', 'Sấm', 'Mộc', 'Đông'], ['Tốn', 'Gió', 'Mộc', 'Đông Nam'], ['Khảm', 'Nước', 'Thủy', 'Bắc'], ['Ly', 'Lửa', 'Hỏa', 'Nam'], ['Cấn', 'Núi', 'Thổ', 'Đông Bắc'], ['Đoài', 'Hồ', 'Kim', 'Tây']];
+  const rel = (a, b) => { const E = T.DATA.ELEMENTS, A = E[a], X = E[b]; if (a === b) return 'Cùng hành, tương hòa.'; if (A.beats === b) return `${A.name} khắc ${X.name}.`; if (X.beats === a) return `${A.name} bị ${X.name} khắc.`; if (A.gen === b) return `${A.name} sinh ${X.name}.`; return `${X.name} sinh ${A.name}.`; };
+  VIEW.hanh = () => {
+    const E = T.DATA.ELEMENTS, opt = k => Object.keys(E).map(i => `<option value="${i}">${esc(E[i].name)}</option>`).join('');
+    return P('Chọn hai hành để xem quan hệ theo bảng của game (kiểm chứng ở chương Kiểm Chứng Dữ Liệu Game). Câu đố nhanh giúp nhớ quy luật.') + `<select id="h-a" ${SEL}>${opt()}</select> với <select id="h-b" ${SEL}>${opt()}</select>` + B('rel', 'Xem quan hệ') + B('quiz', 'Câu đố nhanh') + '<div id="h-r"></div>' +
+      '<div class="text-[11px] text-slate-300" style="margin-top:8px">' + BQ.map(q => `<div style="display:flex;gap:8px;padding:2px 0;border-bottom:1px solid #1e293b"><b style="width:44px;color:#fbbf24">${q[0]}</b><span style="width:46px">${q[1]}</span><span style="width:44px">${q[2]}</span><span>${q[3]}</span></div>`).join('') + '</div>';
+  };
+  DO.rel = () => { $('h-r').innerHTML = P(`<b class="text-amber-300">${rel($('h-a').value, $('h-b').value)}</b>`); };
+  DO.quiz = () => {
+    const k = Object.keys(T.DATA.ELEMENTS), a = k[Math.random() * 5 | 0], E = T.DATA.ELEMENTS, ask = [['khắc', E[a].beats], ['sinh', E[a].gen]][Math.random() * 2 | 0];
+    $('h-r').innerHTML = P(`<b>${esc(E[a].name)} ${ask[0]} hành nào?</b>`) + k.filter(x => x !== a).map(x => B('ans', esc(E[x].name), `data-ok="${x === ask[1] ? 1 : 0}"`)).join('');
+    $('h-r').querySelectorAll('[data-do=ans]').forEach(b => { b.onclick = () => { UI.toast(b.dataset.ok === '1' ? 'Đúng rồi!' : 'Chưa đúng, thử lại.', b.dataset.ok === '1' ? 'emerald' : 'rose'); if (b.dataset.ok === '1') DO.quiz(); }; });
+  };
+
+  // ---------- Khung giao diện ----------
+  const root = () => `<div id="lab-root"><div>${Object.keys(NAME).map(k => `<button data-lab="${k}" style="padding:4px 7px;margin:2px;border-radius:6px;font-size:11px;border:1px solid ${k === cur ? '#f59e0b' : '#475569'}">${NAME[k]}</button>`).join('')}</div><div id="lab-body" style="max-height:56vh;overflow:auto;margin-top:6px">${VIEW[cur]()}</div></div>`;
+  function bind() {
+    const r = $('lab-root'); if (!r) return;
+    r.querySelectorAll('[data-lab]').forEach(b => { b.onclick = () => open(b.dataset.lab); });
+    r.querySelectorAll('[data-do]').forEach(b => { if (b.dataset.do === 'ans') return; b.onclick = () => { try { DO[b.dataset.do](b); } catch (e) { console.warn('v23', e); } }; });
+  }
+  function open(id) { if (id) cur = id; const r = $('lab-root'); if (r) { r.outerHTML = root(); bind(); } else { UI.openModal('Phòng Thực Hành', root(), []); bind(); } }
+  const go = id => { UI.closeModal(); setTimeout(() => open(id), 80); };
+
+  // ---------- Nối bách khoa với hành động trong game ----------
+  const A = (label, run) => ({ label, run }), L = id => A('Thực hành: ' + NAME[id], () => go(id)), LIFE = A('Mở bảng Sinh hoạt', () => { UI.closeModal(); setTimeout(Lf.open, 80); });
+  const MAP = {
+    'Tu tiên là gì': [L('tuan')], 'Tam bảo: Tinh, Khí, Thần': [L('tuan')], 'Linh khí, kinh mạch, đan điền': [L('tho')], 'Tọa thiền và hơi thở': [L('tho'), A('Nhập định bế quan', () => T.Cultivation.toggleMeditate())],
+    'Linh căn và ngộ tính': [A('Ngộ đạo ngay', () => T.Cultivation.enlighten()), L('n1')], 'Lộ trình cảnh giới': [A('Đột phá', () => { UI.closeModal(); T.Cultivation.breakthrough(); })], 'Tâm ma và đột phá': [A('Tịnh hóa Tâm ma', () => T.Cultivation.suppressDemon()), L('duc')],
+    'Thiên kiếp': [A('Đột phá, độ kiếp', () => { UI.closeModal(); T.Cultivation.breakthrough(); })], 'Âm dương': [L('lich')], 'Ngũ hành': [L('hanh')], 'Bát quái': [L('hanh')], 'Thiên can, địa chi': [L('lich')], 'Mười hai canh giờ': [L('lich')], 'Hai mươi bốn tiết khí': [L('lich')],
+    'Trái Đất': [L('era'), L('gay')], 'Mặt trăng': [L('lich')], 'Mùa và khí hậu': [L('gay')], 'Thời tiết và cơ thể': [LIFE], 'Bầu trời trong game': [L('lich'), L('gay')], 'Ăn uống': [L('an'), LIFE], 'Giấc ngủ': [A('Ngủ 8 giờ', () => { UI.closeModal(); setTimeout(Lf.sleep, 80); }), L('n1')],
+    'Vận động và khí công': [L('tho')], 'Tịch cốc': [LIFE], 'Sinh hoạt trong game': [LIFE], 'Sinh, lão, bệnh, tử': [L('tuan')], 'Vô thường': [L('lich')], 'Nhân quả': [L('duc')], 'Ngũ thường': [L('duc')], 'Tri túc, tâm bình': [L('duc')], 'Gia đình và sư môn': [L('duc')],
+    'Thời gian và thọ nguyên': [L('tuan')], 'Vòng lặp khoa học': [L('n1')], 'Thí nghiệm trên chính mình (N=1)': [L('n1')], 'Ngũ hành trong game': [L('hanh')]
+  };
+  function dyn(title, ch) {
+    const D = T.DATA, ent = o => Array.isArray(o) ? o.map(x => [x.id, x]) : Object.entries(o || {}), f = o => ent(o).find(([, v]) => v.name === title), s = S(), sy = T.Systems;
+    if (/Công Pháp/.test(ch)) { const a = f(D.ARTS); return a ? [A('Nâng cấp công pháp', () => sy.upgradeArt(a[0]))] : []; }
+    if (/Nơi Tu Luyện/.test(ch)) { const p = f(D.PLACES); return p ? [A('Đến nơi này', () => { if (s.realmIdx < p[1].minRealm && !s.custom.godMode) return UI.toast('Cần đạt ' + D.REALMS[p[1].minRealm].name + '!', 'rose'); s.placeId = p[0]; T.State.save(); UI.renderAll(); UI.toast('Đã đến ' + p[1].name, 'emerald'); })] : []; }
+    if (/Vật Phẩm/.test(ch)) { const i = f(D.ITEMS); return i ? [i[1].price > 0 ? A(`Mua 1 (${sy.getMarketPrice(i[0])} linh thạch)`, () => sy.buyItem(i[0])) : null, A(`Dùng 1 (có ${(s.bag || {})[i[0]] || 0})`, () => sy.useItem(i[0]))].filter(Boolean) : []; }
+    if (/Trận Pháp/.test(ch)) { let x; if ((x = f(D.FORMATIONS))) return [A('Bày trận', () => sy.activateFormation(x[0]))]; if ((x = f(D.PETS))) return [A('Nhận linh thú', () => sy.adoptPet(x[0]))]; if ((x = f(D.SECTS))) return [A('Gia nhập tông môn', () => sy.joinSect(x[0]))]; return []; }
+    if (/Bí Cảnh/.test(ch)) { const d = f(D.DUNGEONS); return d ? [A('Vào bí cảnh', () => { UI.closeModal(); setTimeout(() => T.Combat.startDungeon(d[0]), 80); })] : []; }
+    return [];
+  }
+  T.Book.acts = (title, ch) => { try { return MAP[title] || dyn(title, ch); } catch (e) { return []; } };
+  T.Lab = { open, ev, go };
+  const ui = setInterval(() => {
+    const wrap = document.querySelector('#stage-wrap .stage-tag'), sw = wrap && [...wrap.querySelectorAll('button')].find(b => b.textContent === 'Đổi cảnh');
+    if (!sw) return; clearInterval(ui);
+    const b = document.createElement('button'); b.className = sw.className; b.style.cssText = sw.style.cssText; b.style.marginLeft = '4px'; b.textContent = 'Thực hành'; b.onclick = () => open(); sw.parentNode.insertBefore(b, sw.nextSibling);
+  }, 700);
+})();
 
 </script>
 </body>

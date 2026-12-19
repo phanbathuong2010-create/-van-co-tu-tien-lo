@@ -52,7 +52,7 @@
   function clim() {
     const lat = Sky.lat || 0, al = Math.abs(lat), doy = Sky.doy || 1, km = clamp(W._alt || 0, 0, 1) * 60;
     const sea = Math.sin(2 * Math.PI * (doy - 110) / 365.25) * (lat >= 0 ? 1 : -1);
-    let Tt = 30 - .005 * lat * lat + .18 * al * sea + 5.5 * Math.cos(2 * Math.PI * (Sky.loc - 15) / 24) - 6.5 * Math.min(km, 11);
+    let Tt = 27 - .0068 * lat * lat + .18 * al * sea + 5.5 * Math.cos(2 * Math.PI * (Sky.loc - 15) / 24) - 6.5 * Math.min(km, 11);
     let pr = al < 10 ? .38 : al < 20 ? .26 : al < 32 ? .14 : al < 55 ? .3 : .18; if (al >= 8 && al < 28) pr += .18 * sea; pr = clamp(pr, .05, .6);
     const tg = (Sky.st.gd * 24 + Sky.st.utc) / 6, x = clamp((vn(tg + lat * .07) * .6 + vn(tg * 1.7 + (Sky.lon || 0) * .05 + 40) * .4 - .5) * 2.2 + .5, 0, 1);
     let kind = 'clear';
@@ -178,7 +178,7 @@
     if (!fade) { fade = document.createElement('div'); fade.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;transition:opacity .8s;pointer-events:none;z-index:99999'; document.body.appendChild(fade); }
     fade.style.opacity = 1;
     setTimeout(() => {
-      Sky.st.utc += 8; L.rest = clamp(L.rest + 85, 0, 100); L.food = clamp(L.food - 14, 0, 100); L.water = clamp(L.water - 18, 0, 100);
+      Sky.st.utc += 8; if (T.Lab) T.Lab.ev('sleep', 1); L.rest = clamp(L.rest + 85, 0, 100); L.food = clamp(L.food - 14, 0, 100); L.water = clamp(L.water - 18, 0, 100);
       const st = T.Stats.getDerived(); s.hp = Math.min(st.maxHp, s.hp + st.maxHp * .3);
       T.State.addLog('Ngủ một giấc tám giờ, tỉnh dậy sảng khoái.', 'good'); T.State.markDirty(); refresh();
     }, 900);
@@ -186,6 +186,7 @@
   }
   function openPanel() { lf(); T.UI.openModal('Sinh Hoạt · Đời Sống Thật', html(), []); bind(); }
 
+  T.Life = { lf, open: openPanel, sleep, act, clim: () => C, today, lunar, fest, sunTimes, season, mulOf };
   const tick0 = M.tick;
   M.tick = function () { tick0.apply(this, arguments); if (dead) return; try { sec(); } catch (e) { dead = true; console.warn('v20', e); } };
   const pre = F.pre;

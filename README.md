@@ -256,3 +256,20 @@ Giữ nguyên cấu trúc phẳng. File mới: `scenery21.js`, `book21.js`. File
 - Cảnh 3D thật ở xa, có khối và chiều sâu: ba lớp núi đá tiên cảnh kiểu Trương Gia Giới (chân loe, vách đá, đỉnh phủ rừng thông), năm đảo bay có thác nước và đung đưa nhẹ, bảy tiên hạc bay lượn vỗ cánh. Shader riêng: sáng tối theo mặt trời và mặt trăng, sương theo khoảng cách và theo màu chân trời nên khớp bầu trời ngày đêm. Chỉ hiện ở chế độ "Trời: Mô phỏng", ẩn trong hang và khi bay quá cao.
 - Nút "Bách khoa" mở Vạn Cổ Bách Khoa Toàn Thư: 5 chương kiến thức (nhập môn tu tiên, vũ trụ quan phương Đông, Trái Đất và thiên nhiên, dưỡng sinh, nhân sinh) và 7 chương dữ liệu tự lấy từ game (cảnh giới, ngũ hành, công pháp, nơi tu luyện, vật phẩm, trận pháp linh thú tông môn, bí cảnh ma vật). Có ô tìm kiếm và nút lưu cả cuốn thành file .txt.
 - Chưa làm: mặt nước 3D phản chiếu và tường thành, nhà cửa 3D gần người chơi (cần sửa code dựng địa hình).
+
+## v22: bách khoa có chứng minh và cách làm khoa học (file mới: `bookx22.js`)
+Giữ nguyên cấu trúc phẳng. File mới: `bookx22.js`. File sửa: `book21.js` (nhãn chứng cứ, khung chứng minh, nối chương mới), `index.html`, `sw.js`, `package.json`, `README.md`.
+- Mỗi mục có nhãn mức chứng cứ: Khoa học, Truyền thống, Triết lý, Hư cấu (game). Phần "Chứng minh, cơ sở" và "Cách làm khoa học" mở ngay trong mục.
+- 19 mục có công thức, ví dụ tính và nguồn: bán kính Trái Đất theo Eratosthenes, mùa và độ dài ngày theo vĩ độ, chu kỳ trăng 29,53 ngày từ 27,32 và 365,26, can chi và canh giờ bằng phép chia dư, tiết khí theo kinh độ hoàng đạo, cấu trúc toán của ngũ hành, giấc ngủ, ăn uống (Mifflin–St Jeor), vận động (WHO), thiền và thở chậm, tịch cốc, nhân quả bằng hàm mũ, tri túc, thọ nguyên.
+- Chương VI: phương pháp khoa học, bậc chứng cứ, cách phân loại nhãn, thí nghiệm N=1 trên chính mình, giới hạn và an toàn.
+- Chương Kiểm Chứng Dữ Liệu Game: mã tự tính từ dữ liệu game xem bảng ngũ hành có đúng quy tắc, cảnh giới có tăng đều, công thức chân trời.
+- Tìm kiếm quét cả phần chứng minh. File .txt xuất cả phần chứng minh. Nguồn nên được đối chiếu lại khi dùng cho mục đích y tế.
+
+## v23: thực hành ngay trong game (file mới: `lab23.js`) và sửa thứ tự nạp
+Giữ nguyên cấu trúc phẳng. File mới: `lab23.js`. File sửa: `life20.js` (mở hàm `TuTien.Life`, ghi nhận giấc ngủ), `book21.js` (nút Thực hành trong từng mục, nút Phòng Thực Hành, sửa mô tả Tâm ma), `index.html`, `sw.js`, `package.json`, `README.md`.
+- SỬA LỖI: `life20.js` (v20) nạp trước `main.js` nên không thấy `TuTien.Main` và tự tắt. Nay `life20.js` và `lab23.js` nạp ngay sau `main.js`, hệ đời sống (lịch, khí hậu, thời tiết tự nhiên, đói khát mệt, đom đóm, âm thanh, nút Sinh hoạt) chạy được từ bản này.
+- Mỗi mục bách khoa có nút hành động làm ngay: Tọa thiền (nhập định), Ngộ đạo, Đột phá, Tịnh hóa Tâm ma, Ngủ 8 giờ, mở bảng Sinh hoạt, hoặc vào bài thực hành tương ứng.
+- Phòng Thực Hành (nút "Thực hành" và nút trong sách), 9 bài: luyện thở cộng hưởng và Bát Đoạn Cẩm có hướng dẫn và đếm giờ; gậy bóng đo vĩ độ (tua đến giữa trưa, đo, so với vĩ độ thật); đo chu vi Trái Đất theo Eratosthenes; lịch và thiên văn (can chi năm và ngày, canh giờ, tiết khí, âm lịch, pha trăng, độ dài ngày); dinh dưỡng và nước (BMR, BMI); thí nghiệm N=1 (nền, can thiệp, hiệu ứng Cohen d); nhân quả và biết ơn (bố thí giảm Tâm ma 1%, nhật ký biết ơn +1 may mắn, máy tính 1%); mục tiêu tuần có thưởng mỗi 7 ngày; ngũ hành, bát quái và câu đố.
+- Mục dữ liệu nối với hành động thật của game: Công pháp (nâng cấp), Nơi tu luyện (đến), Vật phẩm (mua, dùng), Trận pháp (bày), Linh thú (nhận), Tông môn (gia nhập), Bí cảnh (vào).
+- Thưởng nhỏ và có giới hạn (may mắn tối đa 40, mỗi việc một lần mỗi ngày game). Dữ liệu lưu trong save (`life.lab`); số cân nặng, chiều cao nhập ở bài dinh dưỡng không được lưu.
+- Chưa làm: NPC ngủ và đóng cửa hàng ban đêm, quần áo giữ ấm, động vật ban ngày.

@@ -36,7 +36,7 @@
     ['V. Nhân Sinh', [
       ['Sinh, lão, bệnh, tử', 'Là quy luật của mọi người. Chấp nhận điều đó không phải bi quan mà để sống trọn vẹn từng ngày.'],
       ['Vô thường', 'Không gì giữ nguyên mãi. Vui hay buồn đều qua đi; hiểu vô thường giúp bớt kiêu khi thuận lợi và bớt tuyệt vọng khi khó khăn.'],
-      ['Nhân quả', 'Gieo nhân nào gặt quả nấy. Việc thiện việc ác đều để lại dấu vết trong lòng người và trong đời sống; trong game, nghiệp lực ảnh hưởng đến đột phá.'],
+      ['Nhân quả', 'Gieo nhân nào gặt quả nấy. Việc thiện việc ác đều để lại dấu vết trong lòng người và trong đời sống; trong game, Tâm ma tích lũy từ thất bại làm giảm cơ hội đột phá, còn bố thí và thiền giúp giảm Tâm ma.'],
       ['Ngũ thường', 'Nhân, nghĩa, lễ, trí, tín: thương người, làm điều đúng, biết kính trọng, sáng suốt, giữ lời. Năm đức này là gốc của người quân tử.'],
       ['Tri túc, tâm bình', 'Biết đủ là giàu. Tham muốn vô hạn sinh ra khổ; giữ lòng bình thản trước được mất là gốc của tâm cảnh vững.'],
       ['Gia đình và sư môn', 'Cha mẹ, anh em, thầy trò là những mối quan hệ nuôi dưỡng mình nhất. Tu thân trước, rồi tề gia, rồi mới tính việc lớn.'],
@@ -57,20 +57,24 @@
     ];
   };
   let book = S, ch = 0, q = '';
-  const open = () => { try { book = S.concat(dyn()); } catch (e) { console.warn('v21 sách', e); book = S; } ch = 0; q = ''; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind(); };
+  const open = () => { try { book = S.concat(T.Book.extra, dyn(), T.Book.live ? (() => { try { return T.Book.live(); } catch (e) { console.warn('v22 kiểm chứng', e); return []; } })() : []); } catch (e) { console.warn('v21 sách', e); book = S.concat(T.Book.extra); } ch = 0; q = ''; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind(); };
+  const actBtns = (t, c) => (T.Book.acts ? T.Book.acts(t, c) : []).map((a, i) => `<button data-act="${i}" data-t="${esc(t)}" data-c="${esc(c)}" style="margin:2px 4px 8px 0;padding:4px 9px;border:1px solid #10b981;border-radius:7px;font-size:11px;color:#6ee7b7">${esc(a.label)}</button>`).join('');
+  const TAGS = { KH: ['Khoa học', '#34d399'], TT: ['Truyền thống', '#fbbf24'], TL: ['Triết lý', '#a78bfa'], HC: ['Hư cấu, game', '#f472b6'] }, CTAG = ['TT', 'TT', 'KH', 'KH', 'TL'];
   const rows = () => {
-    const ql = q.trim().toLowerCase(), r = ql ? book.flatMap(c => c[1].filter(e => (e[0] + ' ' + e[1]).toLowerCase().includes(ql)).map(e => [e[0], e[1], c[0]])) : book[ch][1];
-    return r.map(e => `<details style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:5px 0">${esc(e[0])}${e[2] ? ' <span class="text-[10px] text-slate-500">· ' + esc(e[2]) + '</span>' : ''}</summary><p class="text-[12px] text-slate-300" style="padding:2px 0 9px;line-height:1.6">${esc(e[1])}</p></details>`).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
+    const ql = q.trim().toLowerCase(), X = T.Book.ext, items = [];
+    book.forEach((c, i) => { if (ql || i === ch) c[1].forEach(e => { const x = X[e[0]] || {}; if (!ql || (e[0] + ' ' + e[1] + ' ' + (x.p || '') + ' ' + (x.h || '')).toLowerCase().includes(ql)) items.push([e, c[0], x.k || (/^Dữ Liệu/.test(c[0]) ? 'HC' : CTAG[i] || 'KH'), x]); }); });
+    return items.map(([e, cn, k, x]) => `<details style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:5px 0">${esc(e[0])} <span style="font-size:10px;color:${TAGS[k][1]}">[${TAGS[k][0]}]</span>${ql ? ' <span class="text-[10px] text-slate-500">· ' + esc(cn) + '</span>' : ''}</summary><p class="text-[12px] text-slate-300" style="padding:2px 0 6px;line-height:1.6">${esc(e[1])}</p>${x.p ? `<p class="text-[12px] text-slate-300" style="padding:0 0 6px;line-height:1.6"><b class="text-emerald-300">Chứng minh, cơ sở:</b> ${esc(x.p)}</p>` : ''}${x.h ? `<p class="text-[12px] text-slate-300" style="padding:0 0 9px;line-height:1.6"><b class="text-sky-300">Cách làm khoa học:</b> ${esc(x.h)}</p>` : ''}${actBtns(e[0], cn)}</details>`).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
   };
   const tabs = () => book.map((c, i) => `<button data-bk="${i}" style="padding:4px 8px;margin:2px;border-radius:6px;font-size:11px;border:1px solid ${i === ch && !q ? '#f59e0b' : '#475569'}">${esc(c[0])}</button>`).join('');
-  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm: nhân quả, Kim Đan, mùa, ngủ..." value="${esc(q)}" style="width:100%;padding:7px 9px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;margin-bottom:6px"><div id="bk-tabs">${tabs()}</div><div id="bk-list" style="max-height:48vh;overflow:auto;margin-top:6px">${rows()}</div><button data-bk="txt" style="margin-top:8px;padding:5px 10px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu cả cuốn thành file .txt</button></div>`;
+  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm: nhân quả, Kim Đan, mùa, ngủ..." value="${esc(q)}" style="width:100%;padding:7px 9px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;margin-bottom:6px"><div id="bk-tabs">${tabs()}</div><div id="bk-list" style="max-height:48vh;overflow:auto;margin-top:6px">${rows()}</div><button data-bk="txt" style="margin-top:8px;padding:5px 10px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu cả cuốn thành file .txt</button> <button data-bk="lab" style="margin-top:8px;padding:5px 10px;border:1px solid #10b981;border-radius:7px;font-size:12px;color:#6ee7b7">Phòng Thực Hành</button></div>`;
   function bind() {
     const r = document.getElementById('bk-root'); if (!r) return;
-    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { if (b.dataset.bk === 'txt') return save(); ch = +b.dataset.bk; q = ''; document.getElementById('bk-q').value = ''; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); }; });
+    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { if (b.dataset.bk === 'txt') return save(); if (b.dataset.bk === 'lab') return T.Lab && T.Lab.go('tho'); ch = +b.dataset.bk; q = ''; document.getElementById('bk-q').value = ''; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); }; });
+    r.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { const a = ((T.Book.acts && T.Book.acts(b.dataset.t, b.dataset.c)) || [])[+b.dataset.act]; if (a) a.run(); }; });
     document.getElementById('bk-q').oninput = e => { q = e.target.value; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); };
   }
   function save() {
-    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', '']; book.forEach(c => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => o.push('- ' + e[0] + ': ' + e[1])); o.push(''); });
+    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', '']; book.forEach(c => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => { const x = T.Book.ext[e[0]] || {}; o.push('- ' + e[0] + ': ' + e[1]); if (x.p) o.push('  Chứng minh, cơ sở: ' + x.p); if (x.h) o.push('  Cách làm khoa học: ' + x.h); }); o.push(''); });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o.join('\n')], { type: 'text/plain;charset=utf-8' })); a.download = 'van-co-bach-khoa-toan-thu.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   }
   const ui = setInterval(() => {
@@ -78,5 +82,5 @@
     if (!sw) return; clearInterval(ui);
     const b = document.createElement('button'); b.className = sw.className; b.style.cssText = sw.style.cssText; b.style.marginLeft = '4px'; b.textContent = 'Bách khoa'; b.onclick = open; sw.parentNode.insertBefore(b, sw.nextSibling);
   }, 600);
-  T.Book = { open };
+  T.Book = { open, ext: {}, extra: [], live: null, acts: null };
 })();
