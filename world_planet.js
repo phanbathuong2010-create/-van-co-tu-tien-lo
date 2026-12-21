@@ -151,7 +151,7 @@ Object.assign(TuTien.World, {
   },
 
   placeWindow(ax, az) {
-    Object.keys(this.sc).forEach(k => { this.sc[k].instanceMatrix.needsUpdate = true; });
+    Object.keys(this.sc).forEach(k => { const m = this.sc[k]; if (m && m.instanceMatrix) m.instanceMatrix.needsUpdate = true; }); // v24: bỏ qua các cờ _real, _v10 đặt chung trong sc
     this.anchor.x = ax; this.anchor.z = az;
     this.wgrp.position.set(ax - this.ox, 0, az - this.oz);
   },

@@ -15,6 +15,7 @@
     const s = T.State.data; if (!s) return null; const o = s.life || (s.life = {});
     o.food = o.food ?? 80; o.water = o.water ?? 85; o.rest = o.rest ?? 90; o.auto = o.auto ?? true; o.wx = o.wx ?? true; o.snd = o.snd ?? true; return o;
   };
+  const felt = () => (T.Body && T.Body.Tf != null ? T.Body.Tf : C.T);
   const init = () => { if (iTC < 0) { const f = re => { const i = T.DATA.REALMS.findIndex(r => re.test(r.name)); return i < 0 ? 99 : i; }; iTC = f(/Trúc Cơ/); iKD = f(/Kim Đan/); } };
   const vn = x => { const i = Math.floor(x), u = x - i, h = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; const w = u * u * (3 - 2 * u); return h(i) * (1 - w) + h(i + 1) * w; };
 
@@ -60,7 +61,26 @@
     else if (x > 1 - pr) kind = Tt < 1.5 ? 'snow' : (x > 1 - pr * .22 && Tt > 16 ? 'storm' : 'rain');
     else if (x > .5) kind = 'cloud'; else if (Tt > 11 && Tt < 26 && sea > -.2 && sea < .6 && x < .3) kind = 'petal';
     if (kind === 'rain' || kind === 'storm') Tt -= 3;
-    return { T: Tt, kind, pr, x };
+    return Object.assign({ T: Tt, kind, pr, x }, moist(Tt, kind, km));
+  }
+  // v24: độ ẩm, gió, nhiệt cảm giác, UV, khí áp. Công thức: Magnus (điểm sương), gió lạnh Siple-Passel (NWS/Canada 2001), chỉ số nóng Rothfusz (NWS), UVI ≈ 12,5·μ^2,42 (Allaart 2004), khí quyển chuẩn ISA.
+  const SAT = t => 6.112 * Math.exp(17.62 * t / (243.12 + t));
+  function moist(Tt, kind, km) {
+    const diur = 5.5 * Math.cos(2 * Math.PI * (Sky.loc - 15) / 24), dep = { clear: 10, cloud: 6, petal: 8, rain: 1.5, storm: 1.2, snow: 1.5 }[kind] ?? 8;
+    const Td = Math.min(Tt - diur - dep, Tt - .2), RH = clamp(100 * SAT(Td) / SAT(Tt), 8, 100);
+    const tg = (Sky.st.gd * 24 + Sky.st.utc) / 6, wind = Math.min(140, (4 + 16 * vn(tg * 2.3 + (Sky.lon || 0) * .03 + 7)) * ({ storm: 2.2, rain: 1.5, snow: 1.2 }[kind] || 1) * (1 + .1 * Math.min(km, 10)));
+    let AT = Tt;
+    if (Tt <= 10 && wind >= 4.8) { const v = Math.pow(wind, .16); AT = 13.12 + .6215 * Tt - 11.37 * v + .3965 * Tt * v; }
+    else if (Tt >= 26.7 && RH >= 40) { const F = Tt * 1.8 + 32; AT = Math.max(Tt, ((-42.379 + 2.04901523 * F + 10.14333127 * RH - .22475541 * F * RH - 6.83783e-3 * F * F - 5.481717e-2 * RH * RH + 1.22874e-3 * F * F * RH + 8.5282e-4 * F * RH * RH - 1.99e-6 * F * F * RH * RH) - 32) / 1.8); }
+    const mu = Math.max(0, Sky.sun ? Sky.sun.y : 0), uvi = 12.5 * Math.pow(mu, 2.42) * (1 + .1 * Math.min(km, 10)) * ({ cloud: .7, rain: .3, storm: .2, snow: .4 }[kind] ?? 1);
+    const h = km * 1000, P = h <= 11000 ? 101.325 * Math.pow(1 - 2.25577e-5 * h, 5.25588) : 22.632 * Math.exp(-(h - 11000) / 6341.6);
+    return { RH, Td, wind, AT, uvi, P, km };
+  }
+  const LAST = { flash: 0, thunder: 0, d: 0 };
+  function strike(dkm) { // sét ở cách dkm km: chớp thấy ngay, sấm đến sau d / tốc độ âm (331,3 + 0,606·T m/s)
+    const dl = dkm * 1000 / (331.3 + .606 * C.T); LAST.flash = Date.now(); LAST.thunder = LAST.flash + dl * 1000; LAST.d = dkm;
+    F.flash = 1; setTimeout(() => { F.flash = .5; }, 70); setTimeout(() => { F.flash = 0; }, 170); thunder(dl);
+    if (T.Life && T.Life.onFlash) T.Life.onFlash(dkm); setTimeout(() => { if (T.Life && T.Life.onThunder) T.Life.onThunder(dkm); }, dl * 1000);
   }
   function applyWx(L) {
     const k = C.kind, f = k === 'rain' || k === 'storm' ? 'rain' : k === 'snow' ? 'snow' : k === 'petal' ? 'petal' : 'clear';
@@ -74,19 +94,20 @@
 
   // ---------- Cơ thể ----------
   function mulOf(L, s) {
-    init(); const tc = s.realmIdx >= iKD ? .05 : s.realmIdx >= iTC ? .25 : 1, lo = Math.min(L.food, L.water, L.rest), ex = C.T < -5 || C.T > 40;
+    init(); const tc = s.realmIdx >= iKD ? .05 : s.realmIdx >= iTC ? .25 : 1, lo = Math.min(L.food, L.water, L.rest), ex = felt() < -5 || felt() > 40;
     let m = tc < 1 ? 1 : lo < 10 ? .45 : lo < 25 ? .7 : lo < 45 ? .9 : lo > 75 ? 1.06 : 1; if (ex && tc === 1) m *= .8;
+    if (T.Body && T.Body.xpMul) m *= T.Body.xpMul;
     return { m, tc, ex, lo };
   }
   function eat(L, s, quiet) { s.stones -= 2; L.food = clamp(L.food + 55, 0, 100); if (!quiet) T.State.addLog('Dùng một bữa cơm (-2 linh thạch).', 'good'); }
   function sec() {
     const s = T.State.data, L = lf(); if (!s || !L || M.rebirthing) return;
-    C = clim(); applyWx(L);
-    const bt = T.State.activeBattle, fight = !!(bt && !bt.finished), god = !!(s.custom && s.custom.godMode), { m, tc, ex } = mulOf(L, s), act = fight ? 1.5 : 1, med = s.isMeditating ? .6 : 1;
+    C = clim(); applyWx(L); const B = T.Body; if (B && !B.broken) { try { B.step(L, s, C); } catch (e) { B.broken = true; B.Tf = null; B.xpMul = B.actMul = B.foodMul = B.waterMul = B.restMul = 1; console.warn('v24 cơ thể', e); } }
+    const bt = T.State.activeBattle, fight = !!(bt && !bt.finished), god = !!(s.custom && s.custom.godMode), { m, tc, ex } = mulOf(L, s), bf = B || { actMul: 1, foodMul: 1, waterMul: 1, restMul: 1 }, Tq = felt(), act = (fight ? 1.5 : 1) * bf.actMul, med = s.isMeditating ? .6 : 1;
     if (!god) {
-      L.food = clamp(L.food - 100 / 1500 * med * act * tc * (1 + Math.max(0, 8 - C.T) / 15), 0, 100);
-      L.water = clamp(L.water - 100 / 1100 * med * act * tc * (1 + Math.max(0, C.T - 26) / 12), 0, 100);
-      L.rest = clamp(L.rest - 100 / 1900 * act * (tc < 1 ? .4 : 1) + (s.isMeditating && !fight ? .035 : 0) + (Sky.e < 0 && s.isMeditating ? .015 : 0), 0, 100);
+      L.food = clamp(L.food - 100 / 1500 * med * act * tc * bf.foodMul * (1 + Math.max(0, 8 - Tq) / 15), 0, 100);
+      L.water = clamp(L.water - 100 / 1100 * med * act * tc * bf.waterMul * (1 + Math.max(0, Tq - 26) / 12), 0, 100);
+      L.rest = clamp(L.rest - 100 / 1900 * act * bf.restMul * (tc < 1 ? .4 : 1) + (s.isMeditating && !fight ? .035 : 0) + (Sky.e < 0 && s.isMeditating ? .015 : 0), 0, 100);
     }
     if (L.auto && !fight) { if (L.food < 30 && s.stones >= 2) eat(L, s); if (L.water < 30) { L.water = clamp(L.water + 60, 0, 100); } }
     const st = T.Stats.getDerived(), cap = st.realm.reqXp;
@@ -94,7 +115,7 @@
     if (!god && tc === 1 && !fight && (L.food <= 0 || L.water <= 0 || ex)) s.hp = Math.max(st.maxHp * .1, s.hp - st.maxHp * .01);
     const d = today(), key = d.toISOString().slice(0, 10);
     if (L.day !== key) { L.day = key; const f = fest(d); if (f && L.fest !== f[0] + d.getUTCFullYear()) { L.fest = f[0] + d.getUTCFullYear(); T.UI.toast('Hôm nay: ' + f[1] + (f[2] ? ', lì xì +' + f[2] + ' linh thạch' : '') + '.', 'amber'); T.State.addLog('Ngày ' + f[1] + '.', 'good'); if (f[2]) s.stones += f[2]; } }
-    if (C.kind === 'storm' && F.on && Date.now() > stormAt) { stormAt = Date.now() + 8000 + R() * 17000; F.flash = 1; setTimeout(() => { F.flash = .5; }, 70); setTimeout(() => { F.flash = 0; }, 170); thunder(.4 + R() * 2.2); }
+    if (C.kind === 'storm' && F.on && Date.now() > stormAt) { stormAt = Date.now() + 8000 + R() * 17000; strike(.14 + R() * 1.1); }
     sound(L); paintChip(L, s);
   }
 
@@ -105,15 +126,18 @@
     const o = ctx.createOscillator(), lo = ctx.createOscillator(), lg = ctx.createGain(), am = ctx.createGain(), lvl = ctx.createGain();
     o.frequency.value = 4300; lo.frequency.value = 8; lg.gain.value = .5; am.gain.value = .5; lvl.gain.value = 0;
     o.connect(am); am.connect(lvl); lvl.connect(ctx.destination); lo.connect(lg); lg.connect(am.gain); o.start(); lo.start();
-    return { ctx, nb, rain: out('bandpass', 3800), wind: out('lowpass', 420), cri: lvl };
+    const o2 = ctx.createOscillator(), l2 = ctx.createOscillator(), g2 = ctx.createGain(), a2 = ctx.createGain(), v2 = ctx.createGain();
+    o2.frequency.value = 5600; l2.frequency.value = 42; g2.gain.value = .5; a2.gain.value = .5; v2.gain.value = 0;
+    o2.connect(a2); a2.connect(v2); v2.connect(ctx.destination); l2.connect(g2); g2.connect(a2.gain); o2.start(); l2.start();
+    return { ctx, nb, rain: out('bandpass', 3800), wind: out('lowpass', 420), cri: lvl, cic: v2 };
   }
   function sound(L) {
     const ctx = T.Audio && T.Audio.ensure && T.Audio.ensure();
-    if (!ctx) { if (au) ['rain', 'wind', 'cri'].forEach(k => { au[k].gain.value = 0; }); return; }
+    if (!ctx) { if (au) ['rain', 'wind', 'cri', 'cic'].forEach(k => { au[k].gain.value = 0; }); return; }
     if (!au || au.ctx !== ctx) au = mkAudio(ctx);
     const q = (W && W.instance) || (W && W._alt > .02) || !L.snd ? 0 : 1, rain = C.kind === 'storm' ? 1 : C.kind === 'rain' ? .6 : 0, night = clamp((-Sky.e - .02) / .12, 0, 1);
     const set = (g, v) => g.gain.setTargetAtTime(v * q, ctx.currentTime, .8);
-    set(au.rain, rain * .09); set(au.wind, .02 + (C.kind === 'cloud' ? .02 : 0) + rain * .03 + Math.abs(Math.sin(Date.now() / 7000)) * .015); set(au.cri, night * (C.T > 14 && !rain ? .012 : 0));
+    set(au.rain, rain * .09); set(au.wind, .02 + (C.kind === 'cloud' ? .02 : 0) + rain * .03 + Math.abs(Math.sin(Date.now() / 7000)) * .015); set(au.cri, night * (C.T > 14 && !rain ? .012 : 0)); set(au.cic, clamp(Sky.e / .3, 0, 1) * (C.T > 27 && Math.abs(Sky.lat || 0) < 35 && !rain ? .006 : 0));
   }
   function thunder(delay) {
     const ctx = au && au.ctx; if (!ctx || T.State.muted) return;
@@ -144,8 +168,8 @@
 
   // ---------- Giao diện ----------
   function paintChip(L, s) {
-    if (!chip) return; const w = L.food < 25 ? 'đói' : L.water < 25 ? 'khát' : L.rest < 25 ? 'mệt' : '';
-    chip.textContent = Math.round(C.T) + '°C' + (w ? ' · ' + w : ' · Sinh hoạt'); chip.style.color = w ? '#fca5a5' : '';
+    if (!chip) return; const bs = T.Body && T.Body.status ? T.Body.status(L) : '', w = bs || (L.food < 25 ? 'đói' : L.water < 25 ? 'khát' : L.rest < 25 ? 'mệt' : '');
+    chip.textContent = Math.round(C.T) + '°C' + (C.AT != null && Math.abs(C.AT - C.T) >= 2 ? ' (cảm giác ' + Math.round(C.AT) + ')' : '') + (w ? ' · ' + w : ' · Sinh hoạt'); chip.style.color = w ? '#fca5a5' : '';
   }
   const bar = (n, v, c) => `<div class="text-[11px] text-slate-300" style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:42px">${n}</span><div style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div><b style="width:26px;text-align:right">${Math.round(v)}</b></div>`;
   const btn = (a, t) => `<button data-lf="${a}" style="padding:5px 9px;border:1px solid #475569;border-radius:7px;font-size:12px;margin:2px">${t}</button>`;
@@ -163,7 +187,7 @@
       <div>${btn('auto', 'Tự ăn uống: ' + on(L.auto))}${btn('wx', 'Thời tiết tự nhiên: ' + on(L.wx))}${btn('snd', 'Âm thanh môi trường: ' + on(L.snd))}</div></div>`;
   }
   function bind() { document.querySelectorAll('#lf-root [data-lf]').forEach(b => { b.onclick = () => act(b.dataset.lf); }); }
-  function refresh() { const r = document.getElementById('lf-root'); if (r) { r.outerHTML = html(); bind(); } }
+  function refresh() { if (T.Body && T.Body.refresh) return T.Body.refresh(); const r = document.getElementById('lf-root'); if (r) { r.outerHTML = html(); bind(); } }
   function act(a) {
     const s = T.State.data, L = lf(), U = T.UI;
     if (a === 'eat') { if ((s.stones || 0) < 2) return U.toast('Không đủ linh thạch để ăn.', 'amber'); eat(L, s, true); }
@@ -172,7 +196,8 @@
     else if (a === 'auto') L.auto = !L.auto; else if (a === 'wx') { L.wx = !L.wx; lastSet = null; } else if (a === 'snd') L.snd = !L.snd;
     T.State.markDirty(); if (U.updateHUD) U.updateHUD(); refresh();
   }
-  function sleep() {
+  function sleep(h) {
+    if (T.Body && T.Body.sleep) return T.Body.sleep(typeof h === 'number' ? h : 8);
     const L = lf(), s = T.State.data;
     if (Sky.st.mode === 2) return T.UI.toast('Đang ở giờ Thực. Đổi nút Ngày đêm sang Nhanh để ngủ qua đêm.', 'amber');
     if (!fade) { fade = document.createElement('div'); fade.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;transition:opacity .8s;pointer-events:none;z-index:99999'; document.body.appendChild(fade); }
@@ -184,9 +209,9 @@
     }, 900);
     setTimeout(() => { fade.style.opacity = 0; }, 1500);
   }
-  function openPanel() { lf(); T.UI.openModal('Sinh Hoạt · Đời Sống Thật', html(), []); bind(); }
+  function openPanel() { lf(); if (T.Body && T.Body.open) return T.Body.open(); T.UI.openModal('Sinh Hoạt · Đời Sống Thật', html(), []); bind(); }
 
-  T.Life = { lf, open: openPanel, sleep, act, clim: () => C, today, lunar, fest, sunTimes, season, mulOf };
+  T.Life = { lf, open: openPanel, sleep, act, clim: () => C, today, lunar, fest, sunTimes, season, mulOf, strike, last: LAST, felt, tcOf: s => { init(); return s.realmIdx >= iKD ? .05 : s.realmIdx >= iTC ? .25 : 1; }, snd: () => au };
   const tick0 = M.tick;
   M.tick = function () { tick0.apply(this, arguments); if (dead) return; try { sec(); } catch (e) { dead = true; console.warn('v20', e); } };
   const pre = F.pre;

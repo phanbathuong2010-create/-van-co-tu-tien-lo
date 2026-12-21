@@ -1,10 +1,10 @@
-const CACHE = 'vanco-tutien-3d-v33-v23';
+const CACHE = 'vanco-tutien-3d-v34-v24';
 const SHELL = [
   './', './index.html', './manifest.json', './style.css', './tailwind.css', './three.min.js',
   './data.js', './mods.js', './state.js', './stats.js', './audio.js', './scene3d.js',
   './planet.js', './world.js', './world_planet.js', './world_fly.js', './world_map.js', './world_events.js', './world_npc.js',
   './cultivation.js', './combat.js', './crafting.js',
-  './render.js', './render_tabs.js', './studio.js', './realism.js', './realism2.js', './ui2.js', './upgrade15.js', './upgrade16.js', './photo.js', './photo2.js', './hd18.js', './sky19.js', './life20.js', './scenery21.js', './book21.js', './bookx22.js', './lab23.js', './main.js',
+  './render.js', './render_tabs.js', './studio.js', './realism.js', './realism2.js', './ui2.js', './upgrade15.js', './upgrade16.js', './photo.js', './photo2.js', './hd18.js', './sky19.js', './scenery21.js', './book21.js', './bookx22.js', './bookx24.js', './main.js', './life20.js', './life24.js', './lab23.js', './lab24.js', './lab24b.js', './bookx24b.js',
   './icon-192.png', './icon-512.png'
 ];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];

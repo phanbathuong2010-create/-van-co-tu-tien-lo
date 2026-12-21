@@ -509,7 +509,7 @@ TuTien.World = {
       this.sc.rock.setMatrixAt(nr++, dm.matrix);
     }
     this.sc.rock.count = nr;
-    Object.keys(this.sc).forEach(k => { this.sc[k].instanceMatrix.needsUpdate = true; });
+    Object.keys(this.sc).forEach(k => { const m = this.sc[k]; if (m && m.instanceMatrix) m.instanceMatrix.needsUpdate = true; });
 
     if (isCave) {
       // Đường hẹp hang động: tạo vách đá 2 bên tạo hành lang từ z = R-2 đến z = -(R-3)
@@ -953,7 +953,7 @@ TuTien.World = {
     if (this._kd) { window.removeEventListener('keydown', this._kd); this._kd = null; }
     ['act-btn', 'minimap', 'planet-btn', 'fly-btn', 'fly-spd', 'fly-auto', 'fly-hud', 'tide-banner', 'dg-banner', 'btn-3d-photo', 'photo-bar'].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
     Object.keys(this._lc || {}).forEach(k => this._lc[k].map.dispose());
-    if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k].dispose && this.sc[k].dispose());
+    if (this.sc) Object.keys(this.sc).forEach(k => this.sc[k] && this.sc[k].dispose && this.sc[k].dispose());
     if (this.S && this.S.container) this.S.container.style.background = '';
     this.grp = null; this.items = []; this.near = null; this.btn = null; this.map = null; this.S = null; this._place = null; this._themeInit = false;
     this.theme = null; this.decorGrp = {}; this._anim = null; this.mon = []; this.dyn = null; this._lc = {}; this._pl = null; this.sc = null; this.gnd = null;

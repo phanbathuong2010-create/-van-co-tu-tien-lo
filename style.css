@@ -734,3 +734,11 @@ body.photo-mode .planet-btn, body.photo-mode .fly-hud, body.photo-mode .fly-auto
 #hdr-realm { white-space: nowrap; flex: 0 0 auto; }
 #hdr-age { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #btn-mute { padding: 1px 6px; }
+
+
+/* v24: hộp thoại rộng cho sách, phòng thực hành, sinh hoạt; thanh dưới đủ 7 nút */
+body.wide-modal #modal-overlay > div { max-width: min(96vw, 560px); }
+body.wide-modal #modal-body { max-height: 76vh; }
+#bottom-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#bottom-nav .nav-btn > span:last-child { font-size: 8.5px; line-height: 1.1; white-space: nowrap; }
+#bottom-nav .nav-btn .han { font-size: 0.95rem; }

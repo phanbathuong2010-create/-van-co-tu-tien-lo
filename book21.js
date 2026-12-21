@@ -1,5 +1,6 @@
-/* v21: Vạn Cổ Bách Khoa Toàn Thư. 5 chương kiến thức (tu tiên, vũ trụ, thiên nhiên, dưỡng sinh, nhân sinh)
-   và 7 chương dữ liệu tự lấy từ game nên luôn khớp phiên bản. Có tìm kiếm và lưu thành file .txt. */
+/* v21, nâng cấp v24: Vạn Cổ Bách Khoa Toàn Thư. 5 chương kiến thức gốc, các chương mở rộng từ bookx22.js và bookx24.js,
+   7 chương dữ liệu tự lấy từ game nên luôn khớp phiên bản. Mỗi mục có nhãn mức chứng cứ, chứng minh, cách làm khoa học, nguồn,
+   liên kết xem thêm và nút thực hành trong game. Có tìm kiếm không dấu, lọc, theo dõi tiến độ đọc và thực hành, lưu .txt. */
 (function () {
   'use strict';
   const T = window.TuTien; if (!T || !T.UI || !T.DATA) return;
@@ -56,31 +57,72 @@
       ['Dữ Liệu · Bí Cảnh Và Ma Vật', [].concat(L(D.DUNGEONS, d => [d.name, `Khuyến nghị ${rn(d.recRealm)}. ${d.desc}`]), L(D.DEMONS, d => [d.name, d.desc]))]
     ];
   };
-  let book = S, ch = 0, q = '';
-  const open = () => { try { book = S.concat(T.Book.extra, dyn(), T.Book.live ? (() => { try { return T.Book.live(); } catch (e) { console.warn('v22 kiểm chứng', e); return []; } })() : []); } catch (e) { console.warn('v21 sách', e); book = S.concat(T.Book.extra); } ch = 0; q = ''; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind(); };
-  const actBtns = (t, c) => (T.Book.acts ? T.Book.acts(t, c) : []).map((a, i) => `<button data-act="${i}" data-t="${esc(t)}" data-c="${esc(c)}" style="margin:2px 4px 8px 0;padding:4px 9px;border:1px solid #10b981;border-radius:7px;font-size:11px;color:#6ee7b7">${esc(a.label)}</button>`).join('');
-  const TAGS = { KH: ['Khoa học', '#34d399'], TT: ['Truyền thống', '#fbbf24'], TL: ['Triết lý', '#a78bfa'], HC: ['Hư cấu, game', '#f472b6'] }, CTAG = ['TT', 'TT', 'KH', 'KH', 'TL'];
-  const rows = () => {
-    const ql = q.trim().toLowerCase(), X = T.Book.ext, items = [];
-    book.forEach((c, i) => { if (ql || i === ch) c[1].forEach(e => { const x = X[e[0]] || {}; if (!ql || (e[0] + ' ' + e[1] + ' ' + (x.p || '') + ' ' + (x.h || '')).toLowerCase().includes(ql)) items.push([e, c[0], x.k || (/^Dữ Liệu/.test(c[0]) ? 'HC' : CTAG[i] || 'KH'), x]); }); });
-    return items.map(([e, cn, k, x]) => `<details style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:5px 0">${esc(e[0])} <span style="font-size:10px;color:${TAGS[k][1]}">[${TAGS[k][0]}]</span>${ql ? ' <span class="text-[10px] text-slate-500">· ' + esc(cn) + '</span>' : ''}</summary><p class="text-[12px] text-slate-300" style="padding:2px 0 6px;line-height:1.6">${esc(e[1])}</p>${x.p ? `<p class="text-[12px] text-slate-300" style="padding:0 0 6px;line-height:1.6"><b class="text-emerald-300">Chứng minh, cơ sở:</b> ${esc(x.p)}</p>` : ''}${x.h ? `<p class="text-[12px] text-slate-300" style="padding:0 0 9px;line-height:1.6"><b class="text-sky-300">Cách làm khoa học:</b> ${esc(x.h)}</p>` : ''}${actBtns(e[0], cn)}</details>`).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
+  // ---------- Giao diện đọc (v24) ----------
+  let book = S, ch = 0, q = '', flt = 'all';
+  const all = noLive => {
+    try { return S.concat(T.Book.extra, dyn(), !noLive && T.Book.live ? (() => { try { return T.Book.live(); } catch (e) { console.warn('v22 kiểm chứng', e); return []; } })() : []); }
+    catch (e) { console.warn('v21 sách', e); return S.concat(T.Book.extra); }
   };
-  const tabs = () => book.map((c, i) => `<button data-bk="${i}" style="padding:4px 8px;margin:2px;border-radius:6px;font-size:11px;border:1px solid ${i === ch && !q ? '#f59e0b' : '#475569'}">${esc(c[0])}</button>`).join('');
-  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm: nhân quả, Kim Đan, mùa, ngủ..." value="${esc(q)}" style="width:100%;padding:7px 9px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;margin-bottom:6px"><div id="bk-tabs">${tabs()}</div><div id="bk-list" style="max-height:48vh;overflow:auto;margin-top:6px">${rows()}</div><button data-bk="txt" style="margin-top:8px;padding:5px 10px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu cả cuốn thành file .txt</button> <button data-bk="lab" style="margin-top:8px;padding:5px 10px;border:1px solid #10b981;border-radius:7px;font-size:12px;color:#6ee7b7">Phòng Thực Hành</button></div>`;
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const bk = () => { const L = T.Life && T.Life.lf && T.Life.lf(); if (!L) return { read: {}, did: {} }; L.book = L.book || {}; L.book.read = L.book.read || {}; L.book.did = L.book.did || {}; return L.book; };
+  const TAGS = { KH: ['Khoa học', '#34d399', 'Có bằng chứng kiểm chứng được'], TT: ['Truyền thống', '#fbbf24', 'Kinh nghiệm văn hóa, chưa kiểm chứng đầy đủ'], TL: ['Triết lý', '#a78bfa', 'Giá trị sống, không đo bằng thí nghiệm'], HC: ['Hư cấu, game', '#f472b6', 'Do game đặt ra hoặc mô hình của game'] }, CTAG = ['TT', 'TT', 'KH', 'KH', 'TL'];
+  const xOf = (e, cn) => T.Book.ext[e[0]] || (T.Book.dynExt && T.Book.dynExt(e[0], cn)) || {};
+  const kOf = (x, c, i) => x.k || (/^Dữ Liệu/.test(c) ? 'HC' : CTAG[i] || 'KH');
+  const actsOf = (t, c) => { try { return (T.Book.acts ? T.Book.acts(t, c) : []) || []; } catch (e) { return []; } };
+  const actBtns = (t, c) => actsOf(t, c).map((a, i) => `<button data-act="${i}" data-t="${esc(t)}" data-c="${esc(c)}" style="margin:2px 4px 6px 0;padding:5px 10px;border:1px solid #10b981;border-radius:8px;font-size:11.5px;color:#6ee7b7">${esc(a.label)}</button>`).join('');
+  const sec = (c, l, v) => v ? `<p style="font-size:12.5px;color:#cbd5e1;padding:0 0 6px;line-height:1.6"><b class="${c}">${l}:</b> ${esc(v)}</p>` : '';
+  const rows = () => {
+    const ql = norm(q.trim()), items = [], B = bk();
+    book.forEach((c, i) => { if (ql || i === ch) c[1].forEach(e => {
+      const x = xOf(e, c[0]), k = kOf(x, c[0], i); if (ql && !norm(e[0] + ' ' + e[1] + ' ' + (x.p || '') + ' ' + (x.h || '') + ' ' + (x.s || []).join(' ')).includes(ql)) return;
+      if (flt === 'todo' ? B.did[e[0]] : (flt !== 'all' && k !== flt)) return; items.push([e, c[0], k, x]);
+    }); });
+    return (items.length ? `<div class="text-[10px] text-slate-500" style="margin:2px 0">${items.length} mục</div>` : '') + items.map(([e, cn, k, x]) => {
+      const B2 = bk(), mark = (B2.read[e[0]] ? '<span style="color:#34d399" title="Đã đọc"> ✓</span>' : '') + (B2.did[e[0]] ? '<span style="color:#fbbf24" title="Đã mở thực hành"> ★</span>' : '');
+      return `<details data-t="${esc(e[0])}" style="margin:3px 0;border-bottom:1px solid #1e293b"><summary class="text-amber-300" style="cursor:pointer;padding:6px 0">${esc(e[0])} <span style="font-size:10px;color:${TAGS[k][1]}" title="${TAGS[k][2]}">[${TAGS[k][0]}]</span>${mark}${ql ? ' <span class="text-[10px] text-slate-500">· ' + esc(cn) + '</span>' : ''}</summary>` +
+        `<p style="font-size:12.5px;color:#cbd5e1;padding:2px 0 6px;line-height:1.6">${esc(e[1])}</p>${sec('text-emerald-300', 'Chứng minh, cơ sở', x.p)}${sec('text-sky-300', 'Cách làm khoa học', x.h)}` +
+        (x.s && x.s.length ? `<p class="text-[11px] text-slate-400" style="padding:0 0 6px;line-height:1.55"><b class="text-slate-300">Nguồn:</b> ${x.s.map(esc).join(' · ')}</p>` : '') +
+        (x.r && x.r.length ? `<p class="text-[11px]" style="padding:0 0 6px"><b class="text-slate-300">Xem thêm:</b> ${x.r.map(t => `<a data-see="${esc(t)}" style="color:#7dd3fc;cursor:pointer;text-decoration:underline;margin-right:8px">${esc(t)}</a>`).join('')}</p>` : '') + actBtns(e[0], cn) + '</details>';
+    }).join('') || '<p class="text-xs text-slate-400">Không tìm thấy mục nào.</p>';
+  };
+  const progress = () => { const B = bk(), a = book.filter(c => !/^Kiểm Chứng/.test(c[0])), tot = a.reduce((n, c) => n + c[1].length, 0), rd = Object.keys(B.read).length, dd = Object.keys(B.did).length; return `<div class="text-[10px] text-slate-400" style="margin:4px 0">Đã đọc ${rd}/${tot} · Đã mở thực hành ${dd}/${tot}<div style="height:4px;background:#1e293b;border-radius:3px;margin-top:3px"><div style="height:100%;width:${Math.min(100, Math.round(rd / Math.max(1, tot) * 100))}%;background:#34d399;border-radius:3px"></div></div></div>`; };
+  const chSel = () => { const g = (lab, f) => { const o = book.map((c, i) => f(c) ? `<option value="${i}"${i === ch && !q ? ' selected' : ''}>${esc(c[0])}</option>` : '').join(''); return o ? `<optgroup label="${lab}">${o}</optgroup>` : ''; }; return `<select id="bk-ch" style="width:100%;padding:6px 8px;border-radius:7px;background:#070c10;border:1px solid #334155;font-size:12px;color:#fcd34d;margin-top:6px">${g('Kiến thức', c => !/^Dữ Liệu|^Kiểm Chứng/.test(c[0]))}${g('Dữ liệu và kiểm chứng của game', c => /^Dữ Liệu|^Kiểm Chứng/.test(c[0]))}</select>`; };
+  const chips = () => [['all', 'Tất cả'], ['KH', 'Khoa học'], ['TT', 'Truyền thống'], ['TL', 'Triết lý'], ['HC', 'Hư cấu'], ['todo', 'Chưa thực hành']].map(([k, n]) => `<button data-flt="${k}" style="padding:3px 8px;margin:2px 3px 2px 0;border-radius:12px;font-size:10.5px;border:1px solid ${flt === k ? '#f59e0b' : '#475569'};${flt === k ? 'color:#fcd34d' : ''}">${n}</button>`).join('');
+  const html = () => `<div id="bk-root"><input id="bk-q" type="search" placeholder="Tìm (không cần dấu): ngu, nhan qua, Kim Dan, UV..." value="${esc(q)}" style="width:100%;padding:8px 10px;border-radius:8px;background:#070c10;border:1px solid #334155;font-size:12.5px"><div id="bk-sel">${chSel()}</div><div id="bk-chips" style="margin-top:4px">${chips()}</div><div id="bk-prog">${progress()}</div><div id="bk-list" style="max-height:52vh;overflow:auto;margin-top:4px">${rows()}</div><div style="margin-top:8px"><button data-bk="txt" style="padding:5px 10px;margin:2px;border:1px solid #475569;border-radius:7px;font-size:12px">Lưu .txt</button><button data-bk="lab" style="padding:5px 10px;margin:2px;border:1px solid #10b981;border-radius:7px;font-size:12px;color:#6ee7b7">Phòng Thực Hành</button><button data-bk="life" style="padding:5px 10px;margin:2px;border:1px solid #10b981;border-radius:7px;font-size:12px;color:#6ee7b7">Sinh hoạt</button></div></div>`;
+  const paint = () => { const l = document.getElementById('bk-list'); if (!l) return; l.innerHTML = rows(); document.getElementById('bk-chips').innerHTML = chips(); document.getElementById('bk-prog').innerHTML = progress(); document.getElementById('bk-sel').innerHTML = chSel(); bind(); };
+  function focusTitle(t) {
+    const i = book.findIndex(c => c[1].some(e => e[0] === t)); if (i < 0) return; ch = i; q = ''; flt = 'all'; const qi = document.getElementById('bk-q'); if (qi) qi.value = ''; paint();
+    const d = [...document.querySelectorAll('#bk-list details')].find(x => x.dataset.t === t); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+  }
   function bind() {
     const r = document.getElementById('bk-root'); if (!r) return;
-    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { if (b.dataset.bk === 'txt') return save(); if (b.dataset.bk === 'lab') return T.Lab && T.Lab.go('tho'); ch = +b.dataset.bk; q = ''; document.getElementById('bk-q').value = ''; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); }; });
-    r.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { const a = ((T.Book.acts && T.Book.acts(b.dataset.t, b.dataset.c)) || [])[+b.dataset.act]; if (a) a.run(); }; });
-    document.getElementById('bk-q').oninput = e => { q = e.target.value; document.getElementById('bk-tabs').innerHTML = tabs(); document.getElementById('bk-list').innerHTML = rows(); bind(); };
+    r.querySelectorAll('[data-bk]').forEach(b => { b.onclick = () => { const k = b.dataset.bk; if (k === 'txt') return save(); if (k === 'lab') return T.Lab && T.Lab.go('tho'); if (k === 'life') { T.UI.closeModal(); return setTimeout(() => T.Life && T.Life.open(), 80); } }; });
+    r.querySelectorAll('[data-flt]').forEach(b => { b.onclick = () => { flt = b.dataset.flt; paint(); }; });
+    r.querySelectorAll('[data-see]').forEach(a => { a.onclick = () => focusTitle(a.dataset.see); });
+    r.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { const a = actsOf(b.dataset.t, b.dataset.c)[+b.dataset.act]; if (!a) return; const B = bk(); if (!B.did[b.dataset.t]) { B.did[b.dataset.t] = 1; T.State.markDirty && T.State.markDirty(); } try { a.run(); } catch (e) { console.warn('v24 thực hành', e); } }; });
+    r.querySelectorAll('details').forEach(d => { d.addEventListener('toggle', () => { if (!d.open) return; const B = bk(), t = d.dataset.t; if (!B.read[t]) { B.read[t] = 1; T.State.markDirty && T.State.markDirty(); const sm = d.querySelector('summary'); if (sm && !/✓/.test(sm.innerHTML)) sm.insertAdjacentHTML('beforeend', '<span style="color:#34d399"> ✓</span>'); const pg = document.getElementById('bk-prog'); if (pg) pg.innerHTML = progress(); } }); });
+    const sel = document.getElementById('bk-ch'); if (sel) sel.onchange = () => { ch = +sel.value; q = ''; document.getElementById('bk-q').value = ''; paint(); };
+    document.getElementById('bk-q').oninput = e => { q = e.target.value; paint(); };
   }
+  const open = title => {
+    book = all(); ch = 0; flt = 'all'; q = ''; T.UI._wideNext = true; T.UI.openModal('Vạn Cổ Bách Khoa Toàn Thư', html(), []); bind();
+    if (title) focusTitle(String(title));
+  };
   function save() {
-    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', '']; book.forEach(c => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => { const x = T.Book.ext[e[0]] || {}; o.push('- ' + e[0] + ': ' + e[1]); if (x.p) o.push('  Chứng minh, cơ sở: ' + x.p); if (x.h) o.push('  Cách làm khoa học: ' + x.h); }); o.push(''); });
+    const o = ['VẠN CỔ BÁCH KHOA TOÀN THƯ', 'Nhãn: Khoa học, Truyền thống, Triết lý, Hư cấu. Nguồn nên được đối chiếu lại khi cần quyết định quan trọng.', '']; const bb = all();
+    bb.forEach((c, i) => { o.push('== ' + c[0] + ' =='); c[1].forEach(e => { const x = xOf(e, c[0]); o.push('- ' + e[0] + ' [' + TAGS[kOf(x, c[0], i)][0] + ']: ' + e[1]); if (x.p) o.push('  Chứng minh, cơ sở: ' + x.p); if (x.h) o.push('  Cách làm khoa học: ' + x.h); if (x.s && x.s.length) o.push('  Nguồn: ' + x.s.join('; ')); if (x.r && x.r.length) o.push('  Xem thêm: ' + x.r.join('; ')); const ac = actsOf(e[0], c[0]); if (ac.length) o.push('  Thực hành trong game: ' + ac.map(a => a.label).join('; ')); }); o.push(''); });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o.join('\n')], { type: 'text/plain;charset=utf-8' })); a.download = 'van-co-bach-khoa-toan-thu.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   }
+  // kiểm toán độ phủ: mỗi mục phải có chứng minh và ít nhất một hành động thực hành
+  const audit = () => {
+    const bb = all(true), r = { total: 0, proof: 0, act: 0, src: 0, noProof: [], noAct: [] };
+    bb.forEach(c => c[1].forEach(e => { r.total++; const x = xOf(e, c[0]); if (x.p && x.h) r.proof++; else r.noProof.push(e[0]); if (x.s && x.s.length) r.src++; if (actsOf(e[0], c[0]).length) r.act++; else r.noAct.push(e[0]); }));
+    return r;
+  };
   const ui = setInterval(() => {
     const wrap = document.querySelector('#stage-wrap .stage-tag'), sw = wrap && [...wrap.querySelectorAll('button')].find(b => b.textContent === 'Đổi cảnh');
     if (!sw) return; clearInterval(ui);
-    const b = document.createElement('button'); b.className = sw.className; b.style.cssText = sw.style.cssText; b.style.marginLeft = '4px'; b.textContent = 'Bách khoa'; b.onclick = open; sw.parentNode.insertBefore(b, sw.nextSibling);
+    const b = document.createElement('button'); b.className = sw.className; b.style.cssText = sw.style.cssText; b.style.marginLeft = '4px'; b.textContent = 'Bách khoa'; b.onclick = () => open(); sw.parentNode.insertBefore(b, sw.nextSibling);
   }, 600);
-  T.Book = { open, ext: {}, extra: [], live: null, acts: null };
+  T.Book = { open, ext: {}, extra: [], live: null, acts: null, dynExt: null, cards: [], all, audit, norm };
 })();
