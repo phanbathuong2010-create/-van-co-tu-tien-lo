@@ -138,7 +138,7 @@
 
   /* ----- nhân vật: tóc xám tro dựng 2 chỏm cao, mái tỉa, 2 lọn mai dài, mắt đỏ sắc, khăn cổ đen ----- */
   function hero() {
-    const g = S.charGroup; if (!g || g.userData.v10) return; g.userData.v10 = 1;
+    const g = S.charGroup; if (!g || g.userData.v10 || g.userData.v28Hero) return; g.userData.v10 = 1;
     const std = (c, r, m, side) => new V.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0, side: side || V.FrontSide });
     const hairs = [std(0x6c717e, 0.5, 0.12), std(0x555a66, 0.55, 0.1), std(0x888e9e, 0.45, 0.15)];
     function strand(pts, r, i) {

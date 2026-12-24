@@ -156,7 +156,7 @@
 
   /* ---------- NHÂN VẬT: tóc xám tro dựng 2 chỏm, mắt đỏ sắc, khăn cổ đen cao, áo đen ---------- */
   function hero(S) {
-    const g = S && S.charGroup; if (!g || g.userData.anime) return; g.userData.anime = 1;
+    const g = S && S.charGroup; if (!g || g.userData.anime || g.userData.v28Hero) return; g.userData.anime = 1;
     const s = T.State.data, custom = s && s.appearance && s.appearance.customRobeHex;
     g.children.slice().forEach(o => {
       if (!o.isMesh) return;

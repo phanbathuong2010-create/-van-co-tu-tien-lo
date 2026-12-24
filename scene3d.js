@@ -26,16 +26,26 @@ TuTien.Scene3D = {
   _onPointerMove: null,
   _onPointerUp: null,
 
-  // Camera spherical orbit state
+  // Camera spherical orbit state (smooth damped targets)
   theta: 0.35,
   phi: 1.25,
   radius: 5.4,
+  targetTheta: 0.35,
+  targetPhi: 1.25,
+  targetRadius: 5.4,
+  camLookX: 0,
+  camLookY: 1.15,
+  camLookZ: 0,
   targetY: 1.15,
   isDragging: false,
   lastX: 0,
   lastY: 0,
   pinchDist: 0,
   autoRotate: true,
+  animParts: null,
+  butterflies: null,
+  prevFacing: 0,
+  bankAngle: 0,
 
   // 1.4.0: di chuyển nhân vật (cần điều khiển, WASD/phím mũi tên, chạm mặt đất)
   pos: { x: 0, z: 0 }, target: null, keys: { x: 0, y: 0 }, joy: { x: 0, y: 0 },
@@ -104,6 +114,8 @@ TuTien.Scene3D = {
     this.auraRing2 = null;
     this.auraGroup = null;
     this.qiCore = null;
+    this.butterflies = null;
+    this.animParts = null;
   },
 
   init(containerEl) {
@@ -135,24 +147,30 @@ TuTien.Scene3D = {
       containerEl.innerHTML = '';
       containerEl.appendChild(this.renderer.domElement);
 
-      // Ánh sáng tiên hiệp nâng cấp: HemisphereLight + DirectionalLight cân bằng theo từng theme
-      this.hemiLight = new THREE.HemisphereLight(0xa9bcff, 0x1b9a86, 1.15);
+      // Ánh sáng tiên hiệp v28: cân bằng mềm 5 nguồn (Hemisphere + Ambient + Key + Golden Rim + Cyan Fill)
+      this.hemiLight = new THREE.HemisphereLight(0xc7dcff, 0x164e56, 1.25);
       this.scene.add(this.hemiLight);
 
-      this.ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+      this.ambientLight = new THREE.AmbientLight(0xf5f2e9, 0.32);
       this.scene.add(this.ambientLight);
 
-      const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.55);
+      const keyLight = new THREE.DirectionalLight(0xfff6e0, 1.65);
       keyLight.position.set(5, 9, 6);
       this.keyLight = keyLight;
       this.scene.add(keyLight);
 
-      const rimLight = new THREE.PointLight(0xfde047, 1.35, 14);
-      rimLight.position.set(-2.5, 2.5, -2.5);
+      const rimLight = new THREE.PointLight(0xffd275, 1.7, 16);
+      rimLight.position.set(-2.8, 2.8, -2.6);
+      this.rimLight = rimLight;
       this.scene.add(rimLight);
 
-      const underLight = new THREE.PointLight(0x8b5cf6, 1.1, 12);
-      underLight.position.set(0, 0.4, 1.5);
+      const coolRim = new THREE.PointLight(0x60a5fa, 1.25, 15);
+      coolRim.position.set(2.8, 2.1, -2.2);
+      this.coolRim = coolRim;
+      this.scene.add(coolRim);
+
+      const underLight = new THREE.PointLight(0x38bdf8, 0.95, 12);
+      underLight.position.set(0, 0.55, 1.8);
       this.playerLight = underLight;
       this.scene.add(underLight);
 
@@ -219,8 +237,24 @@ TuTien.Scene3D = {
 
         this.idle = this.stepMove(dt, t) ? 0 : this.idle + dt;
         if (TuTien.World) TuTien.World.update(this, dt, t);
-        if (this.autoRotate && !this.isDragging && this.idle > 2.5) this.theta += dt * 0.28;
-        this.updateCameraPos();
+        if (this.autoRotate && !this.isDragging && this.idle > 2.2) this.targetTheta += dt * 0.22;
+        const camD = 1 - Math.exp(-dt * 9.5);
+        this.theta += (this.targetTheta - this.theta) * camD;
+        this.phi += (this.targetPhi - this.phi) * camD;
+        this.radius += (this.targetRadius - this.radius) * camD;
+        this.updateCameraPos(dt);
+        if (this.rimLight) {
+          const ly = (TuTien.World && TuTien.World.lift) || 0;
+          this.rimLight.position.set(this.pos.x - 2.6, 2.7 + ly, this.pos.z - 2.4);
+        }
+        if (this.coolRim) {
+          const ly = (TuTien.World && TuTien.World.lift) || 0;
+          this.coolRim.position.set(this.pos.x + 2.6, 2.1 + ly, this.pos.z - 2.0);
+        }
+        if (this.playerLight) {
+          const ly = (TuTien.World && TuTien.World.lift) || 0;
+          this.playerLight.position.set(this.pos.x, 0.65 + ly, this.pos.z + 1.8);
+        }
 
         if (this.treasureGroup) {
           this.treasureGroup.rotation.z = t * 1.4;
@@ -235,7 +269,7 @@ TuTien.Scene3D = {
         if (this.auraRing2) this.auraRing2.rotation.z = -t * 0.8;
 
         if (this.auraGroup) {
-          this.auraGroup.rotation.y = t * 0.6;
+          this.auraGroup.rotation.y = t * 0.48;
           if (this.charGroup) this.auraGroup.position.y = this.charGroup.position.y;
         }
         if (this.qiCore) {
@@ -302,22 +336,33 @@ TuTien.Scene3D = {
     }
   },
 
-  updateCameraPos() {
+  updateCameraPos(dt) {
     if (!this.camera) return;
-    const W = TuTien.World, lift = (W && W.lift) || 0, rad = Math.max(this.radius * (1 + ((W && W.pull) || 0)), (W && W.minRad) || 0);
-    const x = this.pos.x + rad * Math.sin(this.phi) * Math.sin(this.theta);
-    const y = this.targetY + lift + rad * Math.cos(this.phi);
-    const z = this.pos.z + rad * Math.sin(this.phi) * Math.cos(this.theta);
+    const W = TuTien.World, lift = (W && W.lift) || 0;
+    const rad = Math.max(this.radius * (1 + ((W && W.pull) || 0)), (W && W.minRad) || 0);
+    const ty = this.targetY + lift;
+    if (dt && dt > 0 && dt < 0.2) {
+      const k = 1 - Math.exp(-dt * 12);
+      this.camLookX += (this.pos.x - this.camLookX) * k;
+      this.camLookY += (ty - this.camLookY) * k;
+      this.camLookZ += (this.pos.z - this.camLookZ) * k;
+    } else {
+      this.camLookX = this.pos.x; this.camLookY = ty; this.camLookZ = this.pos.z;
+    }
+    const x = this.camLookX + rad * Math.sin(this.phi) * Math.sin(this.theta);
+    const y = this.camLookY + rad * Math.cos(this.phi);
+    const z = this.camLookZ + rad * Math.sin(this.phi) * Math.cos(this.theta);
     this.camera.position.set(x, Math.max(0.35, y), z);
-    this.camera.lookAt(this.pos.x, this.targetY + lift, this.pos.z);
+    this.camera.lookAt(this.camLookX, this.camLookY, this.camLookZ);
   },
 
   // Dời gốc toạ độ (World.rebase): trừ (dx, dz) khỏi mọi vật gắn với vị trí tuyệt đối, để toạ độ luôn nhỏ và không bị lệch số thực
   shiftWorld(dx, dz) {
     this.pos.x -= dx; this.pos.z -= dz;
+    this.camLookX -= dx; this.camLookZ -= dz;
     if (this.target) { this.target.x -= dx; this.target.z -= dz; }
     const sh = o => { if (o) { o.position.x -= dx; o.position.z -= dz; } };
-    [this.charGroup, this.auraGroup, this.formationGroup, this.auraRing, this.auraRing2, this.particles, this.petGroup, this.companionGroup].forEach(sh);
+    [this.charGroup, this.auraGroup, this.formationGroup, this.auraRing, this.auraRing2, this.particles, this.petGroup, this.companionGroup, this.butterflies].forEach(sh);
     (this.fxList || []).forEach(f => sh(f.mesh));
     (this.burstFx || []).forEach(f => sh(f.mesh));
   },
@@ -362,16 +407,91 @@ TuTien.Scene3D = {
     this.moving = moving;
     const w = this.ww = (this.ww || 0) + ((moving ? 1 : 0) - (this.ww || 0)) * (1 - Math.exp(-dt * 9)); // hoà trộn đứng và đi
     const s = TuTien.State.data, P = this.parts, med = s && s.isMeditating;
-    g.position.set(this.pos.x, (0.17 + Math.abs(Math.sin(this.walkT)) * 0.06) * w + (0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) * (1 - w) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
-    g.rotation.order = 'YXZ'; g.rotation.y = this.facing; g.rotation.x = 0.07 * w * Math.min(1, sp / spd);
+    const bob = (0.17 + Math.abs(Math.sin(this.walkT)) * 0.055) * w + (0.22 + Math.sin(t * 2.0) * (med ? 0.095 : 0.028)) * (1 - w);
+    const liftNow = (Wd && Wd.lift) || 0;
+    // Nghiêng nhẹ khi rẽ hướng (turn banking) cho chuyển động uyển chuyển
+    let turnDiff = this.facing - (this.prevFacing || 0);
+    turnDiff = Math.atan2(Math.sin(turnDiff), Math.cos(turnDiff));
+    this.prevFacing = this.facing;
+    const bankTarget = Math.max(-0.18, Math.min(0.18, -turnDiff * 4.5));
+    this.bankAngle = (this.bankAngle || 0) + (bankTarget - (this.bankAngle || 0)) * (1 - Math.exp(-dt * 9));
+
+    g.position.set(this.pos.x, bob + liftNow, this.pos.z);
+    g.rotation.order = 'YXZ';
+    g.rotation.y = this.facing;
+    g.rotation.x = (flying ? 0.22 : 0.068) * w * Math.min(1, sp / spd);
+    g.rotation.z = this.bankAngle;
+
     if (P) {
-      const sw = Math.sin(this.walkT) * w, k = Math.min(1, dt * 12);
-      P.armL.rotation.x += (sw * 0.7 - P.armL.rotation.x) * k;
-      P.armR.rotation.x += (-0.45 - sw * 0.12 - P.armR.rotation.x) * k;
-      P.footL.position.z = 0.36 + sw * 0.14; P.footR.position.z = 0.36 - sw * 0.14;
-      P.skirt.rotation.z = sw * 0.04;
+      const sw = Math.sin(this.walkT) * w, k = 1 - Math.exp(-dt * 12);
+      const breath = Math.sin(t * 1.9);
+      P.armL.rotation.x += (sw * 0.62 - P.armL.rotation.x) * k;
+      P.armL.rotation.z += (-0.18 + breath * 0.028 - P.armL.rotation.z) * k;
+      P.armR.rotation.x += (-0.42 - sw * 0.14 + breath * 0.025 - P.armR.rotation.x) * k;
+      P.armR.rotation.z += (0.18 - breath * 0.028 - P.armR.rotation.z) * k;
+      P.footL.position.z = 0.28 + sw * 0.14; P.footR.position.z = 0.28 - sw * 0.14;
+      P.skirt.rotation.z = sw * 0.045 + Math.sin(t * 1.6) * 0.015;
+      P.skirt.rotation.x = -0.05 * w * Math.min(1, sp / spd);
       P.footL.position.y = 0.05 + Math.max(0, sw) * 0.07; P.footR.position.y = 0.05 + Math.max(0, -sw) * 0.07;
+
+      // Chuyển động phụ mềm như lụa: tóc, dải lụa tiên, tua ngọc, đạo luân, bướm ngọc
+      const ap = this.animParts;
+      if (ap) {
+        const windAmp = (flying ? 2.1 : 1) * (1 + w * 0.85);
+        if (ap.headGroup) {
+          ap.headGroup.rotation.y = Math.sin(t * 0.85) * 0.045 * (1 - w * 0.6);
+          ap.headGroup.rotation.x = breath * 0.022;
+        }
+        if (ap.chestGroup) {
+          ap.chestGroup.scale.set(1 + breath * 0.012, 1 + breath * 0.008, 1 + breath * 0.014);
+        }
+        if (ap.hairStrands) {
+          ap.hairStrands.forEach((st, i) => {
+            st.rotation.x = (0.06 + w * 0.24 + Math.sin(t * 1.9 + i * 0.55) * 0.065) * windAmp;
+            st.rotation.z = Math.sin(t * 1.45 + i * 0.82) * 0.05 * windAmp;
+          });
+        }
+        if (ap.silkRibbons) {
+          ap.silkRibbons.forEach((rb, i) => {
+            const side = i % 2 ? 1 : -1;
+            rb.rotation.x = (0.14 + w * 0.32 + Math.sin(t * 2.1 + i * 1.2) * 0.11) * windAmp;
+            rb.rotation.z = side * (0.12 + Math.sin(t * 1.7 + i * 0.9) * 0.14 * windAmp);
+            rb.rotation.y = Math.sin(t * 1.3 + i * 1.5) * 0.18;
+          });
+        }
+        if (ap.tassels) {
+          ap.tassels.forEach((ts, i) => {
+            ts.rotation.z = Math.sin(t * 2.2 + i * 1.3) * 0.08 * windAmp - sw * 0.06;
+            ts.rotation.x = (0.08 + w * 0.28 + Math.cos(t * 1.9 + i) * 0.05) * windAmp;
+          });
+        }
+        if (ap.halos) {
+          ap.halos.forEach((hr, i) => {
+            hr.rotation.z = t * (i % 2 ? -0.35 : 0.28) * (1 + i * 0.12);
+          });
+        }
+      }
       if (TuTien.TN) TuTien.TN.tick(dt, t, P, g, mag > 0.05);
+    }
+
+    // Đôi bướm linh ngọc (Lục Bảo & Hoàng Kim) lượn quanh nhân vật như video 1000023045.mp4
+    if (this.butterflies) {
+      const bf = this.butterflies;
+      bf.position.set(this.pos.x, liftNow, this.pos.z);
+      (bf.userData.list || []).forEach((b, i) => {
+        const ph = b.ph;
+        const ang = t * b.spd + ph;
+        const rad = b.r + Math.sin(t * 0.9 + ph) * 0.22;
+        const bx = Math.cos(ang) * rad;
+        const bz = Math.sin(ang) * rad;
+        const by = b.y + Math.sin(t * 2.1 + ph) * 0.22;
+        b.g.position.set(bx, by, bz);
+        b.g.rotation.y = -ang + Math.PI * 0.5;
+        b.g.rotation.x = Math.cos(t * 2.1 + ph) * 0.25;
+        const flap = Math.sin(t * 16 + ph) * 0.95;
+        b.wl.rotation.z = flap;
+        b.wr.rotation.z = -flap;
+      });
     }
     const lift = (Wd && Wd.lift) || 0;
     const at = (o, up) => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; if (up) { if (o.userData.by === undefined) o.userData.by = o.position.y; o.position.y = o.userData.by + lift; } } };
@@ -460,15 +580,13 @@ TuTien.Scene3D = {
   },
 
   zoom(delta) {
-    this.radius = Math.max(2.3, Math.min(11, this.radius + delta));
-    this.updateCameraPos();
+    this.targetRadius = Math.max(2.1, Math.min(11.5, this.targetRadius + delta));
   },
 
   resetCamera() {
-    this.theta = 0.35;
-    this.phi = 1.25;
-    this.radius = 5.4;
-    this.updateCameraPos();
+    this.targetTheta = 0.35;
+    this.targetPhi = 1.25;
+    this.targetRadius = 5.4;
   },
 
   bindControls(el) {
@@ -489,9 +607,8 @@ TuTien.Scene3D = {
       this.lastX = e.clientX;
       this.lastY = e.clientY;
       if (this._down) this._down.moved += Math.abs(dx) + Math.abs(dy);
-      this.theta -= dx * 0.012;
-      this.phi = Math.max(0.45, Math.min(1.65, this.phi - dy * 0.009));
-      this.updateCameraPos();
+      this.targetTheta -= dx * 0.011;
+      this.targetPhi = Math.max(0.42, Math.min(1.66, this.targetPhi - dy * 0.0085));
     };
     window.addEventListener('pointermove', this._onPointerMove);
 
@@ -642,163 +759,447 @@ TuTien.Scene3D = {
     }
 
     const trimColor = robeTpl.trim;
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5d0b5, roughness: 0.65 });
-    const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.55, metalness: 0.15 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.35, metalness: 0.6 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+    const isDarkRobe = new THREE.Color(robeColor).getHSL({}).l < 0.28;
+    const ribbonHex = isDarkRobe ? 0xd9383a : (s.appearance.customAuraHex ? auraHex : 0xd9383a);
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7dcc8, roughness: 0.48, metalness: 0.02 });
+    skinMat.userData.matKind = 'skin';
+    const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.44, metalness: 0.14 });
+    robeMat.userData.matKind = 'silk';
+    const innerRobeMat = new THREE.MeshStandardMaterial({ color: isDarkRobe ? 0x1b2030 : 0xf4f0e8, roughness: 0.52, metalness: 0.08 });
+    innerRobeMat.userData.matKind = 'silk';
+    const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.26, metalness: 0.72 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x0b0d14, roughness: 0.34, metalness: 0.22 });
+    hairMat.userData.matKind = 'hair';
+    const hairSheenMat = new THREE.MeshStandardMaterial({ color: 0x1e2536, roughness: 0.28, metalness: 0.28 });
+    hairSheenMat.userData.matKind = 'hair';
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: ribbonHex, emissive: ribbonHex, emissiveIntensity: 0.22, roughness: 0.38, metalness: 0.12, side: THREE.DoubleSide });
+    ribbonMat.userData.matKind = 'silk';
 
     const g = new THREE.Group();
+    g.userData.v28Hero = 1; // Bảo vệ nhân vật v28 khỏi patch hero cũ (realism.js / realism2.js)
     const scale = s.appearance.scale || 1.0;
     g.scale.setScalar(scale);
 
-    // Chân & Tà áo dài
-    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 0.92, 16), robeMat);
-    skirt.position.y = 0.46;
+    // Helper tạo lọn tóc / dải lụa thon nhọn theo đường cong mượt CatmullRomCurve3
+    const makeTaperTube = (pts, r0, mat, segs = 14, radSegs = 6, pow = 1.35) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      const geo = new THREE.TubeGeometry(curve, segs, r0, radSegs, false);
+      const pos = geo.attributes.position;
+      const v = new THREE.Vector3();
+      for (let i = 0; i <= segs; i++) {
+        const o = curve.getPointAt(i / segs);
+        const k = 1 - 0.90 * Math.pow(i / segs, pow);
+        for (let j = 0; j <= radSegs; j++) {
+          const idx = i * (radSegs + 1) + j;
+          v.fromBufferAttribute(pos, idx).sub(o).multiplyScalar(k).add(o);
+          pos.setXYZ(idx, v.x, v.y, v.z);
+        }
+      }
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, mat);
+    };
+
+    const makeRibbon = (pts, width, mat, segs = 16) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      const geo = new THREE.PlaneGeometry(width, 1, 1, segs);
+      const pos = geo.attributes.position;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const p = curve.getPointAt(t);
+        const w = width * (0.55 + 0.55 * Math.sin(t * Math.PI)) * (1 - t * 0.25);
+        pos.setXYZ(i * 2, p.x - w, p.y, p.z);
+        pos.setXYZ(i * 2 + 1, p.x + w, p.y, p.z);
+      }
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, mat);
+    };
+
+    const animParts = { headGroup: null, chestGroup: null, hairStrands: [], silkRibbons: [], tassels: [], halos: [] };
+
+    // === 1. TÀ ÁO DÀI HÁN PHỤC NHIỀU LỚP ===
+    const skirt = new THREE.Group();
+    const innerSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.36, 0.94, 24), innerRobeMat);
+    innerSkirt.position.y = 0.47;
+    const outerSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.45, 0.88, 28, 4, true), robeMat);
+    outerSkirt.position.y = 0.48;
+    // Gợn sóng nhẹ cho gấu áo Hán phục
+    {
+      const gp = outerSkirt.geometry.attributes.position;
+      for (let i = 0; i < gp.count; i++) {
+        const y = gp.getY(i);
+        if (y < 0.05) {
+          const x = gp.getX(i), z = gp.getZ(i), a = Math.atan2(z, x);
+          const f = 1 + 0.08 * Math.sin(a * 6) + 0.04 * Math.cos(a * 12);
+          gp.setXYZ(i, x * f, y - 0.03 * Math.sin(a * 6), z * f);
+        }
+      }
+      outerSkirt.geometry.computeVertexNormals();
+    }
+    outerSkirt.material = robeMat.clone(); outerSkirt.material.side = THREE.DoubleSide;
+    // Viền kim tuyến dưới gấu áo
+    const skirtHem = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.014, 8, 36), trimMat);
+    skirtHem.rotation.x = Math.PI / 2; skirtHem.position.y = 0.08;
+    // Vạt trước áo chồng lớp (giao lĩnh)
+    [-1, 1].forEach(sd => {
+      const flap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.86, 10, 1, false, 0, Math.PI), robeMat);
+      flap.position.set(sd * 0.14, 0.46, 0.19);
+      flap.rotation.set(0.08, sd * 0.45, sd * 0.12);
+      skirt.add(flap);
+    });
+    skirt.add(innerSkirt, outerSkirt, skirtHem);
     g.add(skirt);
 
-    // Thân trên
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.22, 0.68, 14), robeMat);
+    // === 2. THÂN TRÊN, CỔ GIAO LĨNH & ĐAI LƯNG NGỌC ===
+    const chestGroup = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.185, 0.66, 22), robeMat);
     torso.position.y = 1.24;
-    g.add(torso);
+    const innerChest = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.56, 18), innerRobeMat);
+    innerChest.position.set(0, 1.28, 0.045);
+    chestGroup.add(torso, innerChest);
 
-    // Đai lưng ngọc
-    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.1, 14), trimMat);
+    // Cổ áo chữ V giao lĩnh (2 lớp vắt chéo tinh tế)
+    const lapelGeo = new THREE.BoxGeometry(0.055, 0.42, 0.025);
+    const lapL = new THREE.Mesh(lapelGeo, trimMat);
+    lapL.position.set(-0.075, 1.38, 0.195); lapL.rotation.set(-0.14, 0.18, -0.34);
+    const lapR = new THREE.Mesh(lapelGeo, trimMat);
+    lapR.position.set(0.075, 1.38, 0.198); lapR.rotation.set(-0.14, -0.18, 0.34);
+    chestGroup.add(lapL, lapR);
+
+    // Đệm vai uyển chuyển & viền lông tiên / gấm kim tuyến
+    [-1, 1].forEach(sd => {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), robeMat);
+      sh.scale.set(1.15, 0.62, 0.92); sh.position.set(sd * 0.24, 1.50, 0.0);
+      sh.rotation.z = -sd * 0.28;
+      const shTrim = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.014, 6, 20, Math.PI), trimMat);
+      shTrim.position.set(sd * 0.24, 1.51, 0.0); shTrim.rotation.set(0.3, Math.PI / 2, -sd * 0.3);
+      chestGroup.add(sh, shTrim);
+    });
+    // Cổ thanh thoát
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.18, 16), skinMat);
+    neck.position.set(0, 1.60, 0.0);
+    chestGroup.add(neck);
+
+    // Đai lưng ngọc + khoá vàng trung tâm
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.21, 0.11, 24), innerRobeMat);
     belt.position.y = 0.96;
-    g.add(belt);
+    const beltGold = new THREE.Mesh(new THREE.TorusGeometry(0.208, 0.014, 8, 32), trimMat);
+    beltGold.rotation.x = Math.PI / 2; beltGold.position.y = 0.96;
+    const beltClasp = new THREE.Mesh(new THREE.OctahedronGeometry(0.048, 0), new THREE.MeshStandardMaterial({ color: auraHex, emissive: auraHex, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.2 }));
+    beltClasp.scale.set(1, 1.15, 0.55); beltClasp.position.set(0, 0.96, 0.215);
+    chestGroup.add(belt, beltGold, beltClasp);
 
-    // Cổ áo chữ V
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 16), trimMat);
-    collar.rotation.x = Math.PI / 2.2;
-    collar.position.set(0, 1.56, 0.03);
-    g.add(collar);
+    // Tua ngọc buông từ đai lưng (chuyển động đung đưa)
+    [-0.07, 0.07].forEach((x, i) => {
+      const tg = new THREE.Group(); tg.position.set(x, 0.92, 0.22);
+      const rb = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.42, 0.01), trimMat); rb.position.y = -0.21;
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), ribbonMat); bead.position.y = -0.43;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.09, 10), trimMat); tip.position.y = -0.48; tip.rotation.x = Math.PI;
+      tg.add(rb, bead, tip);
+      chestGroup.add(tg);
+      animParts.tassels.push(tg);
+    });
 
-    // Đầu
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 16), skinMat);
-    head.position.y = 1.80;
-    g.add(head);
+    // Đôi dải lụa tiên bay phấp phới sau vai (chuyển động như trong video 1000023041 / 1000023040)
+    [-1, 1].forEach(sd => {
+      const rGrp = new THREE.Group(); rGrp.position.set(sd * 0.22, 1.48, -0.06);
+      const rib = makeRibbon([
+        [0, 0, 0],
+        [sd * 0.28, 0.14, -0.22],
+        [sd * 0.44, -0.28, -0.34],
+        [sd * 0.36, -0.78, -0.42],
+        [sd * 0.48, -1.12, -0.32]
+      ], 0.055, ribbonMat, 18);
+      rGrp.add(rib);
+      chestGroup.add(rGrp);
+      animParts.silkRibbons.push(rGrp);
+    });
 
-    // Mắt
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
-    eyeL.position.set(-0.075, 1.82, 0.185);
-    const eyeR = eyeL.clone();
-    eyeR.position.x = 0.075;
-    g.add(eyeL, eyeR);
+    g.add(chestGroup);
+    animParts.chestGroup = chestGroup;
 
-    // Tóc & Mão
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-    hairCap.position.y = 1.82;
-    g.add(hairCap);
+    // === 3. KHUÔN MẶT TUYỆT MỸ & MẮT TIÊN HIỆP ===
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.79, 0.01);
+
+    // Đầu hình trái xoan thon cằm V-line nhẹ
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 28, 24), skinMat);
+    {
+      const hp = head.geometry.attributes.position;
+      for (let i = 0; i < hp.count; i++) {
+        let x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
+        if (y < 0) {
+          const t = Math.min(1, -y / 0.195);
+          x *= 1 - t * 0.26;
+          z *= 1 - t * 0.12;
+          y *= 1.08;
+        }
+        hp.setXYZ(i, x, y, z);
+      }
+      head.geometry.computeVertexNormals();
+    }
+    headGroup.add(head);
+
+    // Đôi tai thanh tú
+    [-1, 1].forEach(sd => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), skinMat);
+      ear.scale.set(0.42, 1.05, 0.65); ear.position.set(sd * 0.185, -0.01, -0.01);
+      headGroup.add(ear);
+    });
+
+    // Sống mũi thanh cao
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.052, 8), skinMat);
+    nose.position.set(0, -0.015, 0.195); nose.rotation.x = 0.28;
+    headGroup.add(nose);
+
+    // Đôi mắt phượng sắc nét: tròng trắng + đồng tử màu linh khí + điểm sáng long lanh + mí mắt đậm
+    const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8f6f5 });
+    const irisHex = isDarkRobe ? 0x2dd4bf : auraHex;
+    const irisMat = new THREE.MeshBasicMaterial({ color: irisHex });
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090b12 });
+    const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const lashMat = new THREE.MeshBasicMaterial({ color: 0x0d0f17 });
+
+    [-1, 1].forEach(sd => {
+      const x = sd * 0.068;
+      const sc = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 12), scleraMat);
+      sc.scale.set(1.38, 0.54, 0.42); sc.position.set(x, 0.022, 0.168);
+      const ir = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 14, 12), irisMat);
+      ir.scale.set(0.95, 0.95, 0.35); ir.position.set(x, 0.022, 0.181);
+      const pp = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 10), pupilMat);
+      pp.position.set(x, 0.022, 0.188);
+      const gl = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 8), glintMat);
+      gl.position.set(x + 0.006, 0.028, 0.193);
+      const lashUp = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.009, 0.012), lashMat);
+      lashUp.position.set(x, 0.036, 0.183); lashUp.rotation.z = sd * 0.13;
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.0095, 0.01), lashMat);
+      brow.position.set(x, 0.072, 0.175); brow.rotation.z = -sd * 0.11;
+      headGroup.add(sc, ir, pp, gl, lashUp, brow);
+    });
+
+    // Đôi môi thanh tú
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.009, 0.01), new THREE.MeshBasicMaterial({ color: 0xb95c50 }));
+    mouth.position.set(0, -0.074, 0.168);
+    headGroup.add(mouth);
+
+    // Ấn đường phát sáng giữa trán
+    const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), new THREE.MeshBasicMaterial({ color: isDarkRobe ? 0xfacc15 : 0xf43f5e }));
+    mark.scale.set(0.75, 1.35, 0.45); mark.position.set(0, 0.095, 0.168);
+    headGroup.add(mark);
+
+    // === 4. TÓC DÀI MƯỢT NHƯ SUỐI MỰC (với hiệu ứng đung đưa) ===
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.206, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+    hairCap.position.y = 0.018;
+    headGroup.add(hairCap);
+
+    // Mái rẽ ngôi bồng bềnh che trán nhẹ
+    [-1, 1].forEach(sd => {
+      const b1 = makeTaperTube([[0, 0.21, 0.05], [sd * 0.08, 0.15, 0.17], [sd * 0.15, 0.02, 0.185]], 0.032, hairMat, 12, 6);
+      const b2 = makeTaperTube([[sd * 0.04, 0.20, 0.04], [sd * 0.12, 0.12, 0.14], [sd * 0.18, -0.02, 0.145]], 0.024, hairSheenMat, 10, 5);
+      headGroup.add(b1, b2);
+    });
+    // Hai lọn tóc mai dài ôm khuôn mặt
+    [-1, 1].forEach(sd => {
+      const sideG = new THREE.Group(); sideG.position.set(sd * 0.16, 0.06, 0.04);
+      const lock = makeTaperTube([[0, 0, 0], [sd * 0.04, -0.22, 0.08], [sd * 0.01, -0.46, 0.12], [sd * 0.03, -0.62, 0.10]], 0.028, sd > 0 ? hairMat : hairSheenMat, 14, 6);
+      sideG.add(lock); headGroup.add(sideG); animParts.hairStrands.push(sideG);
+    });
 
     if (s.appearance.hairId === 'toc_dai') {
-      const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.1), hairMat);
-      backHair.position.set(0, 1.55, -0.18);
-      g.add(backHair);
+      // Mái tóc dài tung bay nhiều tầng phía sau lưng (phong cách Phương Nguyên / Cổ Chân Nhân)
+      for (let i = 0; i < 9; i++) {
+        const u = (i / 8 - 0.5) * 2;
+        const hG = new THREE.Group();
+        hG.position.set(u * 0.15, 0.08, -0.11 - (1 - Math.abs(u)) * 0.05);
+        const len = 0.78 + (1 - Math.abs(u)) * 0.22;
+        const str = makeTaperTube([
+          [0, 0, 0],
+          [u * 0.06, -len * 0.35, -0.08],
+          [u * 0.11, -len * 0.72, -0.16],
+          [u * 0.15, -len, -0.20]
+        ], 0.048, i % 2 ? hairSheenMat : hairMat, 14, 6, 1.25);
+        hG.add(str);
+        headGroup.add(hG);
+        animParts.hairStrands.push(hG);
+      }
     } else if (s.appearance.hairId === 'vuong_mao') {
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.14, 6), trimMat);
-      crown.position.set(0, 2.04, 0);
-      g.add(crown);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.135, 0.13, 8), trimMat);
+      crown.position.set(0, 0.25, -0.01);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.035, 0), new THREE.MeshBasicMaterial({ color: auraHex }));
+      gem.position.set(0, 0.26, 0.125);
+      headGroup.add(crown, gem);
+      for (let i = 0; i < 5; i++) {
+        const u = (i / 4 - 0.5) * 2;
+        const hG = new THREE.Group(); hG.position.set(u * 0.12, 0.06, -0.14);
+        hG.add(makeTaperTube([[0, 0, 0], [u * 0.04, -0.32, -0.08], [u * 0.08, -0.68, -0.14]], 0.044, hairMat, 12, 6));
+        headGroup.add(hG); animParts.hairStrands.push(hG);
+      }
     } else {
-      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), hairMat);
-      bun.position.set(0, 2.04, -0.02);
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 8), trimMat);
-      pin.rotation.z = Math.PI / 2.2;
-      pin.position.set(0, 2.05, -0.02);
-      g.add(bun, pin);
+      // Búi tóc ngọc quan + trâm bạch ngọc + đuôi tóc bay dài
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 16), hairMat);
+      bun.position.set(0, 0.23, -0.04);
+      const bunRing = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.014, 8, 20), trimMat);
+      bunRing.rotation.x = Math.PI / 2; bunRing.position.set(0, 0.20, -0.04);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.36, 10), trimMat);
+      pin.rotation.z = Math.PI / 2.2; pin.position.set(0, 0.24, -0.04);
+      const pinGem = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), new THREE.MeshBasicMaterial({ color: auraHex }));
+      pinGem.position.set(-0.18, 0.27, -0.04);
+      headGroup.add(bun, bunRing, pin, pinGem);
+      for (let i = 0; i < 5; i++) {
+        const u = (i / 4 - 0.5) * 2;
+        const hG = new THREE.Group(); hG.position.set(u * 0.11, 0.05, -0.14);
+        hG.add(makeTaperTube([[0, 0, 0], [u * 0.05, -0.34, -0.09], [u * 0.09, -0.70, -0.15]], 0.042, i % 2 ? hairSheenMat : hairMat, 12, 6));
+        headGroup.add(hG); animParts.hairStrands.push(hG);
+      }
     }
+    g.add(headGroup);
+    animParts.headGroup = headGroup;
 
-    // Tay áo rộng (vung được khi đi), đôi hài lộ dưới tà áo
+    // === 5. TAY ÁO RỘNG LOE HÁN PHỤC & ĐÔI HÀI ===
     const mkArm = (sx, rz, rx) => {
-      const p = new THREE.Group(); p.position.set(sx, 1.5, 0.04);
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.58, 10), robeMat); arm.position.y = -0.27;
-      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 6, 14), trimMat); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.55;
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), skinMat); hand.position.y = -0.62;
-      p.add(arm, cuff, hand); p.rotation.set(rx, 0, rz); g.add(p); return p;
+      const p = new THREE.Group(); p.position.set(sx, 1.48, 0.02);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.105, 0.32, 16), robeMat); upper.position.y = -0.16;
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.19, 0.44, 18, 1, true), robeMat);
+      sleeve.material = robeMat.clone(); sleeve.material.side = THREE.DoubleSide;
+      sleeve.position.set(0, -0.40, -0.02); sleeve.rotation.x = 0.06;
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.015, 8, 24), trimMat);
+      cuff.rotation.x = Math.PI / 2 + 0.06; cuff.position.set(0, -0.61, -0.03);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 12), skinMat);
+      hand.scale.set(0.85, 1.15, 0.65); hand.position.set(0, -0.58, 0.02);
+      p.add(upper, sleeve, cuff, hand);
+      p.rotation.set(rx, 0, rz);
+      g.add(p);
+      return p;
     };
-    const armL = mkArm(-0.28, -0.2, 0), armR = mkArm(0.28, 0.2, -0.45);
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-    const mkFoot = x => { const f = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.07, 0.24), shoeMat); f.position.set(x, 0.05, 0.36); g.add(f); return f; };
-    const footL = mkFoot(-0.12), footR = mkFoot(0.12);
-
-    // Khuôn mặt: lông mày, miệng, ấn đường; dải đai buông xuống
-    const browMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-    [-0.075, 0.075].forEach(x => { const br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.012, 0.01), browMat); br.position.set(x, 1.875, 0.19); br.rotation.z = x < 0 ? 0.15 : -0.15; g.add(br); });
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.01), new THREE.MeshBasicMaterial({ color: 0xb4533a }));
-    mouth.position.set(0, 1.74, 0.2); g.add(mouth);
-    const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.018, 0), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-    mark.position.set(0, 1.93, 0.172); g.add(mark);
-    [-0.05, 0.05].forEach((x, i) => {
-      const rb = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.34, 0.012), trimMat); rb.position.set(x, 0.78, 0.28); rb.rotation.z = i ? -0.08 : 0.08; g.add(rb);
-      const tas = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), trimMat); tas.position.set(x * 1.3, 0.58, 0.315); g.add(tas);
-    });
+    const armL = mkArm(-0.26, -0.18, 0), armR = mkArm(0.26, 0.18, -0.42);
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x161b26, roughness: 0.55, metalness: 0.15 });
+    const mkFoot = x => {
+      const f = new THREE.Group(); f.position.set(x, 0.05, 0.28);
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.065, 0.22), shoeMat);
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), shoeMat); toe.scale.set(1, 0.6, 1.25); toe.position.set(0, -0.005, 0.10);
+      f.add(boot, toe); g.add(f); return f;
+    };
+    const footL = mkFoot(-0.115), footR = mkFoot(0.115);
     this.parts = { armL, armR, footL, footR, skirt };
 
-    // Trang sức (Ngọc bội bên hông)
+    // === 6. TRANG SỨC, VŨ KHÍ & PHÁP BẢO ===
     if (s.equipped.accessory) {
       const acc = D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.accessory);
+      const jCol = acc ? acc.color : 0x2dd4bf;
       const jade = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.075, 0),
-        new THREE.MeshStandardMaterial({ color: acc ? acc.color : 0x2dd4bf, emissive: acc ? acc.color : 0x2dd4bf, emissiveIntensity: 0.45 })
+        new THREE.OctahedronGeometry(0.072, 1),
+        new THREE.MeshStandardMaterial({ color: jCol, emissive: jCol, emissiveIntensity: 0.55, roughness: 0.18, metalness: 0.3 })
       );
-      jade.position.set(-0.25, 0.88, 0.14);
+      jade.position.set(-0.22, 0.88, 0.16);
       g.add(jade);
     }
 
-    // Vũ khí trên tay phải
     this.weaponGroup = new THREE.Group();
     if (s.equipped.weapon) {
       const wp = D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.weapon);
       const wpColor = wp ? wp.color : 0x38bdf8;
-      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 8), trimMat);
-      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.05), trimMat);
-      guard.position.y = 0.12;
-      const bladeGeo = wp && wp.style === 'blade'
-        ? new THREE.BoxGeometry(0.09, 1.05, 0.025)
-        : new THREE.BoxGeometry(0.055, 1.15, 0.018);
-      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: wpColor, emissiveIntensity: 0.55, metalness: 0.85, roughness: 0.2 });
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.26, 10), trimMat);
+      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), new THREE.MeshStandardMaterial({ color: wpColor, emissive: wpColor, emissiveIntensity: 0.6 }));
+      pommel.position.y = -0.14;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.032, 0.048), trimMat);
+      guard.position.y = 0.13;
+      const bladeLen = wp && wp.style === 'blade' ? 1.08 : 1.24;
+      const bladeGeo = new THREE.CylinderGeometry(0.008, wp && wp.style === 'blade' ? 0.055 : 0.036, bladeLen, 4);
+      bladeGeo.scale(1.15, 1, 0.26);
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, emissive: wpColor, emissiveIntensity: 0.65, metalness: 0.92, roughness: 0.14 });
       const blade = new THREE.Mesh(bladeGeo, bladeMat);
-      blade.position.y = 0.68;
-      this.weaponGroup.add(hilt, guard, blade);
-      this.weaponGroup.position.set(0.44, 1.02, 0.28);
+      blade.position.y = 0.14 + bladeLen * 0.5;
+      this.weaponGroup.add(hilt, pommel, guard, blade);
+      this.weaponGroup.position.set(0.42, 1.04, 0.26);
       this.weaponGroup.rotation.x = Math.PI / 3;
-      this.weaponGroup.rotation.z = -0.18;
+      this.weaponGroup.rotation.z = -0.16;
       g.add(this.weaponGroup);
     }
 
-    // Pháp bảo lơ lửng sau lưng
     this.treasureGroup = new THREE.Group();
     if (s.equipped.treasure) {
       const tr = D.EQUIP_TEMPLATES.find(e => e.id === s.equipped.treasure);
       const trColor = tr ? tr.color : 0xfbbf24;
       if (tr && tr.style === 'orb') {
-        const orb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.15, 16, 16),
-          new THREE.MeshStandardMaterial({ color: trColor, emissive: trColor, emissiveIntensity: 0.8 })
-        );
-        this.treasureGroup.add(orb);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 20), new THREE.MeshStandardMaterial({ color: trColor, emissive: trColor, emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.4 }));
+        const orbRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.01, 6, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
+        orbRing.rotation.x = Math.PI / 3;
+        this.treasureGroup.add(orb, orbRing);
       } else {
-        const halo = new THREE.Mesh(
-          new THREE.TorusGeometry(0.45, 0.028, 8, 8),
-          new THREE.MeshBasicMaterial({ color: trColor })
-        );
-        this.treasureGroup.add(halo);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.022, 10, 48), new THREE.MeshBasicMaterial({ color: trColor, transparent: true, opacity: 0.9 }));
+        const innerH = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.01, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe9a6, transparent: true, opacity: 0.7 }));
+        this.treasureGroup.add(halo, innerH);
       }
-      this.treasureGroup.position.set(0, 1.45, -0.35);
+      this.treasureGroup.position.set(0, 1.48, -0.38);
       g.add(this.treasureGroup);
     }
 
-    // Đan điền phát sáng: to dần theo tiến độ tu vi
-    this.qiCore = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshBasicMaterial({ color: auraHex }));
-    this.qiCore.position.set(0, 1.2, 0.26);
+    // Đan điền phát sáng mềm
+    this.qiCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 16, 16),
+      new THREE.MeshBasicMaterial({ color: auraHex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    this.qiCore.position.set(0, 1.18, 0.23);
     g.add(this.qiCore);
 
-    // Đạo luân sau đầu: thêm một vòng mỗi 4 cảnh giới
-    const tier = Math.min(4, Math.floor(s.realmIdx / 4));
+    // Đạo luân / Thiên bàn tinh tú sau đầu (như video 1000023038 & 1000023040)
+    const tier = Math.max(1, Math.min(4, Math.floor((s.realmIdx || 0) / 4) + 1));
     for (let i = 0; i < tier; i++) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3 + i * 0.09, 0.012, 6, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      ring.position.set(0, 1.85, -0.3 - i * 0.02);
-      g.add(ring);
+      const hg = new THREE.Group();
+      hg.position.set(0, 1.82, -0.34 - i * 0.025);
+      const r = 0.34 + i * 0.115;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.0085, 8, 48),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x67e8f9 : 0xfde047, transparent: true, opacity: 0.72 - i * 0.1, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      hg.add(ring);
+      const ticks = 8 + i * 4;
+      for (let k = 0; k < ticks; k++) {
+        const a = (k / ticks) * Math.PI * 2;
+        const tk = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.045, 0.004), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false }));
+        tk.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+        tk.rotation.z = a - Math.PI / 2;
+        hg.add(tk);
+      }
+      g.add(hg);
+      animParts.halos.push(hg);
     }
+
+    // Đôi bướm linh ngọc (Lục Bảo & Hoàng Kim) lượn quanh nhân vật (video 1000023045.mp4)
+    if (this.butterflies) {
+      this.scene.remove(this.butterflies);
+      this.disposeObject3D(this.butterflies);
+      this.butterflies = null;
+    }
+    const bfRoot = new THREE.Group();
+    const bfList = [];
+    [[0x10f981, 1.15, 0.55, 1.72, 0.4], [0xfbbf24, 1.05, 0.48, 1.48, 3.6]].forEach(([col, r, spd, y, ph]) => {
+      const bg = new THREE.Group();
+      const wm = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const wgGeo = new THREE.CircleGeometry(0.065, 8);
+      wgGeo.scale(1.15, 0.72, 1);
+      wgGeo.translate(0.055, 0, 0);
+      const wl = new THREE.Mesh(wgGeo, wm);
+      const wr = new THREE.Mesh(wgGeo, wm);
+      wr.scale.x = -1;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.06, 6), wm);
+      body.rotation.x = Math.PI / 2;
+      bg.add(wl, wr, body);
+      const glowTex = TuTien.Fx4D && TuTien.Fx4D.tex ? TuTien.Fx4D.tex('soft') : null;
+      if (glowTex) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        sp.scale.setScalar(0.32);
+        bg.add(sp);
+      }
+      bfRoot.add(bg);
+      bfList.push({ g: bg, wl, wr, r, spd, y, ph });
+    });
+    bfRoot.userData.list = bfList;
+    bfRoot.position.set(this.pos.x, (TuTien.World && TuTien.World.lift) || 0, this.pos.z);
+    this.butterflies = bfRoot;
+    this.scene.add(bfRoot);
+
+    this.animParts = animParts;
 
     this.charGroup = g;
     this.scene.add(this.charGroup);
@@ -947,30 +1348,40 @@ TuTien.Scene3D = {
     return this.autoRotate;
   },
 
-  // Hào quang theo kiểu: tinh_hoa (vòng linh khí), kiem_tran (vạn kiếm), lien_hoa (thanh liên)
+  // Hào quang v28: Vạn Kiếm Quy Tông (kiếm thật), Thanh Liên (cánh sen nhiều tầng), Tinh Hoa (vòng xoáy kép)
   buildAura(style, color) {
     const g = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 });
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const goldMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
     if (style === 'kiem_tran') {
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const sw = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.55, 4), mat);
-        sw.position.set(Math.cos(a) * 0.95, 1.3, Math.sin(a) * 0.95);
-        sw.rotation.x = Math.PI;
+      const bladeGeo = new THREE.CylinderGeometry(0.005, 0.026, 0.58, 4); bladeGeo.scale(1.2, 1, 0.22);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const sw = new THREE.Group();
+        const bl = new THREE.Mesh(bladeGeo, mat);
+        const gd = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, 0.02), goldMat); gd.position.y = -0.29;
+        const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), goldMat); hl.position.y = -0.37;
+        sw.add(bl, gd, hl);
+        sw.position.set(Math.cos(a) * 1.05, 1.32 + Math.sin(i * 1.2) * 0.14, Math.sin(a) * 1.05);
+        sw.rotation.set(Math.PI, -a, 0.12);
         g.add(sw);
       }
     } else if (style === 'lien_hoa') {
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const petal = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.55, 4), mat);
-        petal.position.set(Math.cos(a) * 0.72, 0.4, Math.sin(a) * 0.72);
-        petal.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
-        g.add(petal);
+      for (let ring = 0; ring < 2; ring++) {
+        const n = ring ? 12 : 8, rad = ring ? 0.88 : 0.62, tilt = ring ? 1.05 : 0.62;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + ring * 0.26;
+          const petal = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.56, 5), ring ? goldMat : mat);
+          petal.scale.set(1, 1, 0.32);
+          petal.position.set(Math.cos(a) * rad, 0.36 + ring * 0.08, Math.sin(a) * rad);
+          petal.rotation.set(Math.sin(a) * tilt, -a, -Math.cos(a) * tilt);
+          g.add(petal);
+        }
       }
     } else {
-      [0.55, 1.35, 2.15].forEach((y, i) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8 - i * 0.12, 0.012, 6, 36), mat);
-        ring.rotation.x = Math.PI / 2;
+      [0.48, 1.28, 2.08].forEach((y, i) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.86 - i * 0.13, 0.011, 8, 48), i === 1 ? goldMat : mat);
+        ring.rotation.set(Math.PI / 2 + (i - 1) * 0.24, 0, i * 0.4);
         ring.position.y = y;
         g.add(ring);
       });

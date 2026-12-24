@@ -1,5 +1,8 @@
 # Vạn Cổ Tu Tiên Lộ 3D
 
+## v29 – Thủy Mặc
+- thuymac.js: 4 tông màu (nút ✦), dải lụa, sương mực, linh quang, bướm, chữ cổ, hiệu ứng đột phá và chiêu thức, camera mượt.
+
 Game nhập vai tu tiên 3D (Three.js), chạy trên trình duyệt, cài như PWA hoặc đóng gói APK bằng Capacitor.
 
 ## Cấu trúc phẳng (không có thư mục con)
@@ -292,3 +295,13 @@ Giữ nguyên cấu trúc phẳng. File mới: `life24.js`, `lab24.js`, `lab24b.
 
 ## v25
 - `thinghiem25.js`: nhân vật tự làm 6 thí nghiệm (nút 試 cạnh khung 3D), có sổ số liệu và chương bách khoa. Chuyển động được làm mượt trong `scene3d.js`.
+
+## v28: Thủy Mặc Tiên Hiệp Cực Hạn (file mới: `xianxia28.js`)
+- Nhân vật 3D được tái thiết kế toàn diện trong `scene3d.js`: khuôn mặt V-line thanh tú, mắt phượng có đồng tử màu linh khí và điểm sáng long lanh, sống mũi, tai, ấn đường phát sáng; tóc dài nhiều tầng bằng đường cong `CatmullRomCurve3` thon nhọn mềm mại (tóc dài, búi ngọc quan, vương miện); Hán phục nhiều lớp cổ giao lĩnh, gấu áo gợn sóng, tay áo rộng loe, đai ngọc + tua vàng, đôi dải lụa tiên bay phấp phới sau vai; Đạo luân tinh tú sau đầu tự tăng theo cảnh giới; đôi bướm linh ngọc Lục Bảo & Hoàng Kim vỗ cánh lượn quanh.
+- Chuyển động siêu mượt: nội suy giảm chấn độc lập FPS (`1 - Math.exp(-k * dt)`) cho camera (xoay, nghiêng, phóng to, bám nhân vật), nghiêng người khi rẽ hướng (turn banking), nhịp thở ngực, chuyển động phụ cho tóc, dải lụa, tua ngọc và đạo luân.
+- Hào quang nâng cấp: `kiem_tran` dùng 12 thanh phi kiếm thật xoay quanh, `lien_hoa` dùng đài sen 2 tầng cánh, `tinh_hoa` dùng vòng xoáy kép nghiêng.
+- `xianxia28.js`: bổ sung Khí Toàn Vàng Kim xoắn ốc trên bầu trời, Lụa Khí Lưu uốn lượn quanh bệ đá và 4 dải Cổ Tự Thủy Mặc trôi nhẹ (tự sáng hơn khi bế quan).
+- `color10.js`, `vatlieu27.js`: tinh chỉnh ACES Filmic split-tone (bóng lam ngọc mát, sáng vàng kim ấm), bản đồ phản xạ môi trường kép, làm mịn khối tròn/cong và vân bề mặt lụa/tóc/da/kim loại 128×128.
+- `sky19.js`, `scenery21.js`: hào quang chân trời/mặt trăng mềm hơn, tiên hạc vỗ cánh và đảo bay đung đưa uyển chuyển hơn.
+- `realism.js`, `realism2.js`: giữ nguyên cây, quái, nút chiêu và 6 kỹ năng bổ sung; tự nhường phần dựng nhân vật khi có cờ `v28Hero`.
+- `style.css`: kính mờ ánh kim, hiệu ứng chuyển động `cubic-bezier`, thanh Tu Vi đầy ánh vàng lấp lánh, hộp thoại trượt mượt.

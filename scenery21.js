@@ -89,8 +89,8 @@ col=mix(col,uHor*(.88+.12*uDay),clamp(f+m,0.,.95));gl_FragColor=vec4(col,1.);}`
     const on = Sky.st.on && !W.instance && (W._alt || 0) < .35; G.visible = on; if (!on) return;
     const cp = S1.camera.position; G.position.set(cp.x, 0, cp.z); G.scale.setScalar(Math.max(.5, Math.min(2, (S1.camera.far || 180) / 180)));
     UN.uCam.value.copy(cp); UN.uDay.value = Sky.day; WFM.uniforms.uT.value = t;
-    isl.forEach((o, i) => { o.position.y = o.userData.y + Math.sin(t * .35 + i * 2) * 1.2; o.rotation.y = t * .01 * (i % 2 ? 1 : -1); });
-    cr.forEach(c => { const u = c.userData, a = u.a + t * u.w, f = Math.sin(t * 5.5 + u.ph) * .6; c.position.set(Math.cos(a) * u.r, u.h + Math.sin(t * .4 + u.ph) * 3, Math.sin(a) * u.r); c.rotation.y = (u.w > 0 ? -a - Math.PI / 2 : -a + Math.PI / 2); u.wr.rotation.x = -f; u.wl.rotation.x = f; });
+    isl.forEach((o, i) => { o.position.y = o.userData.y + Math.sin(t * .30 + i * 2.1) * 1.45; o.rotation.y = t * .008 * (i % 2 ? 1 : -1); o.rotation.z = Math.sin(t * .22 + i) * 0.015; });
+    cr.forEach(c => { const u = c.userData, a = u.a + t * u.w, f = Math.sin(t * 4.2 + u.ph) * .52 + Math.sin(t * 8.4 + u.ph) * .08; c.position.set(Math.cos(a) * u.r, u.h + Math.sin(t * .4 + u.ph) * 3, Math.sin(a) * u.r); c.rotation.y = (u.w > 0 ? -a - Math.PI / 2 : -a + Math.PI / 2); u.wr.rotation.x = -f; u.wl.rotation.x = f; });
   }
   const pre = F.pre;
   F.pre = function (S1, dt, t) {

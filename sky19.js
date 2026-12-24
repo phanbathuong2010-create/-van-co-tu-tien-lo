@@ -40,7 +40,7 @@ void main(){
   vec3 col=mix(uHor,uZen,pow(t,.45));
   float ca=clamp(dot(d,uSun),-1.,1.),an=acos(ca),hz=exp(-max(y,0.)*6.);
   col=mix(col,uHor,hz*.55);
-  col+=uSunCol*(exp(-an*2.4)*.16+exp(-an*9.)*.35+pow(max(ca,0.),3.)*hz*.35)*vis*(1.-uSp);
+  col+=uSunCol*(exp(-an*2.1)*.22+exp(-an*7.5)*.42+pow(max(ca,0.),2.6)*hz*.48)*vis*(1.-uSp);
   col+=uSunCol*(1.-smoothstep(.034,.04,an))*14.*vis*step(0.,y);
   float cm=0.;
   if(d.y>.004&&uCov>.01){
@@ -65,7 +65,7 @@ void main(){
       vec3 mc=vec3(.95,.93,.86)*(.72+.28*nz(m*4.))*lt+vec3(.025,.03,.045);
       col=mix(col,mc,(1.-smoothstep(.9,1.,sqrt(r2)))*(1.-cm*.85));}
   }
-  col+=vec3(.5,.62,.95)*exp(-ma*8.)*.16*uMoonE*(.3+uNight);
+  col+=vec3(.52,.72,1.0)*exp(-ma*6.8)*.22*uMoonE*(.35+uNight);
   float az=atan(d.x,d.z),rv=1.-uSp;
   vec3 dk=(uZen*.3+uHor*.25+vec3(.012,.02,.024))*(.55+.45*vis);
   float h1=.085+.05*sin(az*3.+1.3)+.03*sin(az*7.+4.)+.014*sin(az*19.+2.)+.012*nz(vec2(az*11.,3.));
