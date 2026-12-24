@@ -289,3 +289,6 @@ Giữ nguyên cấu trúc phẳng. File mới: `life24.js`, `lab24.js`, `lab24b.
 - Động vật và âm thanh: bướm ban ngày ấm, chim bay ban ngày, dơi lúc chạng vạng, chim hót nhiều lúc bình minh, ve kêu trưa nóng ở vĩ độ thấp.
 - Kiểm thử: chạy game thật trong Chromium không đầu với bản giả lập Three.js (không vẽ), bấm mọi nút của mọi bài, kiểm toán sách, kiểm các tình huống ngày đêm, mưa, lạnh, ướt, bệnh, lửa, NPC. Chưa thử trên thiết bị thật nên hiệu năng của bướm, chim, lửa trại trên máy yếu cần theo dõi.
 - Chưa làm: mô hình 3D nhân vật đổi theo y phục (hiện chỉ ảnh hưởng chỉ số), bướm và chim dùng khối đơn giản, tiếng chim dùng âm tổng hợp chứ chưa dùng mẫu thật.
+
+## v25
+- `thinghiem25.js`: nhân vật tự làm 6 thí nghiệm (nút 試 cạnh khung 3D), có sổ số liệu và chương bách khoa. Chuyển động được làm mượt trong `scene3d.js`.

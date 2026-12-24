@@ -2708,7 +2708,7 @@ TuTien.Scene3D = {
     // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
     const slip = this.slip || 0;
     const Wd = TuTien.World, flying = !!(Wd && Wd.fly), snowSlow = (!flying && TuTien.Fx4D && TuTien.Fx4D.on && TuTien.Fx4D.weather === 'snow') ? 0.9 : 1;
-    const kv = flying || (Wd && Wd.gliding) ? Math.min(1, dt * 2.6) : slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1; // ngự kiếm tăng/giảm tốc êm
+    const kv = flying || (Wd && Wd.gliding) ? Math.min(1, dt * 2.6) : slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1 - Math.exp(-dt * 11); // ngự kiếm tăng/giảm tốc êm
     const spd = flying && Wd.flyMps ? Wd.flyMps() : this.SPEED * snowSlow;  // ngự kiếm: tốc độ (m/s) theo tầng
     this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
     const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
@@ -2719,19 +2719,22 @@ TuTien.Scene3D = {
       if (r > this.MOVE_R) { this.pos.x *= this.MOVE_R / r; this.pos.z *= this.MOVE_R / r; }
       const fx = mag > 0.05 ? dx : this.vx, fz = mag > 0.05 ? dz : this.vz;
       let d = Math.atan2(fx, fz) - this.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
-      this.facing += d * Math.min(1, dt * 10);
-      this.walkT += dt * 9 * Math.min(1, mag > 0.05 ? mag : sp / spd);
+      this.facing += d * (1 - Math.exp(-dt * 12));
+      this.walkT += dt * 9.5 * Math.min(1.3, sp / spd);
     } else { this.vx = this.vz = 0; }
     this.moving = moving;
+    const w = this.ww = (this.ww || 0) + ((moving ? 1 : 0) - (this.ww || 0)) * (1 - Math.exp(-dt * 9)); // hoà trộn đứng và đi
     const s = TuTien.State.data, P = this.parts, med = s && s.isMeditating;
-    g.position.set(this.pos.x, (moving ? 0.17 + Math.abs(Math.sin(this.walkT)) * 0.06 : 0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
-    g.rotation.y = this.facing;
+    g.position.set(this.pos.x, (0.17 + Math.abs(Math.sin(this.walkT)) * 0.06) * w + (0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) * (1 - w) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
+    g.rotation.order = 'YXZ'; g.rotation.y = this.facing; g.rotation.x = 0.07 * w * Math.min(1, sp / spd);
     if (P) {
-      const sw = moving ? Math.sin(this.walkT) : 0, k = Math.min(1, dt * 12);
+      const sw = Math.sin(this.walkT) * w, k = Math.min(1, dt * 12);
       P.armL.rotation.x += (sw * 0.7 - P.armL.rotation.x) * k;
       P.armR.rotation.x += (-0.45 - sw * 0.12 - P.armR.rotation.x) * k;
       P.footL.position.z = 0.36 + sw * 0.14; P.footR.position.z = 0.36 - sw * 0.14;
       P.skirt.rotation.z = sw * 0.04;
+      P.footL.position.y = 0.05 + Math.max(0, sw) * 0.07; P.footR.position.y = 0.05 + Math.max(0, -sw) * 0.07;
+      if (TuTien.TN) TuTien.TN.tick(dt, t, P, g, mag > 0.05);
     }
     const lift = (Wd && Wd.lift) || 0;
     const at = (o, up) => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; if (up) { if (o.userData.by === undefined) o.userData.by = o.position.y; o.position.y = o.userData.by + lift; } } };
@@ -3476,13 +3479,13 @@ TuTien.Fx4D = {
     this._S = S; this.ready = false;
     if (!this.loaded) { this.load(); this.loaded = true; }
     const q = S.pixelCap(), sc = q > 1.5 ? 1 : q > 1 ? 0.7 : 0.4, R = S.renderer, sn = S.scene;
-    R.toneMapping = THREE.ACESFilmicToneMapping; this.exp = 1.2; R.toneMappingExposure = this.exp;
+    R.toneMapping = window.COLOR10 || THREE.ACESFilmicToneMapping; try { window.VL27 && VL27(S); } catch (e) { console.warn(e); } this.exp = 1.2; R.toneMappingExposure = this.exp;
     this.shadowOn = q > 1; R.shadowMap.enabled = this.shadowOn; R.shadowMap.type = THREE.PCFSoftShadowMap;
     this.amb = this.key = null;
     sn.children.forEach(o => { if (o.isAmbientLight) this.amb = o; else if (o.isDirectionalLight) this.key = o; });
     this.ambI = this.amb ? this.amb.intensity : 0.9; this.keyI = this.key ? this.key.intensity : 1.35;
     if (this.key && this.shadowOn) {
-      const L = this.key, m = q > 1.5 ? 1024 : 512;
+      const L = this.key, m = q > 1.5 ? 2048 : 1024;
       L.castShadow = true; L.shadow.mapSize.set(m, m); L.shadow.bias = -0.0008;
       Object.assign(L.shadow.camera, { left: -3.5, right: 3.5, top: 4, bottom: -3, near: 1, far: 20 });
       L.shadow.camera.updateProjectionMatrix();
@@ -10168,7 +10171,7 @@ const PHOTO2={"sea":{"fx":"rays,glint,mist","sun":[0.45,0.54],"water":[0.56,1],"
   const K = [ // độ cao mặt trời (sin), đỉnh trời, chân trời, màu nắng
     [-.30, [.004, .008, .03], [.02, .03, .07], [1, .5, .3]], [-.20, [.015, .025, .09], [.12, .12, .26], [1, .5, .3]],
     [-.08, [.05, .07, .22], [.55, .28, .38], [1, .45, .25]], [0, [.12, .18, .42], [1, .42, .28], [1, .5, .25]],
-    [.08, [.2, .33, .62], [1, .62, .35], [1, .68, .4]], [.35, [.18, .42, .85], [.62, .78, .95], [1, .93, .78]]];
+    [.08, [.22, .36, .62], [.98, .66, .42], [1, .72, .46]], [.35, [.22, .44, .76], [.69, .81, .91], [1, .95, .86]]];
   const pal = e => { let i = 0; while (i < K.length - 2 && e > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], f = Math.max(0, Math.min(1, (e - a[0]) / (b[0] - a[0]))); return [mix(a[1], b[1], f), mix(a[2], b[2], f), mix(a[3], b[3], f)]; };
   const dirOf = (H, dec, la) => { // vector (x đông, y lên, z nam) từ giờ góc, xích vĩ, vĩ độ
     const cd = Math.cos(dec), sd = Math.sin(dec), cp = Math.cos(la), sp = Math.sin(la), cH = Math.cos(H), sH = Math.sin(H);
@@ -10854,6 +10857,97 @@ col=mix(col,uHor*(.88+.12*uDay),clamp(f+m,0.,.95));gl_FragColor=vec4(col,1.);}`
     ['Mặt trăng tròn trở lại sau bao nhiêu ngày?', 'Khoảng 29,53 ngày.', 'Thiên văn'],
     ['Trục Trái Đất nghiêng bao nhiêu độ?', 'Khoảng 23,44°.', 'Thiên văn']
   ];
+})();
+
+</script>
+  <script>
+/* v26: chỉnh màu điện ảnh: ACES trong không gian tuyến tính, tăng độ tươi nhẹ, bóng mát, sáng ấm */
+(function () {
+  if (!window.THREE || !THREE.CustomToneMapping) return;
+  const re = /vec3 CustomToneMapping\([^)]*\)\s*\{[^}]*\}/, C = THREE.ShaderChunk;
+  if (!re.test(C.tonemapping_pars_fragment)) return;
+  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(re, `vec3 CustomToneMapping(vec3 c){
+    vec3 x=pow(max(c,0.0),vec3(2.2))*toneMappingExposure*0.85;
+    x=clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);
+    x=pow(x,vec3(1.0/2.2));
+    float l=dot(x,vec3(0.2126,0.7152,0.0722));
+    float s=max(x.r,max(x.g,x.b))-min(x.r,min(x.g,x.b));
+    x=mix(vec3(l),x,1.0+0.16*(1.0-s));
+    x*=mix(vec3(0.97,0.99,1.04),vec3(1.03,1.0,0.96),smoothstep(0.15,0.8,l));
+    return clamp(x,0.0,1.0);
+  }`);
+  window.COLOR10 = THREE.CustomToneMapping;
+})();
+
+</script>
+  <script>
+/* v27: mô hình tròn mịn hơn + vật liệu PBR: phản xạ môi trường, vân da, vải, kim loại */
+(function () {
+  const T = window.THREE; if (!T) return;
+  // 1) Làm mịn khối tròn nhỏ (nhân vật, thú, đạo cụ); giữ nguyên khối cố ý góc cạnh (< 8 mặt)
+  const up = n => n >= 8 && n < 32 ? Math.min(32, Math.round(n * 1.75)) : n;
+  const wrap = (name, fn) => {
+    const O = T[name + 'Geometry']; if (!O) return;
+    const N = class extends O { constructor(...a) { super(...fn(a)); } };
+    T[name + 'Geometry'] = N; if (T[name + 'BufferGeometry']) T[name + 'BufferGeometry'] = N;
+  };
+  const small = r => r <= 0.45;
+  wrap('Sphere', ([r = 1, w = 8, h = 6, ...x]) => small(r) ? [r, up(w), up(h), ...x] : [r, w, h, ...x]);
+  wrap('Cylinder', ([a = 1, b = 1, h = 1, s = 8, ...x]) => [a, b, h, small(Math.max(a, b)) ? up(s) : s, ...x]);
+  wrap('Cone', ([r = 1, h = 1, s = 8, ...x]) => [r, h, small(r) ? up(s) : s, ...x]);
+
+  // 2) Vân bề mặt tự tạo
+  const tex = f => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), d = g.createImageData(64, 64);
+    for (let i = 0; i < 4096; i++) { const v = f(i % 64, i >> 6) * 255; d.data.set([v, v, v, 255], i * 4); }
+    g.putImageData(d, 0, 0);
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6, 6); t.anisotropy = 4; return t;
+  };
+  // 3) Trời, chân trời, đất và mặt trời để kim loại có cái mà phản chiếu
+  const makeEnv = R => {
+    const sc = new T.Scene();
+    sc.add(new T.Mesh(new T.SphereGeometry(10, 32, 24), new T.ShaderMaterial({ side: T.BackSide,
+      vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec3 d;void main(){vec3 c=d.y>0.?mix(vec3(.85,.88,.9),vec3(.3,.5,.85),pow(d.y,.6)):mix(vec3(.45,.4,.33),vec3(.16,.13,.1),-d.y);c+=vec3(2.5,2.2,1.8)*pow(max(dot(d,normalize(vec3(.5,.7,.5))),0.),90.);gl_FragColor=vec4(c,1.);}' })));
+    const p = new T.PMREMGenerator(R), e = p.fromScene(sc, 0.03).texture; p.dispose(); return e;
+  };
+
+  window.VL27 = S => {
+    const R = S.renderer; if (R.__v27) return; R.__v27 = true;
+    const env = makeEnv(R);
+    const skin = tex(() => 0.5 + (Math.random() - 0.5) * 0.6);
+    const cloth = tex((x, y) => 0.5 + 0.2 * (Math.sin(x * Math.PI / 2) + Math.sin(y * Math.PI / 2)) + (Math.random() - 0.5) * 0.15);
+    const metal = tex((x, y) => 0.5 + 0.3 * Math.sin(y * 2.4) * Math.sin(y * 0.7) + (Math.random() - 0.5) * 0.1);
+    const hsl = {};
+    const fix = m => {
+      if (!m || !m.isMeshStandardMaterial || m.userData.v27) return;
+      m.color.getHSL(hsl);
+      const isMetal = m.metalness >= 0.5;
+      const isSkin = !isMetal && hsl.h > 0.03 && hsl.h < 0.11 && hsl.l > 0.6 && hsl.l < 0.88 && hsl.s > 0.4;
+      const glow = m.emissiveIntensity > 0.2 && m.emissive.getHex() > 0;
+      m.userData.v27 = true; m.userData.e = isMetal ? 1.1 : isSkin ? 0.25 : 0.3;
+      m.envMap = env;
+      if (isMetal) m.roughness = Math.min(m.roughness, 0.3); else if (isSkin) m.roughness = 0.52;
+      if (!glow && !m.transparent && !m.map && !m.bumpMap && !m.normalMap) {
+        m.bumpMap = isMetal ? metal : isSkin ? skin : cloth;
+        m.bumpScale = isMetal || isSkin ? 0.0004 : 0.0012;
+      }
+      m.needsUpdate = true;
+    };
+    const draw = R.render.bind(R); let last = 0;
+    R.render = (scene, cam) => {
+      const now = performance.now();
+      if (scene.isScene && now - last > 700) {
+        last = now;
+        const h = S.hemiLight, k = h ? Math.min(1, h.intensity / (h.userData._b || 1.15)) : 1;
+        scene.traverse(o => [].concat(o.material || []).forEach(m => {
+          fix(m); if (m.userData.v27) m.envMapIntensity = m.userData.e * k * k;
+        }));
+      }
+      draw(scene, cam);
+    };
+  };
 })();
 
 </script>
@@ -12356,6 +12450,129 @@ if (document.readyState === 'loading') {
     const base = l0 ? l0() : []; let c = base.find(x => /^Kiểm Chứng/.test(x[0])); if (!c) { c = ['Kiểm Chứng Dữ Liệu Game', []]; base.push(c); }
     c[1].push(speedCheck(), coverage()); return base;
   };
+})();
+
+</script>
+  <script>
+// v25: nhân vật tự tay làm thí nghiệm + chương bách khoa tương ứng
+(() => {
+  const T = window.TuTien, S3 = T && T.Scene3D; if (!S3) return;
+  const $ = id => document.getElementById(id), f = (x, d = 2) => x.toFixed(d).replace('.', ','), jit = (v, p = .01) => v * (1 + (Math.random() * 2 - 1) * p);
+  // [tên, biến, các mức, giả thuyết, cách làm, chứng minh, an toàn, kết quả(mức)]
+  const E = {
+    conlac: ['Con lắc đơn đo g', 'Dây dài (m)', [.25, .5, 1], 'Dây càng dài, chu kỳ càng lớn.', ['Treo vật nặng, đo L tới tâm vật.', 'Kéo lệch dưới 10° rồi thả, không đẩy.', 'Bấm giờ 10 chu kỳ rồi chia 10.'], 'Góc nhỏ: θ″ = −(g/L)θ, nên T = 2π√(L/g), suy ra g = 4π²L/T².', 'Buộc chặt vật nặng.',
+      L => { const P = jit(2 * Math.PI * Math.sqrt(L / 9.81)); return `10T = ${f(10 * P)} s; g = ${f(4 * Math.PI ** 2 * L / P ** 2)} m/s²`; }],
+    trung: ['Trứng nổi trong nước muối', 'Muối trong 200 ml (g)', [0, 10, 20, 30, 40], 'Đủ muối thì trứng tươi sẽ nổi.', ['Đong 200 ml nước vào cốc.', 'Cân muối, khuấy tan hết.', 'Thả nhẹ trứng bằng thìa.'], 'Lực đẩy F = ρVg. Vật nổi khi ρ nước lớn hơn ρ vật (trứng tươi khoảng 1,08 g/cm³).', 'Rửa tay sau khi cầm trứng sống.',
+      m => { const r = .998 + .73 * m / (200 + m); return `ρ nước ≈ ${f(r, 3)} g/cm³: trứng ${r > 1.08 ? 'NỔI' : 'CHÌM'}`; }],
+    khi: ['Giấm và muối nở thổi bóng', 'Muối nở (g)', [1, 2, 4], 'Nhiều muối nở hơn thì bóng to hơn khi giấm còn dư.', ['Rót 100 ml giấm 5% vào chai.', 'Cho muối nở vào bóng bay.', 'Chụp bóng lên miệng chai rồi dốc muối xuống.'], 'NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂. 1 mol NaHCO₃ (84 g) cho 1 mol CO₂ ≈ 24,5 L ở 25°C.', 'Đeo kính; không dùng chai thủy tinh đậy nút kín.',
+      m => `Lý thuyết ${f(m / 84 * 24500, 0)} ml CO₂; thu được ≈ ${f(jit(m / 84 * 24500 * .9, .04), 0)} ml`],
+    mau: ['Bắp cải tím chỉ thị pH', 'Chất thử (1 giấm, 2 nước, 3 muối nở, 4 xà phòng)', [1, 2, 3, 4], 'Màu nước bắp cải đổi theo độ axit, bazơ.', ['Ngâm bắp cải tím thái nhỏ trong nước nóng, lọc lấy nước.', 'Chia vào các cốc sạch.', 'Nhỏ từng chất thử, so màu.'], 'Anthocyanin đổi cấu trúc theo nồng độ H⁺ nên hấp thụ ánh sáng khác nhau.', 'Cẩn thận nước nóng; không nếm.',
+      k => ['Giấm: đỏ hồng, pH khoảng 2 đến 3', 'Nước: tím, pH gần 7', 'Muối nở: xanh lam, pH khoảng 8', 'Xà phòng: xanh lục, pH khoảng 9 đến 10'][k - 1]],
+    khucxa: ['Khúc xạ ánh sáng trong nước', 'Góc tới (độ)', [30, 45, 60], 'Tia sáng vào nước bị bẻ gần pháp tuyến.', ['Đặt bể nước trên giấy kẻ góc.', 'Rọi đèn hẹp vào mặt nước theo góc i.', 'Đánh dấu tia trong nước, đo r.'], 'Định luật Snell: sin i = n·sin r (nguyên lý Fermat: đường đi mất ít thời gian nhất).', 'Không chiếu laser vào mắt.',
+      i => { const r = jit(Math.asin(Math.sin(i * Math.PI / 180) / 1.333) * 180 / Math.PI); return `r = ${f(r, 1)}°; n = ${f(Math.sin(i * Math.PI / 180) / Math.sin(r * Math.PI / 180), 3)}`; }],
+    soi: ['Đun nước đến sôi', 'Lượng nước (g)', [100, 200, 400], 'Nước nhiều hơn cần lâu hơn, nhiệt độ sôi không đổi.', ['Cân nước, đo nhiệt độ đầu.', 'Đun bằng bếp 500 W, ghi nhiệt độ mỗi 30 giây.', 'Ghi đoạn nhiệt độ đứng yên khi sôi.'], 'Q = mcΔT với c = 4,186 J/(g·K). Khi sôi, nhiệt dùng để hóa hơi nên nhiệt độ không tăng.', 'Có người lớn nếu cần; quay quai nồi vào trong.',
+      m => `25→100°C mất ≈ ${f(jit(m * 4.186 * 75 / (500 * .7), .04), 0)} s (bếp 500 W, hiệu suất 70%, mực nước biển)`]
+  };
+  const lab = () => { const d = T.State.data; return d.thinghiem || (d.thinghiem = {}); };
+  const btn = (on, t) => `<button onclick="${on}" class="px-2 py-1 rounded-lg border border-amber-500/60 text-amber-200 text-xs" style="margin:3px">${t}</button>`;
+  const info = k => { const e = E[k]; return `<p><b>Giả thuyết:</b> ${e[3]}</p><ol style="list-style:decimal;margin-left:18px">${e[4].map(x => `<li>${x}</li>`).join('')}</ol><p><b>Chứng minh:</b> ${e[5]}</p><p><b>An toàn:</b> ${e[6]}</p>`; };
+  const picks = k => `<div><i>${E[k][1]}</i><br>${E[k][2].map(v => btn(`TuTien.TN.run('${k}',${v})`, 'Làm: ' + String(v).replace('.', ','))).join('')}</div>`;
+  let cur = null, hud = null;
+
+  function props(k, v) {
+    const G = new THREE.Group();
+    const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .6 }, o));
+    const add = (geo, mat, x = 0, y = 0, z = 0, p = G) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
+    const box = (w, h, d, c, x, y, z) => add(new THREE.BoxGeometry(w, h, d), M(c), x, y, z);
+    const cyl = (r, h, mat, x, y, z) => add(new THREE.CylinderGeometry(r, r, h, 20), mat, x, y, z);
+    const ball = (r, c, x, y, z, p) => add(new THREE.SphereGeometry(r, 16, 12), M(c), x, y, z, p);
+    const glass = () => M(0xbfe8ff, { transparent: true, opacity: .28, depthWrite: false });
+    box(1.1, .07, .6, 0x7c4a21, 0, .78, 0); [-.48, .48].forEach(x => box(.07, .76, .5, 0x5b3417, x, .39, 0));
+    let step = () => {};
+    if (k === 'conlac') {
+      box(.04, .9, .04, 0x94a3b8, -.4, 1.26, 0); box(.45, .04, .04, 0x94a3b8, -.2, 1.71, 0);
+      const p = new THREE.Group(), L = .22 + v * .55, P = 2 * Math.PI * Math.sqrt(v / 9.81); p.position.set(0, 1.7, 0); G.add(p);
+      add(new THREE.CylinderGeometry(.006, .006, L, 6), M(0xffffff), 0, -L / 2, 0, p); ball(.06, 0xfacc15, 0, -L, 0, p);
+      step = t => { p.rotation.z = .25 * Math.cos(2 * Math.PI * t / P); };
+    } else if (k === 'trung') {
+      cyl(.17, .4, glass(), 0, 1.02, 0); cyl(.16, .3, M(0x60a5fa, { transparent: true, opacity: .4, depthWrite: false }), 0, .97, 0);
+      const egg = ball(.065, 0xfff1d6, 0, 1.3, 0); egg.scale.y = 1.3; const to = .998 + .73 * v / (200 + v) > 1.08 ? 1.11 : .9;
+      step = (t, q) => { egg.position.y = q < .5 ? 1.35 : egg.position.y + (to - egg.position.y) * .04; };
+    } else if (k === 'khi') {
+      cyl(.11, .34, glass(), 0, .99, 0); cyl(.035, .1, glass(), 0, 1.21, 0); cyl(.1, .1, M(0xfde68a, { transparent: true, opacity: .7 }), 0, .87, 0);
+      const b = ball(.1, 0xef4444, 0, 1.3, 0);
+      step = (t, q) => { const s = .3 + Math.max(0, q - .35) * 1.55 * Math.cbrt(v); b.scale.setScalar(Math.min(s, .3 + Math.cbrt(v))); b.position.y = 1.26 + .1 * b.scale.y; };
+    } else if (k === 'mau') {
+      const liq = M(0x7c3aed), to = new THREE.Color([0xe11d74, 0x7c3aed, 0x2563eb, 0x16a34a][v - 1]);
+      cyl(.14, .2, liq, 0, .92, 0); cyl(.15, .3, glass(), 0, .97, 0); const d = ball(.025, to.getHex(), 0, 1.3, 0);
+      step = (t, q) => { d.visible = q > .3 && q < .7; d.position.y = 1.35 - (t * 1.6 % 1) * .3; if (q > .4) liq.color.lerp(to, .03); };
+    } else if (k === 'khucxa') {
+      box(.6, .3, .3, 0x38bdf8, 0, .96, 0).material = glass();
+      const i = v * Math.PI / 180, r = Math.asin(Math.sin(i) / 1.333), c = new THREE.LineBasicMaterial({ color: 0xff2d2d });
+      const pt = (x, y) => new THREE.Vector3(x, y, .16);
+      const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pt(-.4 * Math.sin(i), 1.11 + .4 * Math.cos(i)), pt(0, 1.11), pt(.3 * Math.tan(r), .81)]), c); G.add(ln);
+      step = (t, q) => { ln.visible = q > .3; };
+    } else {
+      cyl(.13, .05, M(0x334155), 0, .84, 0); const fire = add(new THREE.ConeGeometry(.08, .14, 10), new THREE.MeshBasicMaterial({ color: 0xff8a1f }), 0, .93, 0);
+      cyl(.17, .2, M(0x94a3b8, { metalness: .5, transparent: true, opacity: .75 }), 0, 1.11, 0);
+      const bs = Array.from({ length: 10 }, (_, i) => ball(.022, 0xe0f2fe, Math.sin(i * 2.4) * .11, 1.2, Math.cos(i * 2.4) * .11));
+      step = (t, q) => { fire.scale.y = 1 + Math.sin(t * 25) * .2; bs.forEach((b, i) => { b.visible = q > .55; b.position.y = 1.18 + ((t * .8 + i / 10) % 1) * .35; }); };
+    }
+    return { G, step };
+  }
+
+  function stop() {
+    if (!cur) return;
+    if (S3.parts) S3.parts.armR.rotation.z = .2;
+    S3.scene.remove(cur.G); S3.disposeObject3D(cur.G); S3.theta = cur.th; S3.radius = cur.rad; S3.updateCameraPos(); cur = null;
+    if (hud) { hud.remove(); hud = null; }
+  }
+  function say(html) {
+    if (!hud) { hud = document.createElement('div'); hud.style.cssText = 'position:absolute;left:18px;right:60px;bottom:8px;z-index:15;background:rgba(5,8,25,.88);border:1px solid #b45309;border-radius:10px;padding:6px 8px;font-size:11px;color:#f1f5f9'; $('stage-wrap').appendChild(hud); }
+    hud.innerHTML = html;
+  }
+  function run(k, v) {
+    stop(); T.UI.closeModal();
+    if (!S3.scene || !S3.charGroup) return T.UI.toast('Cảnh 3D chưa sẵn sàng.', 'amber');
+    if (T.World && T.World.fly) return T.UI.toast('Hãy hạ kiếm xuống đất trước khi làm thí nghiệm.', 'amber');
+    S3.target = null; S3.vx = S3.vz = 0;
+    const a = S3.facing || 0, p = props(k, v);
+    p.G.position.set(S3.pos.x + Math.sin(a) * .85, (T.World && T.World.lift) || 0, S3.pos.z + Math.cos(a) * .85); p.G.rotation.y = a; S3.scene.add(p.G);
+    cur = { k, v, t: 0, i: -1, G: p.G, step: p.step, th: S3.theta, rad: S3.radius };
+    S3.theta = a + .9; S3.radius = Math.min(S3.radius, 4.6); S3.updateCameraPos();
+  }
+  function done() {
+    const c = cur, e = E[c.k], res = e[7](c.v), log = lab()[c.k] || (lab()[c.k] = []);
+    log.push([c.v, res]); if (log.length > 8) log.shift(); T.State.markDirty(); c.done = true;
+    say(`<b>${e[0]}</b>: ${res}<br>${btn('TuTien.TN.pick(\'' + c.k + '\')', 'Đổi biến, làm lại')}${btn('TuTien.TN.stop()', 'Dọn bàn')}`);
+  }
+  function tick(dt, t, P, g, moving) {
+    if (!cur) return;
+    if (moving || (T.World && T.World.fly)) return stop();
+    cur.t += dt; const q = Math.min(1, cur.t / 9), n = Math.min(2, Math.floor(q * 3));
+    cur.step(cur.t, q);
+    if (!cur.done && n !== cur.i) { cur.i = n; say(`<b>${E[cur.k][0]}</b>, bước ${n + 1}/3: ${E[cur.k][4][n]}`); }
+    if (P) {
+      const busy = q < 1, w = Math.min(1, cur.t * 2);
+      g.rotation.x = .16 * w; g.position.y -= .1 * w;
+      P.armL.rotation.x = -(busy ? 1.15 + Math.sin(cur.t * 3) * .12 : .5) * w;
+      P.armR.rotation.x = -(busy ? 1.2 + Math.cos(cur.t * 6) * .22 : 1.7 + Math.sin(cur.t * 2) * .1) * w;
+      P.armR.rotation.z = .2 - (busy ? .25 + Math.sin(cur.t * 6) * .12 : 0) * w;
+    }
+    if (q >= 1 && !cur.done) done();
+    if (!cur) return; if (cur.done && P) P.armR.rotation.z = .2;
+  }
+  const pick = k => { const l = lab()[k] || []; T.UI.openModal(E[k][0], info(k) + picks(k) + (l.length ? '<p><b>Sổ số liệu</b></p>' + l.map(x => `<div>${String(x[0]).replace('.', ',')}: ${x[1]}</div>`).join('') : ''), []); };
+  const list = () => Object.keys(E).map(k => btn(`TuTien.TN.pick('${k}')`, E[k][0])).join('');
+  T.TN = { run, stop, pick, tick, open: () => T.UI.openModal('Thí nghiệm tự tay làm', list(), []) };
+
+  if (T.Lab && T.Lab.reg) T.Lab.reg('tn25', 'Nhân vật làm thí nghiệm', 'Thí Nghiệm Tự Tay', () => `<div>${list()}</div>`, {});
+  if (T.Book && T.Book.live) {
+    const old = T.Book.live;
+    T.Book.live = () => old().concat([['Thí Nghiệm Tự Tay Làm', Object.keys(E).map(k => [E[k][0], info(k) + picks(k)])]]);
+  }
+  const bar = $('stage-controls');
+  if (bar) { const b = document.createElement('button'); b.textContent = '試'; b.title = 'Làm thí nghiệm'; b.setAttribute('aria-label', 'Làm thí nghiệm'); b.className = 'han w-8 h-8 rounded-lg bg-black/60 border border-cyan-500/60 text-cyan-200 text-xs font-bold'; b.onclick = T.TN.open; bar.appendChild(b); }
 })();
 
 </script>

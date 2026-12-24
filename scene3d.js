@@ -345,7 +345,7 @@ TuTien.Scene3D = {
     // Trên băng (World.slip > 0) vận tốc đổi từ từ nên bị trượt; ngoài băng đổi ngay như cũ.
     const slip = this.slip || 0;
     const Wd = TuTien.World, flying = !!(Wd && Wd.fly), snowSlow = (!flying && TuTien.Fx4D && TuTien.Fx4D.on && TuTien.Fx4D.weather === 'snow') ? 0.9 : 1;
-    const kv = flying || (Wd && Wd.gliding) ? Math.min(1, dt * 2.6) : slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1; // ngự kiếm tăng/giảm tốc êm
+    const kv = flying || (Wd && Wd.gliding) ? Math.min(1, dt * 2.6) : slip > 0 ? Math.min(1, dt * (1.2 + 14 * (1 - slip) * (1 - slip))) : 1 - Math.exp(-dt * 11); // ngự kiếm tăng/giảm tốc êm
     const spd = flying && Wd.flyMps ? Wd.flyMps() : this.SPEED * snowSlow;  // ngự kiếm: tốc độ (m/s) theo tầng
     this.vx = (this.vx || 0) + (dx * spd - (this.vx || 0)) * kv; this.vz = (this.vz || 0) + (dz * spd - (this.vz || 0)) * kv;
     const mag = Math.hypot(dx, dz), sp = Math.hypot(this.vx, this.vz), moving = mag > 0.05 || sp > 0.3;
@@ -356,19 +356,22 @@ TuTien.Scene3D = {
       if (r > this.MOVE_R) { this.pos.x *= this.MOVE_R / r; this.pos.z *= this.MOVE_R / r; }
       const fx = mag > 0.05 ? dx : this.vx, fz = mag > 0.05 ? dz : this.vz;
       let d = Math.atan2(fx, fz) - this.facing; d = Math.atan2(Math.sin(d), Math.cos(d));
-      this.facing += d * Math.min(1, dt * 10);
-      this.walkT += dt * 9 * Math.min(1, mag > 0.05 ? mag : sp / spd);
+      this.facing += d * (1 - Math.exp(-dt * 12));
+      this.walkT += dt * 9.5 * Math.min(1.3, sp / spd);
     } else { this.vx = this.vz = 0; }
     this.moving = moving;
+    const w = this.ww = (this.ww || 0) + ((moving ? 1 : 0) - (this.ww || 0)) * (1 - Math.exp(-dt * 9)); // hoà trộn đứng và đi
     const s = TuTien.State.data, P = this.parts, med = s && s.isMeditating;
-    g.position.set(this.pos.x, (moving ? 0.17 + Math.abs(Math.sin(this.walkT)) * 0.06 : 0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
-    g.rotation.y = this.facing;
+    g.position.set(this.pos.x, (0.17 + Math.abs(Math.sin(this.walkT)) * 0.06) * w + (0.25 + Math.sin(t * 2.2) * (med ? 0.09 : 0.03)) * (1 - w) + ((TuTien.World && TuTien.World.lift) || 0), this.pos.z);
+    g.rotation.order = 'YXZ'; g.rotation.y = this.facing; g.rotation.x = 0.07 * w * Math.min(1, sp / spd);
     if (P) {
-      const sw = moving ? Math.sin(this.walkT) : 0, k = Math.min(1, dt * 12);
+      const sw = Math.sin(this.walkT) * w, k = Math.min(1, dt * 12);
       P.armL.rotation.x += (sw * 0.7 - P.armL.rotation.x) * k;
       P.armR.rotation.x += (-0.45 - sw * 0.12 - P.armR.rotation.x) * k;
       P.footL.position.z = 0.36 + sw * 0.14; P.footR.position.z = 0.36 - sw * 0.14;
       P.skirt.rotation.z = sw * 0.04;
+      P.footL.position.y = 0.05 + Math.max(0, sw) * 0.07; P.footR.position.y = 0.05 + Math.max(0, -sw) * 0.07;
+      if (TuTien.TN) TuTien.TN.tick(dt, t, P, g, mag > 0.05);
     }
     const lift = (Wd && Wd.lift) || 0;
     const at = (o, up) => { if (o) { o.position.x = this.pos.x; o.position.z = this.pos.z; if (up) { if (o.userData.by === undefined) o.userData.by = o.position.y; o.position.y = o.userData.by + lift; } } };
@@ -1113,13 +1116,13 @@ TuTien.Fx4D = {
     this._S = S; this.ready = false;
     if (!this.loaded) { this.load(); this.loaded = true; }
     const q = S.pixelCap(), sc = q > 1.5 ? 1 : q > 1 ? 0.7 : 0.4, R = S.renderer, sn = S.scene;
-    R.toneMapping = THREE.ACESFilmicToneMapping; this.exp = 1.2; R.toneMappingExposure = this.exp;
+    R.toneMapping = window.COLOR10 || THREE.ACESFilmicToneMapping; try { window.VL27 && VL27(S); } catch (e) { console.warn(e); } this.exp = 1.2; R.toneMappingExposure = this.exp;
     this.shadowOn = q > 1; R.shadowMap.enabled = this.shadowOn; R.shadowMap.type = THREE.PCFSoftShadowMap;
     this.amb = this.key = null;
     sn.children.forEach(o => { if (o.isAmbientLight) this.amb = o; else if (o.isDirectionalLight) this.key = o; });
     this.ambI = this.amb ? this.amb.intensity : 0.9; this.keyI = this.key ? this.key.intensity : 1.35;
     if (this.key && this.shadowOn) {
-      const L = this.key, m = q > 1.5 ? 1024 : 512;
+      const L = this.key, m = q > 1.5 ? 2048 : 1024;
       L.castShadow = true; L.shadow.mapSize.set(m, m); L.shadow.bias = -0.0008;
       Object.assign(L.shadow.camera, { left: -3.5, right: 3.5, top: 4, bottom: -3, near: 1, far: 20 });
       L.shadow.camera.updateProjectionMatrix();
