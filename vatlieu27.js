@@ -91,10 +91,10 @@
       m.userData.v28 = true;
       m.userData.v27 = true;
       m.userData.e = isMetal ? 1.35 : isHair ? 0.55 : isSilk ? 0.5 : isSkin ? 0.28 : 0.36;
-      m.envMap = env;
+      m.envMap = null; // bản đồ phản xạ làm nhân vật trắng xóa trên điện thoại
 
       if (isMetal) {
-        m.roughness = Math.min(m.roughness, 0.22);
+        m.roughness = Math.min(m.roughness, 0.22); m.metalness = Math.min(m.metalness, 0.45);
       } else if (isHair) {
         m.roughness = Math.min(m.roughness, 0.34);
         m.metalness = Math.max(m.metalness, 0.18);

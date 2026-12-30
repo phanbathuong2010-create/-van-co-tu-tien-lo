@@ -372,7 +372,8 @@ TuTien.World = {
     const pN = 90, pPos = new Float32Array(pN * 3), pGeo = new THREE.BufferGeometry();
     for (let i = 0; i < pN; i++) { pPos[i * 3] = (Math.random() - 0.5) * 20; pPos[i * 3 + 1] = Math.random() * 5.5; pPos[i * 3 + 2] = (Math.random() - 0.5) * 20; }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0xf472b6, size: 0.12, transparent: true, opacity: 0.85, depthWrite: false });
+    const _pc = document.createElement('canvas'); _pc.width = _pc.height = 32; const _px = _pc.getContext('2d'); _px.fillStyle = '#fff'; _px.beginPath(); _px.ellipse(16, 16, 14, 7, 0.7, 0, 7); _px.fill();
+    const pMat = new THREE.PointsMaterial({ color: 0xffc9de, map: new THREE.CanvasTexture(_pc), alphaTest: 0.2, size: 0.1, transparent: true, opacity: 0.85, depthWrite: false });
     const petals = new THREE.Points(pGeo, pMat);
     grp.add(petals); this._petals = { pts: petals, mat: pMat, n: pN };
   },

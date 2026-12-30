@@ -207,7 +207,8 @@ TuTien.Scene3D = {
         if (!this.renderer || !this.scene || !this.camera) return;
         this.animId = requestAnimationFrame(animate);
         const s0 = TuTien.State.data;
-        const lowPower = !!(document.hidden || this._lowBat);
+        if (this._off) return; // khung 3D ngoài màn hình thì không vẽ
+        const lowPower = !!(document.hidden || this._lowBat || (s0 && s0.custom.blox && s0.custom.blox.fast));
         if (lowPower && nowMs - this._lastRender < 33) return; // hạ xuống 30 FPS khi pin < 20% hoặc tab ẩn
         this._lastRender = nowMs || 0;
         if (this._lowBat && TuTien.Fx4D && TuTien.Fx4D.on) { TuTien.Fx4D.on = false; TuTien.Fx4D.applyOn(); }

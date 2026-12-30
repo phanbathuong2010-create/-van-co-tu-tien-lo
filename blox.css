@@ -1,0 +1,9 @@
+.bx-bars{margin:4px 12px}
+.bx-menu{position:absolute;left:18px;top:50%;z-index:6;padding:6px 8px;border-radius:8px;background:#000a;border:1px solid #fbbf24;color:#fde68a;font-size:11px}
+.bx-panel{position:fixed;left:8px;right:8px;top:15%;max-width:400px;margin:auto;z-index:60;background:#0b1030f5;border:1px solid #fbbf24;border-radius:12px;padding:12px;font-size:13px}
+.bx-panel[hidden]{display:none}
+.bx-panel div{display:flex;gap:6px;align-items:center;margin:6px 0}.bx-panel span{flex:1}
+.bx-panel button{padding:4px 10px;border-radius:6px;background:#1e293b;border:1px solid #475569}
+#quick-dock{counter-reset:slot}
+#quick-dock .qd-btn:not(.qd-toggle):not([hidden]){counter-increment:slot;position:relative;border-radius:8px}
+#quick-dock .qd-btn:not(.qd-toggle)::after{content:counter(slot);position:absolute;top:1px;left:3px;font-size:9px;opacity:.8}

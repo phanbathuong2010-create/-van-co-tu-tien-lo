@@ -41,12 +41,12 @@
     const a = at(1.25), b = at(.25); if (!a || !b) return;
     const u = Math.min(Math.abs(b.y - a.y), h * .3);
     rib.forEach((r, j) => {
-      const head = { x: a.x + (j ? 1 : -1) * u * .18, y: a.y };
+      const head = { x: a.x + (j ? 1 : -1) * u * .34, y: a.y };
       if (!r.length || Math.hypot(r[0].x - head.x, r[0].y - head.y) > u * 3) r.splice(0, 99, ...P(18, () => ({ ...head })));
       r[0] = head;
       const k = 1 - Math.exp(-dt * 22);
       for (let i = 1; i < r.length; i++) {
-        const tx = r[i - 1].x + (j ? 1 : -1) * u * .035 + Math.sin(t * 3 - i * .55 + j * 2) * u * .03;
+        const tx = r[i - 1].x + (j ? 1 : -1) * u * .055 + Math.sin(t * 3 - i * .55 + j * 2) * u * .03;
         const ty = r[i - 1].y + u * .025 + Math.cos(t * 2.4 - i * .5 + j) * u * .035;
         r[i].x += (tx - r[i].x) * k; r[i].y += (ty - r[i].y) * k;
       }

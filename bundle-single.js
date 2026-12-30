@@ -27,6 +27,7 @@ const swap = (re, rep) => {
 // Tailwind: nhúng CSS đã build nếu có (npm run build), nếu không thì dùng CDN
 swap(/<link rel="stylesheet" href="tailwind\.css"[^>]*\/>\s*/,
   has('tailwind.css') ? `<style>${read('tailwind.css')}</style>\n  ` : '<script src="https://cdn.tailwindcss.com/3.4.17"></script>\n  ');
+swap(/<link rel="stylesheet" href="blox\.css">\s*/, `<style>${read('blox.css')}</style>\n  `);
 swap(/<link rel="stylesheet" href="style\.css" \/>\s*/, `<style>\n${read('style.css')}${FIT_CSS}</style>\n  `);
 // Three.js: nhúng nếu đã chép vào www/lib, nếu không thì dùng CDN
 swap(/<script src="three\.min\.js"><\/script>\s*<script>window\.THREE[^\n]*<\/script>/,
