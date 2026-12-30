@@ -12,3 +12,8 @@ for (const f of files) {
   if (fs.existsSync(from)) fs.copyFileSync(from, path.join(out, f));
 }
 console.log(`Đã tạo www/ với ${fs.readdirSync(out).length} file.`);
+
+// Khoá màn hình ngang cho bản APK (chạy lại sau khi đã có thư mục android)
+{ const fs = require('fs'), f = __dirname + '/android/app/src/main/AndroidManifest.xml';
+  if (fs.existsSync(f)) { const x = fs.readFileSync(f, 'utf8');
+    if (!x.includes('screenOrientation')) fs.writeFileSync(f, x.replace('android:name=".MainActivity"', '$& android:screenOrientation="sensorLandscape"')); } }

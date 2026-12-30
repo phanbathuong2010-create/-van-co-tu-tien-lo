@@ -4,8 +4,8 @@
   "description": "Game nhập vai tu tiên 3D với mô hình nhân vật Three.js, công pháp, luyện đan, bí cảnh và tùy biến tự do.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
+  "display": "fullscreen",
+  "orientation": "landscape",
   "background_color": "#070a1f",
   "theme_color": "#070a1f",
   "icons": [
