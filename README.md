@@ -1,5 +1,8 @@
 # Vạn Cổ Tu Tiên Lộ 3D
 
+## v37 – Bảng ngang
+- hud7.js: bảng toàn màn hình, cột mục bên trái, nội dung chia cột, chỉ mở một bảng, nút Quay lại đóng bảng.
+
 ## v29 – Thủy Mặc
 - thuymac.js: 4 tông màu (nút ✦), dải lụa, sương mực, linh quang, bướm, chữ cổ, hiệu ứng đột phá và chiêu thức, camera mượt.
 
